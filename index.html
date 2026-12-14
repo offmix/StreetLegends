@@ -6488,6 +6488,7 @@
   // car paint reflects the horizon and zenith of the scene it sits in —
   // a neutral studio room (the old RoomEnvironment) made the cars look
   // pasted in from another world. Rebuilt whenever the time of day changes.
+  var envBuilt = false;
   function buildEnvironment() {
     try {
       var pmrem = new THREE.PMREMGenerator(renderer);
@@ -6499,6 +6500,7 @@
       envScene.add(envGnd);
       var oldEnv = scene.environment;
       scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+      envBuilt = true;
       if (oldEnv) oldEnv.dispose();
       if ("environmentIntensity" in scene) scene.environmentIntensity = TOD_PRESETS[settings.tod].envInt;
       pmrem.dispose();
@@ -6516,8 +6518,13 @@
   // first race).
   (function scheduleEnvironment() {
     var run = function () {
-      if (typeof race !== "undefined" && race &&
-          race.state !== "menu" && race.state !== "carselect") {
+      if (envBuilt) return; // boot fade already built it
+      // also waits out the ENGINE START screen: no PMREM shader
+      // work behind the opaque starter screen (bootShowing is a
+      // hoisted declaration further down gameMain)
+      if (bootShowing() ||
+          (typeof race !== "undefined" && race &&
+           race.state !== "menu" && race.state !== "carselect")) {
         setTimeout(run, 1500);
         return;
       }
@@ -7684,7 +7691,10 @@
     // only; DEATHMATCH keeps its blood-red gradient at any hour
     if (nightSky) nightSky.visible = key === "night" && !dmOn();
     updateCastleUplights();
-    if (!skipEnv) buildEnvironment();
+    // no PMREM build behind the ENGINE START screen: the init
+    // refreshDiff() → applyTOD() used to pay it synchronously at
+    // page load; it now runs under the boot fade instead
+    if (!skipEnv && !bootShowing()) buildEnvironment();
   }
   // Default time of day is daytime. The scene above is authored with
   // sunset values, so apply the day preset once at boot (env map build
@@ -10606,6 +10616,7 @@
     mountainGroup = null;
     hutGroup = null;
   }
+  var trackBuilt = false; // first build is deferred to the ENGINE START fade
   function setTrack(id) {
     curTrack = id;
     if (id === "osaka") {
@@ -10642,6 +10653,7 @@
     else { scene.fog.near = def.fog[0]; scene.fog.far = def.fog[1]; }
     updateCastleUplights();
     updateTrackTexts();
+    trackBuilt = true;
   }
 
   // ================= Car model loading =================
@@ -14149,13 +14161,25 @@
     if (el) resetPreviewCamera(el.id);
   }
   // ---- boot flow: ENGINE START button → crank → fade to black → home ----
-  // The boot screen is up from first paint (menuScr starts hidden);
-  // race.state is already "menu", so the menu camera orbits behind
-  // the dark boot wash while the player reads the button.
+  // The boot screen is up from first paint (menuScr starts hidden)
+  // and it is fully opaque, so NOTHING 3D happens behind it
+  // (lightweighting): the frame loop idles without rendering, the
+  // first course is not built until the fade to black, and the
+  // scenery queue / PMREM environment wait for the home screen.
+  // What used to render back there was the course from the menu
+  // camera — invisible the whole time, pure GPU/CPU cost.
   var bootScrEl = $("bootScr"), fadeVeilEl = $("fadeVeil"),
       startBtnEl = $("startBtn"), bootStatusEl = $("bootStatus");
   var bootDone = false;
   var bootFast = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Hoisted, so the frame loop / scenery queue / environment
+  // scheduler can all ask whether the starter screen is still up.
+  function bootShowing() {
+    // bootScrEl is assigned below; early init code (applyTOD)
+    // asks before that, so fall back to the DOM node itself
+    var el = bootScrEl || document.getElementById("bootScr");
+    return !!(el && el.classList.contains("show"));
+  }
   function crankSound() {
     if (!AC || !seAudible()) return;
     try {
@@ -14193,6 +14217,12 @@
     setTimeout(function () { fadeVeilEl.classList.add("on"); }, 1500 * k);
     setTimeout(function () {
       bootScrEl.classList.remove("show");
+      // First course build, deferred from page load to here: it
+      // runs under the black veil, so the home garage is the
+      // first 3D frame ever drawn and the boot screen stays light.
+      try { if (!trackBuilt) setTrack(curTrack); }
+      catch (e) { showErr("コース生成: " + (e && e.message ? e.message : e)); }
+      buildEnvironment(); // PMREM reflections, also deferred to the veil
       enterHome();
       fadeVeilEl.classList.remove("on");
     }, 1500 * k + (bootFast ? 220 : 1000));
@@ -14858,9 +14888,10 @@
   // race, so the 8.9 MB Tree.glb download + parse (and the PMREM
   // environment build, which shared the same 20 s gate) landed in
   // the opening lap as one big main-thread stall — the "freezes
-  // again shortly after the start" report. The queue starts 2 s
-  // after boot, in the menu, so the scenery is normally ready
-  // before the first race; if the player jumps straight into a
+  // again shortly after the start" report. The queue starts once
+  // the ENGINE START screen is gone and the menu is up (nothing
+  // loads behind the starter screen), so the scenery is normally
+  // ready before the first race; if the player jumps straight into a
   // race, the queue waits and the procedural stand-ins (cones for
   // trees, empty placements for the rest) stay until the menu
   // comes back.
@@ -14987,8 +15018,11 @@
   function sceneryBusy() {
     // busy = anything that is not a menu screen: no GLB parse may
     // land while a race is loading, on the grid, counting down,
-    // racing, paused, finished or showing results
-    return race.state !== "menu" && race.state !== "carselect";
+    // racing, paused, finished or showing results. The ENGINE
+    // START screen counts as busy too — no scenery downloads or
+    // parses run behind it; the queue starts once home is up.
+    return bootShowing() ||
+      (race.state !== "menu" && race.state !== "carselect");
   }
   // A load STARTED in the menu can still FINISH after the player has
   // jumped into a race (Tree.glb is 8.9 MB — on a slow link its
@@ -23610,7 +23644,9 @@
   function updateCamera(dt, t) {
     var targetFov = 62;
     if (race.state === "menu") {
-      // Boot backdrop: fixed camera, no auto-rotation.
+      // Only the pre-ENGINE-START state sits here, and the frame
+      // loop does not render behind that screen at all; this
+      // fixed course camera remains as a harmless fallback.
       var mc = TRACK_DEFS[curTrack].menuCam;
       var mt = TRACK_DEFS[curTrack].menuTarget;
       camera.position.set(mt[0] + mc[0] * 0.72, mc[1], mt[1] + mc[0] * 0.69);
@@ -23889,6 +23925,12 @@
   function frame(nowMs) {
     requestAnimationFrame(frame);
     var dtMs = nowMs - lastMs; lastMs = nowMs;
+    // ENGINE START screen up: it is fully opaque, so no 3D work
+    // happens behind it at all — no scene render, shadow pass,
+    // culling, camera, scenery apply or adaptive-resolution
+    // sampling until the starter is pressed and the home garage
+    // appears (lastMs above keeps dt sane across the idle).
+    if (bootShowing()) return;
     var dt = clamp(dtMs / 1000, 0, 0.06);
     // home画質 <-> レース画質: re-apply only when the context (or
     // the row that applies) actually changed, so the resize /
@@ -24145,10 +24187,11 @@
       showErr("描画ループ: " + (err && err.message ? err.message : err));
     }
   }
-  // Build the first track just after first paint so the menu (and
-  // DOMContentLoaded) is never blocked by the synchronous geometry build.
+  // The first track is NOT built at page load: nothing renders
+  // behind the opaque ENGINE START screen, so its synchronous
+  // geometry build waits for the boot fade to black (see the
+  // start-button handler), keeping the title screen light.
   requestAnimationFrame(frame);
-  setTimeout(function () { setTrack(curTrack); }, 40);
   }
   // three.min.js loads async so the menu HTML paints (and DOMContentLoaded
   // fires) immediately; the game boots as soon as THREE is available.
