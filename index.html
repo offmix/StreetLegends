@@ -3610,8 +3610,37 @@
       .onlineStatus.connected .onlineDot { background:#35d461; box-shadow:0 0 10px rgba(53,212,97,.95); }
       .onlineStatus.error .onlineDot { background:#ff5a4d; box-shadow:0 0 10px rgba(255,90,77,.9); }
       .onlineGrid {
-        display:grid; grid-template-columns:minmax(0,1fr);
+        display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
         gap:10px; margin-top:10px;
+      }
+      .onlineRoomCodeWrap {
+        display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;
+      }
+      .onlineRoomCodeWrap[hidden] { display:none; }
+      .onlineRoomCodeLabel { font-size:11px; letter-spacing:.18em; color:#9beaff; }
+      .onlineRoomCode {
+        font-size:clamp(24px,3.4vw,34px); line-height:1; letter-spacing:.22em;
+        color:#ffd60a; text-shadow:0 2px 10px rgba(0,0,0,.65);
+        font-variant-numeric:tabular-nums;
+      }
+      .onlineCopyBtn { min-height:38px; padding:6px 12px; font-size:13px; }
+      .onlineRoomJoinRow { margin-top:8px; }
+      .onlineRoomInput {
+        flex:1 1 130px; min-width:0; min-height:46px; padding:8px 12px;
+        font:inherit; font-size:19px; letter-spacing:.3em; text-transform:uppercase;
+        color:#fff; background:rgba(0,0,0,.55);
+        border:1px solid rgba(155,234,255,.55); border-radius:0;
+        clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);
+      }
+      .onlineRoomInput::placeholder {
+        font-size:13.5px; letter-spacing:.08em; color:rgba(216,244,255,.55);
+      }
+      .onlineRoomInput:focus-visible {
+        outline:none; box-shadow:inset 0 0 0 2px #7bf1ff;
+      }
+      .onlineRoomInput:disabled { opacity:.42; }
+      .onlineRoomState {
+        margin-top:8px; font-size:12.5px; line-height:1.6; color:#d8f4ff;
       }
       .onlineMatchState {
         flex:1 1 auto; align-self:center; font-size:15px; line-height:1.5; color:#e6f8ff;
@@ -3692,6 +3721,8 @@
         .onlineTitle { font-size:20px; }
         .onlineStatus { margin-left:0; font-size:11.5px; padding:5px 9px; }
         .onlineGrid { grid-template-columns:minmax(0,1fr); gap:8px; margin-top:8px; }
+        .onlineRoomInput { min-height:44px; font-size:17px; }
+        .onlineRoomCode { font-size:26px; }
         .onlineBox { padding:8px 10px; }
         .onlineRow { flex-wrap:nowrap; }
         .onlineBtn { min-height:44px; padding:8px 10px; font-size:13.5px; white-space:nowrap; }
@@ -3884,7 +3915,7 @@
             </button>
             <button type="button" class="modeCard mcOnline" data-mode="online" aria-pressed="false">
               <span class="mcBadge">ONLINE 1 VS 1</span><span class="mcTitle">オンライン対戦</span>
-              <span class="mcDesc">自動マッチングで1対1対戦</span>
+              <span class="mcDesc">自動マッチング／ルームコードで1対1対戦</span>
             </button>
           </div>
           <div class="questPanel" id="questPanel" hidden>
@@ -3933,6 +3964,25 @@
                   <button class="onlineBtn" id="onlineMatchBtn" type="button">相手を探す</button>
                 </div>
               </div>
+              <div class="onlineBox onlineRoomBox">
+                <div class="onlineBoxLabel">ルームコード（友達と対戦）</div>
+                <div class="onlineRow">
+                  <button class="onlineBtn" id="onlineRoomCreateBtn" type="button">ルームを作る</button>
+                  <span class="onlineRoomCodeWrap" id="onlineRoomCodeWrap" hidden>
+                    <span class="onlineRoomCodeLabel">コード</span>
+                    <span class="onlineRoomCode" id="onlineRoomCodeText">------</span>
+                    <button class="onlineGhost onlineCopyBtn" id="onlineRoomCopyBtn" type="button">コピー</button>
+                  </span>
+                </div>
+                <div class="onlineRow onlineRoomJoinRow">
+                  <input class="onlineRoomInput" id="onlineRoomInput" type="text"
+                    inputmode="text" autocomplete="off" autocapitalize="characters"
+                    spellcheck="false" maxlength="6" placeholder="コードを入力"
+                    aria-label="ルームコード">
+                  <button class="onlineBtn" id="onlineRoomJoinBtn" type="button">コードで入る</button>
+                </div>
+                <div class="onlineRoomState" id="onlineRoomState">コードを作って友達に教えてね。入る人はコードを入力してね</div>
+              </div>
             </div>
             <div class="onlineVs">
               <div class="onlineDriver" id="onlineOwnCard">
@@ -3952,7 +4002,7 @@
               <div class="onlineDiagGrid" id="onlineDiagGrid"></div>
             </div>
             <div class="onlineFoot">
-              <div class="onlineNote" id="onlineNote">先に待ってた人がホストで、コース・周回数・時間帯を決めるよ。2人ともオンライン対戦を選べば、通常は数秒〜十数秒でつながるよ。対戦はP2P接続で、報酬・ランクの対象外。</div>
+              <div class="onlineNote" id="onlineNote">自動マッチングか、ルームコードで友達と1対1。先に待ってた人（コードを作った人）がホストで、コース・周回数・時間帯を決めるよ。直接つながれない回線では自動で中継モードになるよ。報酬・ランクの対象外。</div>
               <button class="onlineGhost" id="onlineGarageBtn" type="button">車を変更</button>
               <button class="onlineGhost" id="onlineDisconnectBtn" type="button" disabled>切断</button>
             </div>
@@ -12539,38 +12589,71 @@
     // the nose swings in on entry and unwinds on the catch.
     // Counter-steer + lift catches the slide; once caught, opposite
     // lock + throttle flicks it into a drift the other way.
-    // Verified in simulation against this exact stepVehicle (Chaser,
-    // re-tuned 2026-12-14: the slide used to GAIN speed — 110 ->
-    // 126 km/h steer-in, 131 neutral over 4 s, faster than grip
-    // cornering the same bend — and the nose snapped at 2.2 rad/s
-    // yaw on entry): 110 km/h entry, full throttle — steer-in
-    // holds ~35 degrees and holds speed (110 -> 110 over 4 s,
-    // radius ~45 m), neutral ~27 degrees and builds to ~120
-    // (~63 m), 160 km/h steer-in bleeds to ~136; entry yaw peaks
-    // ~1.5 rad/s; lift-off bleeds gently with the angle held,
-    // brake brakes with the angle shallowing, neither spins;
-    // catch + transition flips the slide side to side; releasing
-    // Space straightens within ~1 s. Grip cornering is untouched.
+    // Verified in simulation against this exact stepVehicle
+    // (Chaser, re-tuned 2026-12-14 twice: the slide used to gain
+    // speed faster than grip cornering and snap at 2.2 rad/s
+    // yaw; then holding counter-steer flipped it into an
+    // opposite drift unasked): 110 km/h entry, full throttle —
+    // steer-in holds ~35 degrees, bleeds gently to ~104 over
+    // 4 s, neutral ~27 degrees builds to ~115, half counter
+    // holds a wide shallow line, full counter + throttle
+    // catches then flicks into the opposite drift (transition
+    // yaw peak ~1.5 rad/s, entry ~1.33); counter + lift catches
+    // to ~2 degrees in 1 s; lift bleeds gently, brake brakes
+    // with the angle shallowing, neither spins; releasing
+    // Space straightens within ~1 s. FF cars slide shallower
+    // and bleed more, AWD shallower and steadier, MR deepest.
+    // Grip cornering is untouched apart from quicker keyboard
+    // steering ramps.
+    // Third tune (2026-12-14, same simulation): entry path turn
+    // ramps in over 0.4 s and the angle builds slower, so entry
+    // yaw peaks ~1.19 rad/s instead of snapping to 1.33 on the
+    // first step; sliding lateral grip trimmed (0.72 -> 0.66)
+    // with more wheel authority over the line, held angle a
+    // touch deeper (~37 deg steer-in, ~28 neutral, full counter
+    // shallows into the catch), low-speed speed build capped
+    // harder (40 km/h hairpin entry ends ~53, not 59), FF bleed
+    // softened (Fit 90 -> 70 over 4 s, was 68). 110 km/h steer-in
+    // holds ~101 after 4 s; transition peak yaw ~1.38.
     var driftSpd = Math.hypot(e.vx, e.vy);
     if (input.drift && driftSpd > 6.5 && e.vx > 2) {
+      e._driftAge = (e._driftAge || 0) + dt;
+      var entryRamp = clamp(e._driftAge / 0.4, 0, 1);
+      entryRamp = entryRamp * entryRamp * (3 - 2 * entryRamp);
       var dDir = e.driftDir || (input.steer < 0 ? -1 : 1);
       var beta = Math.atan2(e.vy, Math.max(e.vx, 1));
       var align = clamp(input.steer, -1, 1) * dDir; // +1 in, -1 counter
       var thr = clamp(input.throttle || 0, 0, 1);
       var brk = clamp(input.brake || 0, 0, 1);
-      if (align < -0.85 && thr > 0.5 && Math.abs(beta) < 0.31) {
+      // Transition only once the slide is actually caught
+      // (angle nearly gone) with opposite lock + throttle.
+      // The old 0.31 rad threshold fired while the driver was
+      // merely holding counter-steer to widen the line, so
+      // the car flipped into an opposite drift unasked and
+      // yaw spiked past 2.2 rad/s.
+      if (align < -0.85 && thr > 0.5 && Math.abs(beta) < 0.16) {
         dDir = input.steer < 0 ? -1 : 1; // caught: transition
         align = Math.abs(align);
       }
       e.driftDir = dDir;
-      // target slip angle by wheel + pedals, shallower at very high
-      // and very low speed
-      var betaT = align >= 0 ? 0.47 + 0.15 * align : 0.47 + 0.19 * align;
-      betaT += (thr - 0.6) * 0.13 - brk * 0.08;
-      if (align < 0 && thr < 0.5) betaT -= 0.14 * (1 - thr * 2) * -align;
+      // Drivetrain character: FF slides shallower and scrubs
+      // harder (the front tyres do everything), AWD is the
+      // stable shallow slide, MR rotates deepest and fastest.
+      var driveBetaMul = eng.drive === "FF" ? 0.86 :
+        eng.drive === "AWD" ? 0.90 : eng.drive === "MR" ? 1.08 : 1;
+      var driveFeedMul = eng.drive === "FF" ? 0.86 :
+        eng.drive === "AWD" ? 0.92 : 1;
+      // Target slip angle by wheel + pedals. Counter-steer
+      // now shallows the angle properly (full counter ~7
+      // degrees, the catch zone) instead of parking it at
+      // 19 degrees where the transition used to trigger;
+      // half counter holds a wide ~17-degree line.
+      var betaT = align >= 0 ? 0.50 + 0.16 * align : 0.50 + 0.40 * align;
+      betaT += (thr - 0.6) * 0.10 - brk * 0.16;
+      if (align < 0 && thr < 0.5) betaT -= 0.10 * (1 - thr * 2) * -align;
       betaT *= clamp(1.06 - driftSpd / 220, 0.88, 1.02) *
-        clamp(driftSpd / 14, 0.55, 1);
-      betaT = dDir * clamp(betaT, 0.05, 0.66);
+        clamp((driftSpd - 4) / 16, 0.35, 1) * driveBetaMul;
+      betaT = dDir * clamp(betaT, 0.03, 0.66);
       // the angle builds and recovers at a limited rate — the nose
       // swings in on entry and unwinds on counter, never snaps
       // >=, not >: at beta = 0 (the entry step) the strict test
@@ -12579,17 +12662,28 @@
       var deepening = Math.abs(betaT) > Math.abs(beta) &&
         betaT * beta >= 0;
       var catching = align < -0.6 && thr < 0.5; // counter + lift: catch fast
-      var betaRate = clamp((betaT - beta) * (catching ? 5.0 : 3.2),
-        deepening ? -0.85 : catching ? -2.0 : -1.6,
-        deepening ? 0.85 : catching ? 2.0 : 1.6);
+      // Entry yaw used to peak ~1.53 rad/s (path turn plus a
+      // 0.85 rad/s angle build); the slower build keeps the
+      // nose swing progressive. MR still rotates a touch
+      // faster than the rest.
+      var crossing = betaT * beta < 0; // flicking through zero
+      var betaRateCap = (deepening ? 0.55 : crossing ? 0.75 :
+        catching ? 1.5 : 1.3) * (eng.drive === "MR" ? 1.12 : 1);
+      var betaRate = clamp((betaT - beta) * (catching ? 4.2 : 2.7),
+        -betaRateCap, betaRateCap);
       var betaNew = beta + betaRate * dt;
       // path turn from the lateral grip a sliding tyre still makes:
       // steer-in tightens the line, counter-steer widens it
-      var aLat = mu * PHYS_G * 0.72 *
-        (align >= 0 ? 1 + 0.18 * align : 1 + 0.34 * align) *
-        (0.92 + 0.08 * thr) * (1 + 0.05 * brk);
+      var aLat = mu * PHYS_G * 0.66 *
+        (align >= 0 ? 1 + 0.22 * align : 1 + 0.38 * align) *
+        (0.92 + 0.08 * thr) * (1 + 0.05 * brk) *
+        (eng.drive === "AWD" ? 1.05 : 1);
+      // Low-speed cap tightened: a 50 km/h drift used to turn
+      // at 0.95 rad/s on a 15 m radius and spin the heading
+      // 255 degrees in 4 s; hairpin-tight is right, top-like
+      // is not.
       var pathTurn = dDir * Math.min(aLat / driftSpd,
-        clamp(24 / driftSpd, 0.5, 0.95));
+        clamp(21 / driftSpd, 0.45, 0.82)) * (0.55 + 0.45 * entryRamp);
       var aLatEff = Math.abs(pathTurn) * driftSpd;
       // speed: the throttle sustains the slide. Drive is discounted
       // (the rear tyres are spinning) and scrub grows with angle and
@@ -12601,10 +12695,21 @@
         (torqueCurve(eng, clamp(e.rpm / eng.redline, 0, 1)) / 1.02) *
         (eng.turbo ? 0.74 + 0.26 * (e.boost || 0) : 1) *
         clamp(1 - driftSpd / (topEffD * 1.10), 0, 1) *
-        0.38 * Math.cos(betaNew);
-      var scrubD = 0.13 * aLatEff * (0.35 + Math.sin(Math.abs(betaNew))) +
-        0.03 * driftSpd + (1 - thr) * 0.8 + brk * 7.0;
+        0.35 * driveFeedMul * Math.cos(betaNew);
+      var scrubD = 0.145 * aLatEff * (0.35 + Math.sin(Math.abs(betaNew))) *
+        (eng.drive === "FF" ? 1.06 : 1) +
+        0.03 * driftSpd + (1 - thr) * 0.8 + brk * 4.5;
       var netAcc = drive - scrubD;
+      // A deep slide must not out-accelerate grip driving:
+      // cap the build-up by angle (counter-steer, angle
+      // shallow, is allowed to build speed back fastest).
+      // This is what stops a 50 km/h entry rocketing to 80
+      // while sideways.
+      if (netAcc > 0) {
+        netAcc = Math.min(netAcc,
+          lerp(1.5, 0.45, clamp(Math.abs(betaNew) / 0.66, 0, 1)) *
+          (align < 0 ? 1.5 : 1));
+      }
       var spdNew = clamp(driftSpd + netAcc * dt, 0, topEffD * 1.02);
       // integrate: velocity direction turns at pathTurn, heading at
       // pathTurn + angle change (velocity angle = heading - beta)
@@ -12791,7 +12896,7 @@
     e.pos.z += (fz * e.vx + fx * e.vy) * dt;
     e.speed = e.vx;
     e.velLat = e.vy;
-    if (!input.drift) e.driftDir = 0;
+    if (!input.drift) { e.driftDir = 0; e._driftAge = 0; }
 
     // body lean from the same loads the tyres feel (dive / squat / roll)
     e.visRoll = lerp(e.visRoll || 0, clamp(-(FyLoad / m) * 0.0045 * (1 + (def.rideHeight || 0) * 0.004), -0.06, 0.06), 1 - Math.pow(0.001, dt));
@@ -12850,8 +12955,8 @@
     // Reversing the wheel (counter-steer) and drifting ramp much
     // faster, and releasing centres quickly.
     var steerTarget = racing ? steerIn : 0;
-    var steerRate = (steerTarget !== 0 && e.steerSmooth * steerTarget < 0) ? 7.5
-      : e.drifting ? 8.0 : steerTarget === 0 ? 6.0 : 4.2;
+    var steerRate = (steerTarget !== 0 && e.steerSmooth * steerTarget < 0) ? 8.5
+      : e.drifting ? 9.0 : steerTarget === 0 ? 7.0 : 5.0;
     e.steerSmooth = clamp((e.steerSmooth || 0) +
       clamp(steerTarget - (e.steerSmooth || 0), -steerRate * dt, steerRate * dt), -1, 1);
     var input = { steer: e.steerSmooth, throttle: 0, reverse: 0, brake: 0, hand: handIn, drift: 0, nitro: 0 };
@@ -14134,7 +14239,9 @@
         ensureAudio();
         seg.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
         var nextMode = b.getAttribute("data-mode");
-        if (nextMode !== "online" && typeof onlineState !== "undefined" && onlineState && onlineState.peer) {
+        if (nextMode !== "online" && typeof onlineState !== "undefined" && onlineState &&
+            (onlineState.searching || onlineState.peer || onlineState.mqtt ||
+             onlineState.oppProfile)) {
           onlineDisconnect("モードを切り替えたため切断しました", false);
         }
         settings.mode = nextMode;
@@ -18388,8 +18495,8 @@
     ensureAudio();
     if (onlineOn()) {
       if (!onlineConnected()) {
-        startOnlineMatchmaking();
-        showToast("相手を探してるよ", 2.4);
+        if (!onlineState.searching) startOnlineMatchmaking();
+        showToast(onlineSearchLabel(), 2.4);
         refreshOnlineUI();
         return;
       }
@@ -18757,50 +18864,68 @@
   refreshHomeCar();
 
   // ================= ONLINE 1 VS 1 (P2P) =================
-  // Automatic matchmaking over PeerJS signalling, then two
-  // WebRTC DataChannels directly between the players: a reliable
-  // ordered control channel (profile / ready / setup / start /
-  // countdown / finish) and an unordered state channel carrying
-  // the local car at 20 Hz. The host owns the course settings and
-  // the countdown; the guest readies up on the final-confirm
-  // screen. Each side simulates only its own car and renders the
-  // opponent from interpolated snapshots, so the existing physics,
-  // grid, HUD, finish and results code all run unchanged with a
-  // two-car field. Online races pay no credits / rank / parts.
-  var ONLINE_VERSION = 2;
-  // Auto-matchmaking queue: searchers claim numbered waiting slots
-  // on the signalling broker. Claiming a free slot makes you the
-  // host waiting there; finding it taken means a host is already
-  // waiting (or paired), so you connect as the guest — and if that
-  // host is already paired and rejects you, you move to the next
-  // slot. No room codes: picking the mode starts the search.
-  var ONLINE_QUEUE_PREFIX = "streetlegends-p2p-v1-queue-";
+  // Two ways in: automatic matchmaking, or a 6-character room
+  // code one player creates and the other types in. Both run
+  // the same connection stack, designed so a match actually
+  // forms on hostile networks (school Wi-Fi, client-isolated
+  // APs, symmetric NAT) instead of spinning forever:
+  //
+  //   1. Pub/sub signalling over public servers (several in
+  //      parallel): MQTT brokers plus Nostr relays on wss:443
+  //      (MQTT's non-443 ports are often blocked on school
+  //      Wi-Fi; 443 passes wherever HTTPS does) + one WebRTC
+  //      peer connection carrying a reliable control channel
+  //      and an unordered state channel. No library needed.
+  //   2. PeerJS cloud signalling (queue slots for auto, a
+  //      code-derived id for rooms), started a few seconds
+  //      later if the pub/sub path has not paired yet — it
+  //      also rides port 443. First control channel to open
+  //      wins; the other search is torn down.
+  //   3. If signalling pairs the players but ICE never
+  //      establishes a path (ICE stuck at "new"/checking
+  //      until timeout, retrying forever; the free TURN
+  //      relays are dead), the pub/sub transport relays the
+  //      game traffic through the servers instead. Slower
+  //      than a direct path, but it connects whenever any
+  //      signalling server is reachable.
+  //
+  // The host owns the course settings and the countdown; the
+  // guest readies up on the final-confirm screen. Each side
+  // simulates only its own car and renders the opponent from
+  // interpolated snapshots. Online races pay no credits /
+  // rank / parts.
+  var ONLINE_VERSION = 5;
+  var ONLINE_QUEUE_PREFIX = "streetlegends-p2p-v5-queue-";
+  var ONLINE_ROOM_PREFIX = "streetlegends-p2p-v5-room-";
   var ONLINE_QUEUE_SLOTS = 24;
+  // Room codes avoid look-alike characters (0/O, 1/I/L).
+  var ONLINE_CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   var onlineState = {
-    peer: null, control: null, stateConn: null,
+    peer: null, mqtt: null, control: null, stateConn: null,
     role: null, slot: -1, searching: false, claiming: false,
+    mode: "auto", roomCode: "", roomRole: null,
+    pairedVia: null, mqttPairing: false, peerPairing: false, mqttBrokerUp: false,
     status: "idle", statusText: "未接続",
-    generation: 0, attemptTimer: null,
+    generation: 0, attemptTimer: null, peerTimer: null,
+    retryTimer: null, openTimer: null, lockTimer: null,
     oppProfile: null, ownReady: false, oppReady: false,
     readyPerfSig: "", lastProfileSig: "", lastSetupSig: "",
     raceId: "", localGridReady: false, oppGridReady: false,
     countdownSent: false, countdownTimer: null, pendingCountdownAt: 0,
-    pingMs: null, lastPingAt: 0, lastPongAt: 0,
+    pingMs: null, lastPingAt: 0, lastPongAt: 0, lastHelloAt: 0,
     seq: 0, lastSeq: -1, lastStateSendAt: 0, lastPollAt: 0,
     snapshots: [], remoteEntry: null, disconnected: false,
     finishSent: false, oppFinished: false, pauseOpen: false,
     searchStartedAt: 0, guestAttempt: 0, guestConnectAt: 0,
-    claimRetry: 0, searchRound: 0, openTimer: null, retryTimer: null,
+    claimRetry: 0, searchRound: 0,
     lastUiAt: 0, lastReconnectAt: 0,
-    transport: "peerjs", triedMqtt: false, mqtt: null,
     hostWaitSince: 0, busyPeers: {}
   };
-  // Connection diagnostics shown in the online panel: each stage
-  // of matchmaking reports here, so a stuck search says WHERE it
-  // stopped (library / broker / slot / opponent / ICE / path)
-  // instead of just spinning. Updated through setOnlineDiag.
+  // Connection diagnostics shown in the online panel: each
+  // stage of matchmaking reports here, so a stuck search says
+  // WHERE it stopped instead of just spinning.
   var onlineDiag = {
-    lib: "未読込", broker: "未接続", slot: "—", role: "—",
+    via: "—", lib: "未読込", broker: "未接続", wait: "—", role: "—",
     peer: "未検出", ice: "—", path: "—", error: "—"
   };
   function setOnlineDiag(key, value) {
@@ -18815,10 +18940,10 @@
       ? Math.floor((performance.now() - onlineState.searchStartedAt) / 1000) + "秒"
       : "—";
     var rows = [
-      ["方式", onlineState.transport === "mqtt" ? "予備サーバー（MQTT）" : "PeerJS"],
+      ["方式", onlineDiag.via],
       ["ライブラリ", onlineDiag.lib],
       ["接続サーバー", onlineDiag.broker],
-      ["待機スロット", onlineDiag.slot],
+      ["待機", onlineDiag.wait],
       ["役割", onlineDiag.role],
       ["相手検出", onlineDiag.peer],
       ["ICE状態", onlineDiag.ice],
@@ -18832,10 +18957,27 @@
         String(r[1]).replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</b></div>";
     }).join("");
   }
-  // Watch a connection's ICE state for the diagnostics panel and,
-  // once connected, report whether the path is direct or relayed
-  // through TURN (the difference between "same Wi-Fi works" and
-  // "this network needs the relay").
+  function genRoomCode() {
+    var code = "";
+    var buf = new Uint32Array(6);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+    else for (var i = 0; i < 6; i++) buf[i] = (Math.random() * 4294967296) >>> 0;
+    for (var j = 0; j < 6; j++) {
+      code += ONLINE_CODE_CHARS[buf[j] % ONLINE_CODE_CHARS.length];
+    }
+    return code;
+  }
+  function normalizeRoomCode(raw) {
+    var s = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    var out = "";
+    for (var i = 0; i < s.length && out.length < 6; i++) {
+      if (ONLINE_CODE_CHARS.indexOf(s[i]) >= 0) out += s[i];
+    }
+    return out;
+  }
+  // Watch a connection's ICE state for the diagnostics panel
+  // and, once connected, report whether the path is direct
+  // or relayed through TURN.
   function watchOnlineIce(conn, kind) {
     var pc = conn && conn.peerConnection;
     if (!pc || conn._iceWatched) return;
@@ -18870,26 +19012,22 @@
     }
     update();
   }
-  // ICE servers. The PeerJS bundled TURN relay
-  // (eu-0/us-0.turn.peerjs.com) was decommissioned — the whole
-  // subdomain is NXDOMAIN now — so it is gone from this list; it
-  // only added dead candidates and gathering delay. Open Relay
-  // (metered.ca) is the relay: plain TURN on 80, TURN-over-TCP
-  // and TURN-over-TLS on 443 for networks that block UDP, plus
-  // its static-auth host with short-lived HMAC credentials
-  // generated in the browser (the documented public secret for
-  // that host). Without a working relay, two players on
-  // client-isolated Wi-Fi or symmetric NAT can never connect,
-  // however well signalling works.
+  var onlineIcePromise = null;
+  // ICE servers. STUN from several operators for srflx
+  // candidates, plus Metered's static-auth TURN host with
+  // short-lived HMAC credentials generated in the browser
+  // (its documented public secret). The old static
+  // openrelay.metered.ca credentials were discontinued and
+  // the PeerJS bundled TURN subdomain is NXDOMAIN, so both
+  // are gone — dead TURN entries only slow gathering. When
+  // no ICE path exists at all (client-isolated Wi-Fi,
+  // symmetric NAT, dead relay), the MQTT relay fallback
+  // carries the match instead of failing.
   var ONLINE_ICE_BASE = [
     { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302",
-             "stun:stun.cloudflare.com:3478"] },
-    { urls: ["turn:openrelay.metered.ca:80",
-             "turn:openrelay.metered.ca:443?transport=tcp",
-             "turns:openrelay.metered.ca:443?transport=tcp"],
-      username: "openrelayproject", credential: "openrelayproject" }
+             "stun:stun.cloudflare.com:3478",
+             "stun:global.stun.twilio.com:3478"] }
   ];
-  var onlineIcePromise = null;
   function onlineIceServers() {
     if (onlineIcePromise) return onlineIcePromise;
     var servers = ONLINE_ICE_BASE.slice();
@@ -18911,6 +19049,11 @@
                    "turns:staticauth.openrelay.metered.ca:443?transport=tcp"],
             username: username, credential: btoa(bin)
           });
+          servers.push({
+            urls: ["turn:turn.anyfirewall.com:443?transport=tcp",
+                   "turns:turn.anyfirewall.com:443?transport=tcp"],
+            username: "webrtc", credential: "webrtc"
+          });
           return servers;
         }).catch(function () { return servers; });
       }
@@ -18918,7 +19061,10 @@
     return onlineIcePromise;
   }
   function onlinePeerOpts(iceServers) {
-    return { debug: 0, config: { iceServers: iceServers || ONLINE_ICE_BASE } };
+    return { debug: 0, config: {
+      iceServers: iceServers || ONLINE_ICE_BASE,
+      iceCandidatePoolSize: 4, bundlePolicy: "max-bundle"
+    } };
   }
   var peerLibPromise = null;
   function loadPeerLib() {
@@ -18988,7 +19134,7 @@
   function onlineNextLabel() {
     if (typeof onlineState === "undefined" || !onlineState) return "相手を探す";
     if (onlineConnected()) return onlineIsHost() ? "コース選択へ" : "最終確認へ";
-    return onlineState.searching ? "相手を探してるよ" : "相手を探す";
+    return onlineState.searching ? onlineSearchLabel() : "相手を探す";
   }
   function onlineNum(v, fallback, lo, hi) {
     v = typeof v === "number" && isFinite(v) ? v : fallback;
@@ -19124,37 +19270,76 @@
     onlineState.statusText = text;
     refreshOnlineUI();
   }
+  function onlineSearchLabel() {
+    if (onlineState.mode === "room") {
+      return onlineState.roomRole === "host"
+        ? "ルームコード " + onlineState.roomCode + " で相手を待ってるよ"
+        : "ルームコード " + onlineState.roomCode + " に入ってるよ";
+    }
+    return "相手を探してるよ";
+  }
   function refreshOnlineUI() {
     if (typeof onlineState === "undefined" || !onlineState) return;
     var panel = $("onlinePanel");
     if (!panel) return;
+    var connected = onlineConnected();
+    var searching = onlineState.searching;
     var st = $("onlineStatus"), stText = $("onlineStatusText");
     if (st) st.className = "onlineStatus" +
       (onlineState.status === "connected" ? " connected" :
        onlineState.status === "waiting" || onlineState.status === "connecting" ? " waiting" :
        onlineState.status === "error" ? " error" : "");
     if (stText) stText.textContent = onlineState.statusText +
-      (onlineConnected() && onlineState.pingMs !== null ? " ／ " + Math.round(onlineState.pingMs) + " ms" : "");
+      (connected && onlineState.pingMs !== null ? " ／ " + Math.round(onlineState.pingMs) + " ms" : "");
+    var elapsed = searching && onlineState.searchStartedAt
+      ? Math.floor((performance.now() - onlineState.searchStartedAt) / 1000) : 0;
+    var elapsedText = elapsed >= 3 ? "（" + elapsed + "秒）" : "";
     var matchBtn = $("onlineMatchBtn"), matchState = $("onlineMatchState"),
         discBtn = $("onlineDisconnectBtn");
     if (matchBtn) {
-      matchBtn.textContent = onlineConnected() ? "接続を切る"
-        : onlineState.searching ? "マッチングをやめる" : "相手を探す";
+      matchBtn.disabled = connected;
+      matchBtn.textContent = connected ? "接続中"
+        : searching && onlineState.mode === "auto" ? "マッチングをやめる"
+        : "相手を探す";
     }
     if (matchState) {
-      var elapsed = onlineState.searching && onlineState.searchStartedAt
-        ? Math.floor((performance.now() - onlineState.searchStartedAt) / 1000) : 0;
-      var elapsedText = elapsed >= 3 ? "（" + elapsed + "秒）" : "";
-      matchState.textContent = onlineConnected()
+      matchState.textContent = connected && onlineState.mode === "auto"
         ? "相手が見つかったよ（" + (onlineIsHost() ? "ホスト" : "ゲスト") + "）"
-        : onlineState.status === "waiting"
-          ? "相手を待ってるよ（ホスト）…" + elapsedText +
-            (elapsed >= 20 ? " 友達もオンライン対戦を選んでるか確認してね" : "")
-        : onlineState.searching ? onlineState.statusText + "…" + elapsedText
-        : onlineState.status === "error" ? onlineState.statusText
+        : searching && onlineState.mode === "auto"
+          ? onlineState.statusText + "…" + elapsedText +
+            (elapsed >= 25 ? " 友達もオンライン対戦を選んでるか確認してね" : "")
+        : onlineState.status === "error" && onlineState.mode === "auto"
+          ? onlineState.statusText
         : "オンライン対戦を選ぶと自動で相手を探すよ";
     }
-    if (discBtn) discBtn.disabled = !onlineState.peer && !onlineState.searching;
+    // Room-code box.
+    var createBtn = $("onlineRoomCreateBtn"), joinBtn = $("onlineRoomJoinBtn"),
+        codeWrap = $("onlineRoomCodeWrap"), codeText = $("onlineRoomCodeText"),
+        roomState = $("onlineRoomState"), roomInput = $("onlineRoomInput");
+    var roomActive = onlineState.mode === "room" && (searching || connected);
+    if (codeWrap) codeWrap.hidden = !(roomActive && onlineState.roomRole === "host");
+    if (codeText && roomActive) codeText.textContent = onlineState.roomCode;
+    if (createBtn) {
+      createBtn.disabled = connected;
+      createBtn.textContent = searching && onlineState.mode === "room" &&
+        onlineState.roomRole === "host" ? "ルームを閉じる" : "ルームを作る";
+    }
+    if (joinBtn) {
+      joinBtn.disabled = connected;
+      joinBtn.textContent = searching && onlineState.mode === "room" &&
+        onlineState.roomRole === "guest" ? "退出する" : "コードで入る";
+    }
+    if (roomInput) roomInput.disabled = connected;
+    if (roomState) {
+      roomState.textContent = connected && onlineState.mode === "room"
+        ? "相手が見つかったよ（" + (onlineIsHost() ? "ホスト" : "ゲスト") + "）"
+        : searching && onlineState.mode === "room"
+          ? onlineState.statusText + "…" + elapsedText
+        : onlineState.status === "error" && onlineState.mode === "room"
+          ? onlineState.statusText
+        : "コードを作って友達に教えてね。入る人はコードを入力してね";
+    }
+    if (discBtn) discBtn.disabled = !searching && !connected && !onlineState.peer && !onlineState.mqtt;
     var own = onlineProfile();
     var ownCar = $("onlineOwnCar"), ownMeta = $("onlineOwnMeta"),
         oppCar = $("onlineOppCar"), oppMeta = $("onlineOppMeta"),
@@ -19171,17 +19356,20 @@
       if (oppMeta) oppMeta.textContent = "PP " + Math.round(onlineState.oppProfile.pp || 0) + " ／ " +
         (onlineState.oppReady ? "準備OK" : "準備待ち");
     } else {
-      if (oppCar) oppCar.textContent = onlineState.searching ? "探してるよ" : "接続待ち";
-      if (oppMeta) oppMeta.textContent = onlineState.status === "waiting"
-        ? "誰かが来るのを待ってるよ" : "自動で相手を探すよ";
+      if (oppCar) oppCar.textContent = searching ? "探してるよ" : "接続待ち";
+      if (oppMeta) oppMeta.textContent = searching && onlineState.mode === "room" &&
+          onlineState.roomRole === "host"
+        ? "コードを友達に教えてね"
+        : onlineState.status === "waiting" ? "誰かが来るのを待ってるよ"
+        : "自動で相手を探すよ";
     }
     if (oppCard) oppCard.classList.toggle("ready", !!onlineState.oppReady);
     if (note) {
-      note.textContent = onlineConnected()
+      note.textContent = connected
         ? onlineIsHost()
           ? "接続できたよ。コース選択へ進んで、相手の準備OKを待って対戦開始してね。"
           : "接続できたよ。最終確認で準備OKしてね。コースはホストが決めるよ。"
-        : "先に待ってた人がホストで、コース・周回数・時間帯を決めるよ。2人ともオンライン対戦を選べば、通常は数秒〜十数秒でつながるよ。対戦はP2P接続で、報酬・ランクの対象外。";
+        : "自動マッチングか、ルームコードで友達と1対1。先に待ってた人（コードを作った人）がホストで、コース・周回数・時間帯を決めるよ。直接つながれない回線では自動で中継モードになるよ。報酬・ランクの対象外。";
     }
     var tcBtn = $("toCourseBtn");
     if (tcBtn && onlineOn()) tcBtn.textContent = onlineNextLabel();
@@ -19241,19 +19429,58 @@
       time: player.finishTime, bestLap: player.bestLap
     });
   }
-  function resetOnlineConnectionState() {
+  function onlineAbortRaceToLobby(text) {
+    clearEntries();
+    setEngine(0, 0, false);
+    hudEl.classList.remove("show", "finished");
+    lightsEl.classList.remove("show", "go");
+    race.state = "carselect";
+    settings.mode = "online";
+    enterHome();
+    setHomeTab("race");
+    setRaceStep("mode");
+    refreshDiff();
+    if (text) showToast(text, 3.4);
+  }
+  // ---- search orchestration ----
+  // One search = MQTT transport now + PeerJS transport a few
+  // seconds later if unpaired. The first control channel to
+  // open locks the pairing (onlinePairingWon) and stops the
+  // other search. A pairing that dies before the hello
+  // restarts the search with adjusted timing: after a PeerJS
+  // ICE failure the next round gives MQTT (and its relay
+  // fallback) a long head start, and vice versa.
+  function stopOnlineMqtt() {
+    if (onlineState.mqtt) {
+      try { onlineState.mqtt.stop(); } catch (err) {}
+      onlineState.mqtt = null;
+    }
+    onlineState.mqttPairing = false;
+  }
+  function stopOnlinePeer() {
+    var peer = onlineState.peer;
+    onlineState.peer = null;
+    onlineState.claiming = false;
+    onlineState.peerPairing = false;
+    onlineState.hostWaitSince = 0;
     if (onlineState.attemptTimer) { clearTimeout(onlineState.attemptTimer); onlineState.attemptTimer = null; }
     if (onlineState.openTimer) { clearTimeout(onlineState.openTimer); onlineState.openTimer = null; }
-    if (onlineState.retryTimer) { clearTimeout(onlineState.retryTimer); onlineState.retryTimer = null; }
-    if (onlineState.countdownTimer) { clearTimeout(onlineState.countdownTimer); onlineState.countdownTimer = null; }
-    onlineState.peer = null;
+    try { if (peer) peer.destroy(); } catch (err) {}
+  }
+  function stopOnlineTransports() {
+    if (onlineState.peerTimer) { clearTimeout(onlineState.peerTimer); onlineState.peerTimer = null; }
+    if (onlineState.lockTimer) { clearTimeout(onlineState.lockTimer); onlineState.lockTimer = null; }
+    stopOnlineMqtt();
+    stopOnlinePeer();
+  }
+  function resetOnlinePairingState() {
     onlineState.control = null;
     onlineState.stateConn = null;
     onlineState.role = null;
     onlineState.slot = -1;
-    onlineState.hostWaitSince = 0;
-    onlineState.searching = false;
-    onlineState.claiming = false;
+    onlineState.pairedVia = null;
+    onlineState.mqttPairing = false;
+    onlineState.peerPairing = false;
     onlineState.oppProfile = null;
     onlineState.ownReady = false;
     onlineState.oppReady = false;
@@ -19268,299 +19495,601 @@
     onlineState.finishSent = false;
     onlineState.oppFinished = false;
     onlineState.pauseOpen = false;
+    onlineState.peerStarted = false;
+  }
+  function startOnlineSearch(opts) {
+    opts = opts || {};
+    ensureAudio();
+    stopOnlineTransports();
+    if (onlineState.retryTimer) { clearTimeout(onlineState.retryTimer); onlineState.retryTimer = null; }
+    onlineState.generation++;
+    var searchId = onlineState.generation;
+    onlineState.mode = opts.mode === "room" ? "room" : "auto";
+    onlineState.roomCode = onlineState.mode === "room" ? (opts.code || onlineState.roomCode || genRoomCode()) : "";
+    onlineState.roomRole = onlineState.mode === "room" ? (opts.role || "host") : null;
+    resetOnlinePairingState();
+    onlineState.mqttBrokerUp = false;
+    onlineState.searching = true;
+    if (!opts.keepElapsed) {
+      onlineState.searchStartedAt = performance.now();
+      onlineState.searchRound = 0;
+    }
+    onlineDiag.via = "中継サーバー＋PeerJS並行";
+    onlineDiag.broker = "接続中…";
+    onlineDiag.wait = onlineState.mode === "room"
+      ? "ルーム " + onlineState.roomCode
+      : "自動マッチング";
+    onlineDiag.role = onlineState.mode === "room"
+      ? (onlineState.roomRole === "host" ? "ホスト" : "ゲスト") : "判定中";
+    onlineDiag.peer = "未検出";
+    onlineDiag.ice = "—";
+    onlineDiag.path = "—";
+    if (!opts.keepError) onlineDiag.error = "—";
+    setOnlineStatus(onlineState.mode === "room" && onlineState.roomRole === "host"
+      ? "waiting" : "connecting", onlineSearchLabel());
+    renderOnlineDiag();
+    refreshOnlineUI();
+    startMqttSearch(searchId);
+    var peerDelay = typeof opts.peerDelay === "number" ? opts.peerDelay : 6000;
+    onlineState.peerTimer = setTimeout(function () {
+      onlineState.peerTimer = null;
+      if (searchId !== onlineState.generation) return;
+      if (!onlineState.searching || onlineState.pairedVia) return;
+      startPeerSearch(searchId);
+    }, peerDelay);
+  }
+  function startOnlineMatchmaking() {
+    if (onlineConnected()) return;
+    startOnlineSearch({ mode: "auto" });
+  }
+  function startOnlineRoomCreate() {
+    if (onlineConnected()) return;
+    startOnlineSearch({ mode: "room", code: genRoomCode(), role: "host" });
+  }
+  function startOnlineRoomJoin(code) {
+    if (onlineConnected()) return;
+    startOnlineSearch({ mode: "room", code: code, role: "guest" });
+  }
+  // Re-enter the same search (same mode / code / role) after
+  // a pairing died or the opponent left.
+  function restartOnlineSearch(peerDelay, reason) {
+    if (!onlineOn()) return;
+    var mode = onlineState.mode, code = onlineState.roomCode,
+        role = onlineState.roomRole;
+    stopOnlineTransports();
+    onlineState.generation++;
+    resetOnlinePairingState();
+    onlineState.searching = true;
+    onlineState.searchRound++;
+    if (reason) {
+      setOnlineDiag("error", reason);
+      setOnlineStatus("error", reason + "（探し直すよ）");
+    }
+    refreshOnlineUI();
+    if (onlineState.retryTimer) clearTimeout(onlineState.retryTimer);
+    var delay = onlineState.searchRound > 6 ? 4000 : 900;
+    onlineState.retryTimer = setTimeout(function () {
+      onlineState.retryTimer = null;
+      if (!onlineOn() || onlineConnected()) return;
+      startOnlineSearch({
+        mode: mode, code: code, role: role,
+        peerDelay: peerDelay, keepElapsed: true, keepError: true
+      });
+    }, delay);
+  }
+  function resumeOnlineSearch() {
+    if (!onlineOn() || onlineConnected() || onlineState.searching) return;
+    startOnlineSearch({
+      mode: onlineState.mode, code: onlineState.roomCode,
+      role: onlineState.roomRole, peerDelay: 4000
+    });
+  }
+  // Lock the pairing to one transport; stop the other search.
+  // Returns false if the other transport already won.
+  function onlinePairingWon(via) {
+    if (onlineState.pairedVia) return onlineState.pairedVia === via;
+    onlineState.pairedVia = via;
+    if (onlineState.peerTimer) { clearTimeout(onlineState.peerTimer); onlineState.peerTimer = null; }
+    if (via === "mqtt") {
+      stopOnlinePeer();
+      setOnlineDiag("via", onlineState.mqtt && onlineState.mqtt.isRelay()
+        ? "中継モード" : "中継サーバー");
+    } else {
+      stopOnlineMqtt();
+      setOnlineDiag("via", "PeerJS");
+    }
+    return true;
+  }
+  function onlinePairingFailed(via, reason) {
+    if (!onlineState.searching || onlineState.oppProfile) return;
+    if (!onlineOn()) return;
+    if (onlineState.pairedVia && onlineState.pairedVia !== via) return;
+    // One transport failing must not kill the other's
+    // in-progress pairing: a PeerJS ICE timeout while MQTT
+    // is pairing (or relaying) just retires the PeerJS
+    // search for a while. Only when the failed transport was
+    // the locked one, or the other side is unreachable too,
+    // does the whole search restart.
+    if (via === "peerjs" && !onlineState.pairedVia &&
+        (onlineState.mqttPairing || onlineState.mqttBrokerUp)) {
+      setOnlineDiag("error", reason + "（中継サーバーで継続）");
+      schedulePeerRetry(onlineState.generation, 20000);
+      return;
+    }
+    if (via === "mqtt" && !onlineState.pairedVia && onlineState.peerStarted) {
+      setOnlineDiag("error", reason + "（PeerJSで継続）");
+      stopOnlineMqtt();
+      return;
+    }
+    // A PeerJS ICE failure means this network likely needs
+    // the MQTT relay: give MQTT a long head start next round.
+    restartOnlineSearch(via === "peerjs" ? 20000 : 0, reason);
   }
   function onlineDisconnect(reason, silent) {
-    if (onlineState.mqtt) {
-      try { onlineState.mqtt.stop(); } catch (err0) {}
-      onlineState.mqtt = null;
-    }
-    var peer = onlineState.peer, control = onlineState.control, stateConn = onlineState.stateConn;
+    var control = onlineState.control;
     onlineState.generation++;
     if (control && control.open) {
       try { control.send({ t: "leave", reason: reason || "disconnect" }); } catch (err) {}
     }
-    resetOnlineConnectionState();
-    try { if (stateConn) stateConn.close(); } catch (err2) {}
-    try { if (control) control.close(); } catch (err3) {}
-    try { if (peer) peer.destroy(); } catch (err4) {}
+    if (onlineState.retryTimer) { clearTimeout(onlineState.retryTimer); onlineState.retryTimer = null; }
+    if (onlineState.countdownTimer) { clearTimeout(onlineState.countdownTimer); onlineState.countdownTimer = null; }
+    stopOnlineTransports();
+    resetOnlinePairingState();
+    onlineState.searching = false;
     setOnlineStatus("idle", "未接続");
     if (!silent && reason) showToast(reason, 3.0);
     refreshOnlineUI();
   }
-  function onlineAbortRaceToLobby(text) {
-    clearEntries();
-    setEngine(0, 0, false);
-    hudEl.classList.remove("show", "finished");
-    lightsEl.classList.remove("show", "go");
-    race.state = "carselect";
-    settings.mode = "online";
-    enterHome();
-    setHomeTab("race");
-    setRaceStep("mode");
-    refreshDiff();
-    if (text) showToast(text, 3.4);
-  }
   function handleOnlineRemoteGone(text) {
-    // A guest attempt rejected by an already-paired host is not a
-    // disconnect: the host closes it right away, so move on to the
-    // next queue slot. A close that only arrives seconds later is
-    // an ICE failure against a host who is still waiting — retry
-    // that same host instead of claiming the next slot, or the
-    // pair splits into two hosts waiting forever.
-    if (onlineState.transport === "mqtt" && onlineState.searching &&
-        !onlineState.oppProfile && !onlineRaceActive()) {
-      // The MQTT transport re-pairs on its own; diagnostics there
-      // already say why (ICE failure / busy / timeout).
-      return;
-    }
-    if (onlineState.searching && onlineState.role === "guest" &&
-        !onlineState.oppProfile && !onlineRaceActive()) {
-      if (performance.now() - onlineState.guestConnectAt < 2500) onlineAdvanceSlot();
-      else onlineGuestRetryOrAdvance();
-      return;
-    }
-    if (!onlineState.peer && !onlineState.control && !onlineState.oppProfile) return;
     var wasActive = onlineRaceActive();
-    var beforeGo = race.state === "loading" || race.state === "grid" || race.state === "countdown";
-    onlineState.oppReady = false;
-    onlineState.localGridReady = false;
-    onlineState.oppGridReady = false;
-    onlineState.countdownSent = false;
-    onlineState.pendingCountdownAt = 0;
-    if (onlineState.countdownTimer) { clearTimeout(onlineState.countdownTimer); onlineState.countdownTimer = null; }
-    try { if (onlineState.stateConn) onlineState.stateConn.close(); } catch (err) {}
-    onlineState.stateConn = null;
-    onlineState.control = null;
+    var beforeGo = race.state === "loading" || race.state === "grid" ||
+      race.state === "countdown";
     if (wasActive && !beforeGo) {
+      // Mid-race / results: keep the race, mark DNF, do not
+      // yank the player out of the results screen.
+      onlineState.oppReady = false;
       onlineState.disconnected = true;
       if (onlineState.remoteEntry) {
         onlineState.remoteEntry.onlineDisconnected = true;
         onlineState.remoteEntry.nitroOn = false;
         onlineState.remoteEntry.nitroMode = 0;
       }
+      stopOnlineTransports();
+      onlineState.control = null;
+      onlineState.stateConn = null;
+      onlineState.pairedVia = null;
+      onlineState.searching = false;
       setOnlineStatus("error", "相手が切断");
-      showBanner("相手が切断", "このままゴールまで走れるよ", 3.0);
+      if (race.state === "racing") {
+        showBanner("相手が切断", "このままゴールまで走れるよ", 3.0);
+      }
       refreshOnlineUI();
       return;
     }
-    onlineState.oppProfile = null;
-    onlineState.ownReady = false;
-    onlineState.readyPerfSig = "";
-    onlineState.pingMs = null;
-    var wasHost = onlineIsHost();
-    var wasMqtt = onlineState.transport === "mqtt";
-    if (wasHost && !wasMqtt && onlineState.peer && !onlineState.peer.destroyed) {
-      // The host keeps its queue slot and waits for the next opponent.
-      onlineState.searching = true;
-      onlineState.hostWaitSince = performance.now();
-      setOnlineStatus("waiting", "相手を待ってるよ");
-    } else {
-      var peer = onlineState.peer;
-      onlineState.generation++;
-      if (onlineState.mqtt) {
-        try { onlineState.mqtt.stop(); } catch (errM) {}
-        onlineState.mqtt = null;
-      }
-      resetOnlineConnectionState();
-      try { if (peer) peer.destroy(); } catch (err2) {}
-      setOnlineStatus("error", text || "相手が切断しました");
-    }
-    if (beforeGo) {
-      onlineAbortRaceToLobby(text || "相手が切断したためロビーに戻ったよ");
-      if (onlineOn() && (!wasHost || wasMqtt)) startOnlineMatchmaking();
-    }
-    else if (!wasHost && onlineOn()) {
-      // Guest: back to the lobby and straight into a new search.
-      onlineReturnToLobby();
-      startOnlineMatchmaking();
-    }
-    else if (wasHost && wasMqtt && onlineOn()) {
-      // MQTT host: no queue slot to keep — straight back to search.
-      startOnlineMatchmaking();
-    } else {
-      if (onlineOn()) refreshDiff();
-      refreshOnlineUI();
-    }
-    if (text && !beforeGo) showToast(text, 3.2);
+    if (!onlineState.searching && !onlineState.oppProfile &&
+        !onlineState.control && !onlineState.pairedVia) return;
+    stopOnlineTransports();
+    onlineState.generation++;
+    resetOnlinePairingState();
+    onlineState.searching = false;
+    if (beforeGo) onlineAbortRaceToLobby(text || "相手が切断したためロビーに戻ったよ");
+    else if (onlineOn() && uiScreen !== "menuScr") onlineReturnToLobby();
+    if (text) showToast(text, 3.2);
+    if (onlineOn()) restartOnlineSearch(4000, null);
+    refreshOnlineUI();
   }
-  function attachOnlineConnection(conn, generation, kind) {
+  function attachOnlineConnection(conn, searchId, kind, via, opts) {
+    opts = opts || {};
+    conn._via = via;
+    conn._role = opts.role || onlineState.role;
     watchOnlineIce(conn, kind);
     conn.on("open", function () {
-      if (generation !== onlineState.generation) return;
-      if (kind === "control") {
+      if (searchId !== onlineState.generation) return;
+      if (kind === "state") {
+        if (!onlineState.pairedVia || onlineState.pairedVia === via) {
+          onlineState.stateConn = conn;
+        }
+        return;
+      }
+      // Control channel open: lock the pairing. MQTT is the
+      // preferred transport (it has the relay fallback), so a
+      // PeerJS win waits briefly if an MQTT pairing is already
+      // in progress — both players preferring the same
+      // transport keeps them from locking onto different
+      // channels and tearing each other down.
+      var lock = function () {
+        if (searchId !== onlineState.generation) return;
+        if (!onlinePairingWon(via)) {
+          try { conn.close(); } catch (err) {}
+          return;
+        }
         onlineState.control = conn;
-        setOnlineDiag("peer", "検出（接続確立、挨拶待ち）");
-        setOnlineStatus("connecting", "相手と接続中");
+        onlineState.role = conn._role || onlineState.role;
+        setOnlineDiag("role", onlineIsHost() ? "ホスト" : "ゲスト");
+        if (!onlineState.oppProfile) {
+          setOnlineDiag("peer", "検出（接続確立、挨拶待ち）");
+        }
+        if (opts.relay) {
+          setOnlineDiag("via", "中継モード");
+          setOnlineDiag("path", "サーバー中継（直接接続できなかったため）");
+        }
+        if (!onlineState.oppProfile) {
+          setOnlineStatus("connecting", "相手と接続中");
+        } else {
+          setOnlineStatus("connected",
+            onlineIsHost() ? "接続済み（ホスト）" : "接続済み（ゲスト）");
+        }
+        onlineState.lastHelloAt = performance.now();
         onlineSendControl({ t: "hello", v: ONLINE_VERSION, profile: onlineProfile() });
         onlineSendReady();
         if (onlineIsHost()) onlineSendSetup("course");
+        if (opts.relay && onlineState.oppProfile) {
+          // Mid-session relay switch: resync lobby/race state
+          // that may have been lost with the direct path.
+          onlineSendProfile();
+          if (onlineState.finishSent && player) {
+            onlineSendControl({
+              t: "finish", raceId: onlineState.raceId,
+              time: player.finishTime, bestLap: player.bestLap
+            });
+          }
+          if (onlineState.localGridReady) {
+            onlineSendControl({ t: "gridReady", raceId: onlineState.raceId });
+          }
+          showToast("中継モードに切り替えたよ", 2.6);
+        }
+        refreshOnlineUI();
+      };
+      if (via === "peerjs" && onlineState.mqttPairing &&
+          !onlineState.pairedVia && !onlineState.oppProfile) {
+        if (onlineState.lockTimer) clearTimeout(onlineState.lockTimer);
+        onlineState.lockTimer = setTimeout(function () {
+          onlineState.lockTimer = null;
+          if (!onlineState.pairedVia) lock();
+          else { try { conn.close(); } catch (err) {} }
+        }, 3000);
       } else {
-        onlineState.stateConn = conn;
+        lock();
       }
-      refreshOnlineUI();
     });
     conn.on("data", function (msg) {
-      if (generation !== onlineState.generation) return;
+      if (searchId !== onlineState.generation) return;
       if (kind === "state") handleOnlineState(msg);
-      else handleOnlineControl(msg);
+      else handleOnlineControl(msg, conn);
     });
     conn.on("close", function () {
-      if (generation !== onlineState.generation) return;
+      if (searchId !== onlineState.generation) return;
       if (kind === "state") {
         if (onlineState.stateConn === conn) onlineState.stateConn = null;
-      } else if (onlineState.control === conn) {
+        return;
+      }
+      if (onlineState.control !== conn) return;
+      onlineState.control = null;
+      if (onlineState.oppProfile) {
         handleOnlineRemoteGone("相手が切断しました");
+      } else if (onlineState.searching) {
+        onlinePairingFailed(via, "相手との接続が閉じました");
       }
     });
     conn.on("error", function (err) {
-      if (generation !== onlineState.generation) return;
+      if (searchId !== onlineState.generation) return;
       setOnlineDiag("error", "通信路エラー" +
         (err && err.type ? "（" + err.type + "）" : ""));
-      if (kind === "control" && !onlineConnected()) {
-        setOnlineStatus("error", "接続に失敗しました");
-      }
     });
   }
-  function handleOnlineIncoming(conn, generation) {
-    var kind = conn.metadata && conn.metadata.kind === "state" ? "state" : "control";
-    if (onlineState.control && onlineState.control.open &&
-        conn.peer !== onlineState.control.peer) {
-      // Already paired: tell the newcomer explicitly once their
-      // channel opens, so they move to the next slot at once.
-      // Silently closing left them retrying this host for the
-      // whole attempt timeout, three times over.
-      onlineState.busyPeers[conn.peer] = Date.now();
-      if (kind === "control") {
-        conn.on("open", function () {
-          try { conn.send({ t: "busy" }); } catch (err) {}
-          setTimeout(function () { try { conn.close(); } catch (err2) {} }, 400);
-        });
-        setTimeout(function () { try { conn.close(); } catch (err3) {} }, 6000);
-      } else {
-        try { conn.close(); } catch (err4) {}
-      }
-      return;
-    }
-    if (kind === "control") onlineState.control = conn;
-    else onlineState.stateConn = conn;
-    attachOnlineConnection(conn, generation, kind);
-  }
-  function onlinePeerError(err, generation) {
-    if (generation !== onlineState.generation) return;
-    var type = err && err.type ? err.type : "";
-    if (type !== "unavailable-id") {
-      setOnlineDiag("error", "接続サーバー：" + (type || "不明") +
-        (err && err.message ? " " + String(err.message).slice(0, 60) : ""));
-    }
-    if (type === "unavailable-id" && onlineState.claiming) {
-      setOnlineDiag("broker", "到達");
-      setOnlineDiag("peer", "スロット使用中＝相手を検出");
-      // Slot taken: a host is waiting (or paired) there — join as guest.
-      if (onlineState.openTimer) { clearTimeout(onlineState.openTimer); onlineState.openTimer = null; }
-      var slot = onlineState.slot;
-      var oldPeer = onlineState.peer;
-      onlineState.claiming = false;
-      onlineState.generation++;
-      try { if (oldPeer) oldPeer.destroy(); } catch (e) {}
-      connectOnlineGuest(slot, onlineState.generation);
-      return;
-    }
-    if (type === "peer-unavailable") {
-      if (onlineState.searching && onlineState.role === "guest" && !onlineState.oppProfile) {
-        // The host vanished: take over the same slot as host so a
-        // searching friend still finds us at the lowest slot.
-        var goneSlot = onlineState.slot;
-        onlineTeardownPeer();
-        tryOnlineSlot(goneSlot, onlineState.generation);
-        return;
-      }
-      onlineDisconnect(null, true);
-      setOnlineStatus("error", "相手が見つかりませんでした");
-      return;
-    }
-    if (type === "browser-incompatible") {
-      onlineDisconnect(null, true);
-      setOnlineStatus("error", "このブラウザはWebRTCに対応していません");
-      return;
-    }
-    if (!onlineConnected()) {
-      var msg = type === "network" || type === "server-error" || type === "socket-error"
-        ? "接続サーバーに届きません。回線を確認してね" : "接続エラーが発生しました";
-      // Route through onlineMatchFail so a transient broker /
-      // network failure retries automatically instead of stopping.
-      onlineTeardownPeer();
-      resetOnlineConnectionState();
-      onlineFallbackOrFail(msg);
-    } else {
-      showToast("オンライン接続が不安定です", 2.6);
-    }
-  }
-  function wireOnlinePeer(peer, generation) {
-    peer.on("connection", function (conn) {
-      if (generation !== onlineState.generation) return;
-      if (!onlineIsHost()) { try { conn.close(); } catch (err) {} return; }
-      handleOnlineIncoming(conn, generation);
-    });
-    peer.on("error", function (err) { onlinePeerError(err, generation); });
-    peer.on("disconnected", function () {
-      if (generation !== onlineState.generation || !onlineState.peer) return;
-      setOnlineDiag("broker", "切断（再接続中）");
-      try { onlineState.peer.reconnect(); } catch (err) {}
-    });
-    peer.on("close", function () {
-      if (generation !== onlineState.generation) return;
-      if (onlineState.searching && !onlineConnected()) {
-        onlineState.searching = false;
-        onlineState.claiming = false;
-        setOnlineStatus("error", "接続が閉じました。もう一度探してね");
-      }
+  function startMqttSearch(searchId) {
+    var lobbyTopic = onlineState.mode === "room"
+      ? "streetlegends/p2p/v5/room/" + onlineState.roomCode
+      : "streetlegends/p2p/v5/lobby";
+    onlineIceServers().then(function (iceServers) {
+      if (searchId !== onlineState.generation || !onlineState.searching) return;
+      var transport = createOnlineMqttTransport({
+        version: ONLINE_VERSION,
+        iceServers: iceServers,
+        lobbyTopic: lobbyTopic,
+        wantRole: onlineState.mode === "room" ? onlineState.roomRole : null,
+        onDiag: function (k, v) {
+          if (searchId === onlineState.generation) setOnlineDiag(k, v);
+        },
+        onPairingStart: function () {
+          if (searchId === onlineState.generation) onlineState.mqttPairing = true;
+        },
+        onPairingReset: function () {
+          if (searchId === onlineState.generation) onlineState.mqttPairing = false;
+        },
+        onChannel: function (adapter, kind, role, peerId, opts) {
+          if (searchId !== onlineState.generation) return;
+          attachOnlineConnection(adapter, searchId, kind, "mqtt",
+            { role: role, relay: !!(opts && opts.relay) });
+        },
+        onBrokerUp: function () {
+          if (searchId === onlineState.generation) onlineState.mqttBrokerUp = true;
+        },
+        onBrokerTimeout: function () {
+          if (searchId === onlineState.generation) onlineState.mqttBrokerUp = false;
+          // No MQTT broker reachable: start PeerJS right away
+          // instead of waiting out the delay. The MQTT
+          // transport keeps retrying in the background.
+          if (searchId !== onlineState.generation) return;
+          if (!onlineState.searching || onlineState.pairedVia) return;
+          if (onlineState.peerTimer) { clearTimeout(onlineState.peerTimer); onlineState.peerTimer = null; }
+          startPeerSearch(searchId);
+        },
+        onCodeConflict: function () {
+          if (searchId !== onlineState.generation) return;
+          if (onlineState.mode !== "room" || onlineState.roomRole !== "host") return;
+          if (onlineState.oppProfile || onlineState.control) return;
+          showToast("コードが重なったので新しいコードにしたよ", 3.2);
+          startOnlineSearch({ mode: "room", code: genRoomCode(), role: "host" });
+        },
+        onRoomFull: function () {
+          if (searchId !== onlineState.generation) return;
+          setOnlineDiag("peer", "ルームは満員かも");
+          if (onlineState.searching && !onlineState.oppProfile) {
+            setOnlineStatus("error", "ルームは満員かも（待機中）");
+          }
+        },
+        onOpponentGone: function (text) {
+          if (searchId !== onlineState.generation) return;
+          handleOnlineRemoteGone(text);
+        }
+      });
+      onlineState.mqtt = transport;
+      transport.start();
     });
   }
-  function onlineMatchFail(msg) {
-    onlineState.claiming = false;
-    // Keep searching automatically for a few rounds: the usual
-    // cause is a transient broker / network hiccup, and the other
-    // player is still waiting on their side.
-    if (onlineOn() && onlineState.searchRound < 6) {
-      onlineState.searchRound++;
-      onlineState.searching = true;
-      setOnlineStatus("error", msg + "（自動で再試行するよ）");
-      if (onlineState.retryTimer) clearTimeout(onlineState.retryTimer);
-      onlineState.retryTimer = setTimeout(function () {
-        onlineState.retryTimer = null;
-        if (!onlineOn() || onlineConnected()) return;
-        onlineState.searching = false;
-        startOnlineMatchmaking(true);
-      }, 4000);
-      refreshOnlineUI();
-      return;
+  // ==== MQTT signalling + relay transport ====
+  // Matchmaking and WebRTC signalling over public MQTT
+  // brokers (WebSocket), several in parallel so one blocked
+  // or dead broker does not matter; every message is
+  // published to all connected brokers and deduplicated on
+  // receipt. Presence on the lobby topic (auto) or room
+  // topic (code) pairs two searchers; roles come from the
+  // room creator/joiner split, or from id comparison for
+  // auto matchmaking. SDP and ICE candidates travel on
+  // per-player signal topics.
+  //
+  // If the data channel never opens — ICE stuck, failed, or
+  // no path at all — the transport switches to relay mode:
+  // the same control/state messages ride the broker on
+  // per-player data topics. That path needs nothing but the
+  // broker WebSocket that signalling already proved works.
+  // ---- Nostr relay backend (wss on port 443) ----
+  // Public MQTT brokers live on non-443 ports (8084/8884/8081)
+  // that school / office Wi-Fi often blocks, and the free TURN
+  // relays are dead, so on those networks neither signalling
+  // nor the relay fallback could connect. Nostr relays accept
+  // ephemeral events over wss:443, which passes almost
+  // everywhere HTTPS does. Events are BIP340 Schnorr-signed;
+  // the tiny secp256k1 + SHA-256 below exists so publishing
+  // stays synchronous like the MQTT path.
+  var SHA256_K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  function sha256Bytes(bytes) {
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var l = bytes.length;
+    var total = (((l + 9 + 63) >> 6) << 6);
+    var msg = new Uint8Array(total);
+    msg.set(bytes); msg[l] = 0x80;
+    var dv = new DataView(msg.buffer);
+    dv.setUint32(total - 4, (l << 3) >>> 0);
+    dv.setUint32(total - 8, Math.floor(l / 536870912));
+    var w = new Int32Array(64);
+    function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+    for (var off = 0; off < total; off += 64) {
+      var i, t;
+      for (i = 0; i < 16; i++) w[i] = dv.getInt32(off + i * 4);
+      for (i = 16; i < 64; i++) {
+        var s0 = rotr(w[i-15], 7) ^ rotr(w[i-15], 18) ^ (w[i-15] >>> 3);
+        var s1 = rotr(w[i-2], 17) ^ rotr(w[i-2], 19) ^ (w[i-2] >>> 10);
+        w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0;
+      }
+      var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+      for (i = 0; i < 64; i++) {
+        var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        var ch = (e & f) ^ (~e & g);
+        var t1 = (h + S1 + ch + SHA256_K[i] + w[i]) | 0;
+        var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var t2 = (S0 + maj) | 0;
+        h=g; g=f; f=e; e=(d+t1)|0; d=c; c=b; b=a; a=(t1+t2)|0;
+      }
+      H[0]=(H[0]+a)|0; H[1]=(H[1]+b)|0; H[2]=(H[2]+c)|0; H[3]=(H[3]+d)|0;
+      H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
     }
-    onlineState.searching = false;
-    setOnlineStatus("error", msg);
-    showToast(msg, 3.4);
+    var out = new Uint8Array(32);
+    var odv = new DataView(out.buffer);
+    for (var j = 0; j < 8; j++) odv.setInt32(j * 4, H[j]);
+    return out;
   }
-  // ==== MQTT signalling transport (fallback) ====
-  // Standalone factory: matchmaking + WebRTC signalling over a
-  // public MQTT broker (WebSocket), for networks where the
-  // PeerJS broker or its library CDN is blocked. Presence on a
-  // lobby topic pairs the first two searchers; the smaller id
-  // offers (host), the larger answers (guest) — both sides
-  // compute the same roles from the same two ids. SDP and ICE
-  // candidates travel on per-player signal topics. The data
-  // channels are wrapped in PeerJS-DataConnection-shaped
-  // adapters, so the rest of the online code is unchanged.
+  function bytesToHex(bytes) {
+    var s = "";
+    for (var i = 0; i < bytes.length; i++) s += ("0" + bytes[i].toString(16)).slice(-2);
+    return s;
+  }
+  function hexToBytes(hex) {
+    var out = new Uint8Array(hex.length / 2);
+    for (var i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+    return out;
+  }
+  var SECP_P = 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2fn;
+  var SECP_N = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
+  var SECP_G = [0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798n,
+                0x483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8n, 1n];
+  function secpMod(a, m) { a %= m; return a < 0n ? a + m : a; }
+  function secpPow(a, e, m) {
+    var r = 1n; a = secpMod(a, m);
+    while (e > 0n) { if (e & 1n) r = r * a % m; a = a * a % m; e >>= 1n; }
+    return r;
+  }
+  function secpDbl(pt) {
+    var X = pt[0], Y = pt[1], Z = pt[2];
+    if (Y === 0n) return [0n, 1n, 0n];
+    var A = X * X % SECP_P, B = Y * Y % SECP_P, C = B * B % SECP_P;
+    var D = secpMod(2n * ((X + B) * (X + B) - A - C), SECP_P);
+    var E = 3n * A % SECP_P, F = E * E % SECP_P;
+    var X3 = secpMod(F - 2n * D, SECP_P);
+    var Y3 = secpMod(E * (D - X3) - 8n * C, SECP_P);
+    return [X3, Y3, secpMod(2n * Y * Z, SECP_P)];
+  }
+  function secpAdd(pt, qt) {
+    var X1 = pt[0], Y1 = pt[1], Z1 = pt[2], X2 = qt[0], Y2 = qt[1], Z2 = qt[2];
+    if (Z1 === 0n) return qt;
+    if (Z2 === 0n) return pt;
+    var Z1Z1 = Z1 * Z1 % SECP_P, Z2Z2 = Z2 * Z2 % SECP_P;
+    var U1 = X1 * Z2Z2 % SECP_P, U2 = X2 * Z1Z1 % SECP_P;
+    var S1 = Y1 * Z2 % SECP_P * Z2Z2 % SECP_P;
+    var S2 = Y2 * Z1 % SECP_P * Z1Z1 % SECP_P;
+    if (U1 === U2) {
+      if (S1 !== S2) return [0n, 1n, 0n];
+      return secpDbl(pt);
+    }
+    var H = secpMod(U2 - U1, SECP_P);
+    var I = (2n * H) * (2n * H) % SECP_P, J = H * I % SECP_P;
+    var r = 2n * secpMod(S2 - S1, SECP_P), V = U1 * I % SECP_P;
+    var X3 = secpMod(r * r - J - 2n * V, SECP_P);
+    var Y3 = secpMod(r * (V - X3) - 2n * S1 * J, SECP_P);
+    var Z3 = secpMod(((Z1 + Z2) * (Z1 + Z2) - Z1Z1 - Z2Z2) * H, SECP_P);
+    return [X3, Y3, Z3];
+  }
+  function secpMul(k, pt) {
+    var r = [0n, 1n, 0n], a = pt || SECP_G;
+    while (k > 0n) { if (k & 1n) r = secpAdd(r, a); a = secpDbl(a); k >>= 1n; }
+    return r;
+  }
+  // Fixed-base window table for G (built once): signing is
+  // then 64 additions instead of 256 doublings + ~128 adds,
+  // which matters when relaying race state several times a
+  // second.
+  var secpGTable = null;
+  function secpMulG(k) {
+    if (!secpGTable) {
+      secpGTable = [];
+      var base = SECP_G;
+      for (var i = 0; i < 64; i++) {
+        var row = [[0n, 1n, 0n], base];
+        for (var j = 2; j < 16; j++) row.push(secpAdd(row[j - 1], base));
+        secpGTable.push(row);
+        for (var q = 0; q < 4; q++) base = secpDbl(base);
+      }
+    }
+    var r = [0n, 1n, 0n];
+    for (var w = 0; w < 64; w++) {
+      var digit = Number(k & 15n);
+      if (digit) r = secpAdd(r, secpGTable[w][digit]);
+      k >>= 4n;
+    }
+    return r;
+  }
+  function secpAffine(pt) {
+    var zi = secpPow(pt[2], SECP_P - 2n, SECP_P);
+    var zi2 = zi * zi % SECP_P;
+    return [pt[0] * zi2 % SECP_P, pt[1] * zi2 % SECP_P * zi % SECP_P];
+  }
+  function bigToBytes32(n) {
+    return hexToBytes(n.toString(16).padStart(64, "0"));
+  }
+  function taggedHash(tag, parts) {
+    var th = sha256Bytes(new TextEncoder().encode(tag));
+    var total = th.length * 2;
+    parts.forEach(function (p) { total += p.length; });
+    var buf = new Uint8Array(total);
+    buf.set(th, 0); buf.set(th, th.length);
+    var off = th.length * 2;
+    parts.forEach(function (p) { buf.set(p, off); off += p.length; });
+    return sha256Bytes(buf);
+  }
+  // One throwaway keypair per search; sign(msgBytes) -> hex sig.
+  function makeNostrKey() {
+    var sk = new Uint8Array(32);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(sk);
+    else for (var i = 0; i < 32; i++) sk[i] = Math.floor(Math.random() * 256);
+    var d0 = BigInt("0x" + bytesToHex(sk)) % SECP_N;
+    if (d0 === 0n) d0 = 1n;
+    var pub = secpAffine(secpMulG(d0));
+    var d = (pub[1] % 2n === 0n) ? d0 : SECP_N - d0;
+    var pubBytes = bigToBytes32(pub[0]);
+    return {
+      pubHex: bytesToHex(pubBytes),
+      sign: function (msgBytes) {
+        var aux = new Uint8Array(32);
+        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(aux);
+        var auxHash = taggedHash("BIP0340/aux", [aux]);
+        var dBytes = bigToBytes32(d);
+        var t = new Uint8Array(32);
+        for (var i = 0; i < 32; i++) t[i] = dBytes[i] ^ auxHash[i];
+        var rand = taggedHash("BIP0340/nonce", [t, pubBytes, msgBytes]);
+        var k0 = BigInt("0x" + bytesToHex(rand)) % SECP_N;
+        if (k0 === 0n) k0 = 1n;
+        var R = secpAffine(secpMulG(k0));
+        var k = (R[1] % 2n === 0n) ? k0 : SECP_N - k0;
+        var e = BigInt("0x" + bytesToHex(taggedHash("BIP0340/challenge",
+          [bigToBytes32(R[0]), pubBytes, msgBytes]))) % SECP_N;
+        var s = (k + e * d) % SECP_N;
+        return bytesToHex(bigToBytes32(R[0])) + bytesToHex(bigToBytes32(s));
+      }
+    };
+  }
+  function nostrChannelTag(channel) {
+    return bytesToHex(sha256Bytes(
+      new TextEncoder().encode("streetlegends-nostr:" + channel))).slice(0, 32);
+  }
   function createOnlineMqttTransport(hooks) {
-    var BROKERS = ["wss://broker.emqx.io:8084/mqtt",
-                   "wss://broker.hivemq.com:8884/mqtt"];
-    var LOBBY = "streetlegends/p2p/v2/lobby";
+    // Verified reachable 2026-12-14: EMQX / EMQX-CN / HiveMQ /
+    // Mosquitto answered MQTT CONNACK; mqttdashboard.com (the
+    // broker.* host's certificate does not cover that name, so
+    // browsers reject it) too. The old Eclipse 443 endpoint is
+    // dead. MQTT ports are non-443 and often blocked on school
+    // Wi-Fi, so Nostr relays on wss:443 run in parallel as a
+    // second pub/sub backend carrying the same channels.
+    var BROKERS = [
+      { url: "wss://broker.emqx.io:8084/mqtt", name: "EMQX", kind: "mqtt" },
+      { url: "wss://broker-cn.emqx.io:8084/mqtt", name: "EMQX-CN", kind: "mqtt" },
+      { url: "wss://broker.hivemq.com:8884/mqtt", name: "HiveMQ", kind: "mqtt" },
+      { url: "wss://mqttdashboard.com:8884/mqtt", name: "MQTTDash", kind: "mqtt" },
+      { url: "wss://test.mosquitto.org:8081/mqtt", name: "Mosquitto", kind: "mqtt" },
+      { url: "wss://relay.primal.net", name: "Nostr1", kind: "nostr" },
+      { url: "wss://nos.lol", name: "Nostr2", kind: "nostr" },
+      { url: "wss://relay.snort.social", name: "Nostr3", kind: "nostr" },
+      { url: "wss://offchain.pub", name: "Nostr4", kind: "nostr" }
+    ];
+    var LOBBY = hooks.lobbyTopic;
+    var wantRole = hooks.wantRole; // null = auto, "host", "guest"
     var myId = "sl" + Math.random().toString(36).slice(2, 10) +
       Date.now().toString(36).slice(-4);
-    var SIG = "streetlegends/p2p/v2/sig/" + myId;
-    var ws = null, brokerIdx = 0, stopped = false, connected = false;
+    var SIG = "streetlegends/p2p/v5/sig/" + myId;
+    var DATA = "streetlegends/p2p/v5/data/" + myId;
+    var sinceTs = Date.now();
+    var stopped = false, everConnected = false;
     var pc = null, partner = null, connecting = null, role = null;
-    var presenceTimer = null, pingTimer = null, pairTimer = null;
+    var relay = false, pairStartedAt = 0, iceRestarted = false;
+    var offerWaitSince = 0, disconnectedSince = 0;
+    var lastPartnerSeen = 0, goneNotified = false;
+    var presenceTimer = null, pingTimer = null, watchdog = null;
+    var brokerTimer = null;
     var ignoredUntil = {}, pendingCands = [], remoteSet = false;
-    var pairRetries = 0, rxBuf = new Uint8Array(0);
+    var seenMid = {}, seenMidCount = 0;
+    var midSeq = 0;
+    var relaySeq = { control: 0, state: 0 };
+    var relaySeen = { control: {}, state: {} };
+    var relayBuffer = [], relayAdapters = null;
+    var expectedHost = null, expectedHostSince = 0, expectedHostSeenAt = 0;
+    var hostBusySince = 0, fullNotified = false, conflictNotified = false;
+    var conns = BROKERS.map(function (b, bi) {
+      return { url: b.url, name: b.name, kind: b.kind, idx: bi, ws: null,
+               connected: false, rxBuf: new Uint8Array(0), fails: 0,
+               retryTimer: null, openTimer: null };
+    });
+    var nostrKey = null;
+    try { nostrKey = makeNostrKey(); } catch (e) { nostrKey = null; }
+    var nostrSubId = "sl" + Math.random().toString(36).slice(2, 10);
     function diag(k, v) { if (hooks.onDiag) hooks.onDiag(k, v); }
     function encLen(n) {
       var b = [];
@@ -19571,18 +20100,55 @@
       var e = new TextEncoder().encode(str);
       return [e.length >> 8, e.length & 255].concat(Array.prototype.slice.call(e));
     }
-    function sendPacket(type, flags, payload) {
-      if (!ws || ws.readyState !== 1) return;
+    function sendPacket(conn, type, flags, payload) {
+      if (!conn.ws || conn.ws.readyState !== 1) return;
       var head = [(type << 4) | flags].concat(encLen(payload.length));
-      ws.send(new Uint8Array(head.concat(payload)));
+      try { conn.ws.send(new Uint8Array(head.concat(payload))); } catch (e) {}
     }
     function publish(topic, obj) {
+      if (!obj.mid) obj.mid = myId + ":" + (++midSeq);
       var body = new TextEncoder().encode(JSON.stringify(obj));
-      sendPacket(3, 0, encStr(topic).concat(Array.prototype.slice.call(body)));
+      var payload = encStr(topic).concat(Array.prototype.slice.call(body));
+      var nostrFrame = null;
+      conns.forEach(function (conn) {
+        if (!conn.connected) return;
+        if (conn.kind === "mqtt") {
+          sendPacket(conn, 3, 0, payload);
+        } else if (nostrKey && conn.ws && conn.ws.readyState === 1) {
+          if (!nostrFrame) {
+            var content = JSON.stringify({ ch: topic, m: obj });
+            var tags = [["t", nostrChannelTag(topic)]];
+            var created = Math.floor(Date.now() / 1000);
+            var ser = JSON.stringify([0, nostrKey.pubHex, created, 21000, tags, content]);
+            var idBytes = sha256Bytes(new TextEncoder().encode(ser));
+            nostrFrame = JSON.stringify(["EVENT", {
+              id: bytesToHex(idBytes), pubkey: nostrKey.pubHex,
+              created_at: created, kind: 21000, tags: tags,
+              content: content, sig: nostrKey.sign(idBytes)
+            }]);
+          }
+          try { conn.ws.send(nostrFrame); } catch (e) {}
+        }
+      });
+    }
+    function publishTo(peerId, obj) {
+      publish("streetlegends/p2p/v5/sig/" + peerId, obj);
     }
     function presence() {
+      // busy = paired or actively negotiating. A guest merely
+      // waiting for the host's offer must stay non-busy, or
+      // the host ignores its presence and pairing stalls
+      // until the guest's watchdog resets (found in testing).
       publish(LOBBY, { t: "presence", id: myId, v: hooks.version,
-        busy: !!(partner || connecting), ts: Date.now() });
+        role: wantRole || "auto", busy: !!(partner || (connecting && pc)),
+        pair: partner || connecting || null,
+        since: sinceTs, ts: Date.now() });
+    }
+    function brokerDiag() {
+      var names = conns.filter(function (c) { return c.connected; })
+        .map(function (c) { return c.name; });
+      diag("broker", names.length
+        ? "到達（" + names.join("・") + "）" : "未接続（再試行中）");
     }
     function makeAdapter(dc, kind, peerId) {
       var handlers = {};
@@ -19590,7 +20156,9 @@
         peer: peerId, peerConnection: pc, metadata: { kind: kind },
         on: function (ev, fn) { (handlers[ev] = handlers[ev] || []).push(fn); },
         send: function (msg) {
-          if (dc.readyState === "open") dc.send(JSON.stringify(msg));
+          if (dc.readyState === "open") {
+            try { dc.send(JSON.stringify(msg)); } catch (e) {}
+          }
         },
         close: function () { try { dc.close(); } catch (e) {} }
       };
@@ -19618,82 +20186,169 @@
       if (dc.readyState === "open") setTimeout(function () { dc.onopen(); }, 0);
       return adapter;
     }
+    function makeRelayAdapter(kind, peerId) {
+      var handlers = {};
+      var closed = false;
+      var adapter = {
+        peer: peerId, peerConnection: null, metadata: { kind: kind },
+        relay: true,
+        on: function (ev, fn) { (handlers[ev] = handlers[ev] || []).push(fn); },
+        send: function (msg) {
+          if (closed || stopped) return;
+          publish("streetlegends/p2p/v5/data/" + peerId, {
+            t: "data", from: myId, kind: kind,
+            seq: ++relaySeq[kind], msg: msg
+          });
+        },
+        close: function () {
+          if (closed) return;
+          closed = true;
+          emit("close");
+        },
+        _deliver: function (msg) { if (!closed) emit("data", msg); }
+      };
+      Object.defineProperty(adapter, "open", {
+        get: function () { return !closed && !stopped; }
+      });
+      function emit(ev, arg) {
+        (handlers[ev] || []).forEach(function (fn) {
+          try { fn(arg); } catch (e) {}
+        });
+      }
+      setTimeout(function () { if (!closed) emit("open"); }, 0);
+      return adapter;
+    }
     function resetPairing(reason, ignoreMs) {
       if (connecting && ignoreMs) ignoredUntil[connecting] = Date.now() + ignoreMs;
       if (pc) { try { pc.close(); } catch (e) {} pc = null; }
       connecting = null; partner = null; role = null;
+      relay = false; relayAdapters = null; relayBuffer = [];
+      goneNotified = false;
       pendingCands = []; remoteSet = false;
-      if (pairTimer) { clearTimeout(pairTimer); pairTimer = null; }
+      pairStartedAt = 0; offerWaitSince = 0; iceRestarted = false;
+      if (hooks.onPairingReset) hooks.onPairingReset();
       if (reason) diag("peer", reason);
-      if (!stopped && connected) presence();
+      if (!stopped) presence();
+    }
+    function switchToRelay(reason) {
+      if (relay || stopped) return;
+      var peerId = partner || connecting;
+      if (!peerId) return;
+      relay = true;
+      partner = peerId;
+      connecting = null;
+      lastPartnerSeen = Date.now();
+      diag("ice", "中継モード");
+      diag("path", "サーバー中継（直接接続できなかったため）");
+      diag("peer", "接続済み（中継）");
+      if (reason) diag("error", reason);
+      var oldPc = pc;
+      pc = null;
+      relayAdapters = {
+        control: makeRelayAdapter("control", peerId),
+        state: makeRelayAdapter("state", peerId)
+      };
+      hooks.onChannel(relayAdapters.control, "control", role, peerId, { relay: true });
+      hooks.onChannel(relayAdapters.state, "state", role, peerId, { relay: true });
+      // Replay anything the opponent already sent via relay
+      // before our adapters existed.
+      var buffered = relayBuffer;
+      relayBuffer = [];
+      buffered.forEach(function (item) {
+        if (relayAdapters[item.kind]) relayAdapters[item.kind]._deliver(item.msg);
+      });
+      if (oldPc) { try { oldPc.close(); } catch (e) {} }
+      presence();
     }
     function newPc(peerId) {
-      pc = new RTCPeerConnection({ iceServers: hooks.iceServers });
+      var p = new RTCPeerConnection({
+        iceServers: hooks.iceServers,
+        iceCandidatePoolSize: 4, bundlePolicy: "max-bundle"
+      });
+      pc = p;
       remoteSet = false; pendingCands = [];
-      pc.onicecandidate = function (ev) {
+      p.onicecandidate = function (ev) {
         if (ev.candidate) {
-          publish("streetlegends/p2p/v2/sig/" + peerId,
-            { t: "cand", from: myId, cand: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate });
+          publishTo(peerId, { t: "cand", from: myId,
+            cand: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate });
         }
       };
-      pc.oniceconnectionstatechange = function () {
-        if (!pc) return;
-        diag("ice", pc.iceConnectionState);
-        if (pc.iceConnectionState === "failed" && !partner) {
-          pairRetries++;
-          resetPairing("ICE失敗（" + pairRetries + "回目）— 探し直すよ", 6000);
+      p.oniceconnectionstatechange = function () {
+        if (pc !== p) return;
+        diag("ice", p.iceConnectionState);
+        if (p.iceConnectionState === "disconnected") {
+          if (!disconnectedSince) disconnectedSince = Date.now();
+        } else {
+          disconnectedSince = 0;
+        }
+        if (p.iceConnectionState === "failed" && partner && !relay) {
+          switchToRelay("ICE失敗のため中継に切替");
         }
       };
-      return pc;
-    }
-    function armPairTimer(ms, what) {
-      if (pairTimer) clearTimeout(pairTimer);
-      pairTimer = setTimeout(function () {
-        if (!partner && connecting) {
-          pairRetries++;
-          resetPairing(what + "タイムアウト — 探し直すよ", 4000);
+      p.onconnectionstatechange = function () {
+        if (pc !== p) return;
+        if (p.connectionState === "failed" && partner && !relay) {
+          switchToRelay("接続失敗のため中継に切替");
         }
-      }, ms);
+      };
+      return p;
     }
-    function startOffer(otherId) {
-      connecting = otherId; role = "host";
-      diag("role", "ホスト（予備）");
+    function markPartner(peerId) {
+      partner = peerId;
+      connecting = null;
+      lastPartnerSeen = Date.now();
+      presence();
+    }
+    function startOffer(peerId) {
+      connecting = peerId; role = "host";
+      pairStartedAt = Date.now(); iceRestarted = false;
+      diag("role", "ホスト");
       diag("peer", "相手を検出（接続中）");
-      var p = newPc(otherId);
+      if (hooks.onPairingStart) hooks.onPairingStart(role);
+      var p = newPc(peerId);
       var control = p.createDataChannel("streetlegends-control", { ordered: true });
       var state = p.createDataChannel("streetlegends-state",
         { ordered: false, maxRetransmits: 0 });
-      hooks.onChannel(makeAdapter(control, "control", otherId), "control", "host", otherId);
-      hooks.onChannel(makeAdapter(state, "state", otherId), "state", "host", otherId);
+      hooks.onChannel(makeAdapter(control, "control", peerId), "control", "host", peerId);
+      hooks.onChannel(makeAdapter(state, "state", peerId), "state", "host", peerId);
       control.addEventListener("open", function () {
-        partner = otherId; connecting = null;
-        if (pairTimer) { clearTimeout(pairTimer); pairTimer = null; }
-        presence();
+        if (pc === p) markPartner(peerId);
       });
-      p.createOffer().then(function (offer) {
-        return p.setLocalDescription(offer).then(function () { return offer; });
-      }).then(function (offer) {
-        publish("streetlegends/p2p/v2/sig/" + otherId,
-          { t: "offer", from: myId, sdp: offer.sdp });
-      }).catch(function () { resetPairing("接続作成に失敗 — 探し直すよ", 4000); });
-      armPairTimer(20000, "相手の応答");
+      sendOffer(p, peerId, false);
+      presence();
+    }
+    function sendOffer(p, peerId, iceRestart) {
+      p.createOffer(iceRestart ? { iceRestart: true } : undefined)
+        .then(function (offer) {
+          return p.setLocalDescription(offer).then(function () { return offer; });
+        }).then(function (offer) {
+          publishTo(peerId, { t: "offer", from: myId, sdp: offer.sdp,
+            restart: !!iceRestart });
+        }).catch(function () {
+          if (!partner) resetPairing("接続作成に失敗 — 探し直すよ", 1500);
+        });
     }
     function acceptOffer(msg) {
       connecting = msg.from; role = "guest";
-      diag("role", "ゲスト（予備）");
+      pairStartedAt = Date.now(); iceRestarted = false;
+      offerWaitSince = 0;
+      diag("role", "ゲスト");
       diag("peer", "相手を検出（接続中）");
+      if (hooks.onPairingStart) hooks.onPairingStart(role);
       var p = newPc(msg.from);
       p.ondatachannel = function (ev) {
         var kind = ev.channel.label === "streetlegends-state" ? "state" : "control";
         hooks.onChannel(makeAdapter(ev.channel, kind, msg.from), kind, "guest", msg.from);
         if (kind === "control") {
           ev.channel.addEventListener("open", function () {
-            partner = msg.from; connecting = null;
-            if (pairTimer) { clearTimeout(pairTimer); pairTimer = null; }
-            presence();
+            if (pc === p) markPartner(msg.from);
           });
         }
       };
+      applyOffer(p, msg);
+      presence();
+    }
+    function applyOffer(p, msg) {
       p.setRemoteDescription({ type: "offer", sdp: msg.sdp }).then(function () {
         remoteSet = true;
         pendingCands.forEach(function (c) {
@@ -19704,40 +20359,126 @@
       }).then(function (answer) {
         return p.setLocalDescription(answer).then(function () { return answer; });
       }).then(function (answer) {
-        publish("streetlegends/p2p/v2/sig/" + msg.from,
-          { t: "answer", from: myId, sdp: answer.sdp });
-      }).catch(function () { resetPairing("接続作成に失敗 — 探し直すよ", 4000); });
-      armPairTimer(20000, "接続確立");
+        publishTo(msg.from, { t: "answer", from: myId, sdp: answer.sdp });
+      }).catch(function () {
+        if (!partner) resetPairing("接続作成に失敗 — 探し直すよ", 1500);
+      });
+    }
+    function waitForOffer(peerId, roleLabel) {
+      connecting = peerId; role = "guest";
+      offerWaitSince = Date.now();
+      pairStartedAt = 0;
+      diag("role", "ゲスト");
+      diag("peer", roleLabel || "相手を検出（接続待ち）");
+      if (hooks.onPairingStart) hooks.onPairingStart(role);
+      presence();
     }
     function onPresence(msg) {
-      if (!msg || msg.id === myId || msg.v !== hooks.version || msg.busy) return;
-      if (partner || connecting) return;
-      if (ignoredUntil[msg.id] && ignoredUntil[msg.id] > Date.now()) return;
+      if (!msg || msg.id === myId || msg.v !== hooks.version) return;
       if (msg.ts && Date.now() - msg.ts > 20000) return;
-      diag("peer", "相手を検出");
-      if (myId < msg.id) {
+      if (msg.id === partner || msg.id === connecting) {
+        lastPartnerSeen = Date.now();
+        // Opponent reset its pairing (e.g. its offer handling
+        // failed) while we sit in relay waiting for its hello:
+        // reset too, so presence pairing starts over instead
+        // of deadlocking (found in two-browser testing).
+        if (relay && msg.id === partner && "pair" in msg &&
+            msg.pair !== myId) {
+          resetPairing("相手が探し直してる — 合わせて探し直すよ", 0);
+        }
+        return;
+      }
+      if (partner || connecting) return;
+      // Opponent believes we are its pair (it switched to
+      // relay while our side reset): rejoin it in relay mode
+      // rather than ignoring its busy presence forever.
+      if (msg.pair === myId) {
+        connecting = msg.id;
+        role = wantRole === "host" ? "host"
+          : wantRole === "guest" ? "guest"
+          : (myId < msg.id ? "host" : "guest");
+        diag("role", role === "host" ? "ホスト" : "ゲスト");
+        if (hooks.onPairingStart) hooks.onPairingStart(role);
+        switchToRelay("相手と中継で再接続");
+        return;
+      }
+      if (ignoredUntil[msg.id] && ignoredUntil[msg.id] > Date.now()) return;
+      if (wantRole === "host") {
+        if (msg.role === "host") {
+          // Another creator with the same code: the earlier
+          // one keeps it, the later one regenerates.
+          var earlier = (msg.since || 0) < sinceTs ||
+            ((msg.since || 0) === sinceTs && msg.id < myId);
+          if (earlier && !conflictNotified) {
+            conflictNotified = true;
+            if (hooks.onCodeConflict) hooks.onCodeConflict();
+          }
+          return;
+        }
+        if (msg.role !== "guest" || msg.busy) return;
+        diag("peer", "相手を検出");
         startOffer(msg.id);
+      } else if (wantRole === "guest") {
+        if (msg.role !== "host") return;
+        if (expectedHost && Date.now() - expectedHostSeenAt > 15000) {
+          expectedHost = null;
+          fullNotified = false;
+        }
+        if (!expectedHost || (msg.since || 0) < expectedHostSince) {
+          expectedHost = msg.id;
+          expectedHostSince = msg.since || 0;
+        }
+        if (msg.id !== expectedHost) return;
+        expectedHostSeenAt = Date.now();
+        if (msg.busy) {
+          if (!hostBusySince) hostBusySince = Date.now();
+          if (Date.now() - hostBusySince > 8000 && !fullNotified) {
+            fullNotified = true;
+            if (hooks.onRoomFull) hooks.onRoomFull();
+          }
+          diag("peer", "ホストは対戦中かも");
+          return;
+        }
+        hostBusySince = 0;
+        waitForOffer(msg.id, "ホストを検出（接続待ち）");
       } else {
-        connecting = msg.id; role = "guest";
-        diag("role", "ゲスト（予備）");
-        diag("peer", "相手を検出（接続待ち）");
-        armPairTimer(14000, "相手からの接続");
+        if (msg.role !== "auto" || msg.busy) return;
+        diag("peer", "相手を検出");
+        if (myId < msg.id) startOffer(msg.id);
+        else waitForOffer(msg.id);
       }
     }
     function onSignal(msg) {
       if (!msg || !msg.from || msg.from === myId) return;
+      if (msg.from === partner || msg.from === connecting) {
+        lastPartnerSeen = Date.now();
+      }
       if (msg.t === "offer") {
-        if (partner || (connecting && connecting !== msg.from)) {
-          publish("streetlegends/p2p/v2/sig/" + msg.from, { t: "busy", from: myId });
+        if (wantRole === "host") {
+          publishTo(msg.from, { t: "busy", from: myId });
           return;
         }
-        if (!pc) acceptOffer(msg);
+        if (partner || (connecting && connecting !== msg.from)) {
+          publishTo(msg.from, { t: "busy", from: myId });
+          return;
+        }
+        if (relay) return;
+        if (pc && connecting === msg.from) {
+          // ICE-restart re-offer on the same connection. If
+          // the first offer is still being applied, applying
+          // this one throws and used to reset the pairing;
+          // skip it — the relay fallback covers a dead path.
+          if (pc.signalingState === "stable") applyOffer(pc, msg);
+        } else if (!pc) {
+          acceptOffer(msg);
+        }
       } else if (msg.t === "answer") {
-        if (pc && connecting === msg.from && !remoteSet) {
-          pc.setRemoteDescription({ type: "answer", sdp: msg.sdp }).then(function () {
+        if (pc && (connecting === msg.from || partner === msg.from)) {
+          var p = pc;
+          p.setRemoteDescription({ type: "answer", sdp: msg.sdp }).then(function () {
             remoteSet = true;
             pendingCands.forEach(function (c) {
-              if (pc) pc.addIceCandidate(c).catch(function () {});
+              p.addIceCandidate(c).catch(function () {});
             });
             pendingCands = [];
           }).catch(function () {});
@@ -19748,28 +20489,71 @@
         else pendingCands.push(msg.cand);
       } else if (msg.t === "busy") {
         if (connecting === msg.from && !partner) {
-          resetPairing("その相手は対戦中 — 探し直すよ", 15000);
+          if (wantRole === "guest" && !fullNotified) {
+            fullNotified = true;
+            if (hooks.onRoomFull) hooks.onRoomFull();
+          }
+          resetPairing("その相手は対戦中 — 探し直すよ", 12000);
+        }
+      } else if (msg.t === "bye") {
+        if (msg.from === partner) {
+          if (!goneNotified) {
+            goneNotified = true;
+            if (hooks.onOpponentGone) hooks.onOpponentGone("相手が対戦を離れました");
+          }
+        } else if (msg.from === connecting) {
+          resetPairing("相手が離れた — 探し直すよ", 2000);
         }
       }
     }
-    function onPacket(type, payload) {
+    function onData(msg) {
+      if (!msg || !msg.from || msg.from === myId) return;
+      if (msg.from !== partner && msg.from !== connecting) return;
+      lastPartnerSeen = Date.now();
+      var kind = msg.kind === "state" ? "state" : "control";
+      if (typeof msg.seq === "number") {
+        if (relaySeen[kind][msg.seq]) return;
+        relaySeen[kind][msg.seq] = 1;
+        // Prune old sequence numbers occasionally.
+        if (msg.seq % 512 === 0) {
+          Object.keys(relaySeen[kind]).forEach(function (k) {
+            if (+k < msg.seq - 1024) delete relaySeen[kind][k];
+          });
+        }
+      }
+      if (relayAdapters && relayAdapters[kind]) {
+        relayAdapters[kind]._deliver(msg.msg);
+      } else {
+        // Opponent switched to relay before us: buffer until
+        // our watchdog switches too, then replay.
+        relayBuffer.push({ kind: kind, msg: msg.msg });
+        if (relayBuffer.length > 80) relayBuffer.splice(0, relayBuffer.length - 80);
+        if ((connecting || partner) && !relay) {
+          // They gave up on ICE; follow them into relay now
+          // instead of waiting out our own watchdog.
+          switchToRelay("相手が中継に切替");
+        }
+      }
+    }
+    function onPacket(conn, type, payload) {
       if (type === 2) { // CONNACK
         if (payload.length >= 2 && payload[1] !== 0) {
-          diag("broker", "予備サーバー拒否（code " + payload[1] + "）");
-          failBroker();
+          diag("broker", conn.name + " 拒否（code " + payload[1] + "）");
+          failConn(conn);
           return;
         }
-        connected = true;
-        diag("broker", "予備サーバー到達（" + BROKERS[brokerIdx].split("/")[2] + "）");
-        diag("slot", "予備ロビーで待機中");
-        diag("peer", "待機中（相手の到着待ち）");
-        var sub = [0, 1].concat(encStr(LOBBY)).concat([0]).concat(encStr(SIG)).concat([0]);
-        sendPacket(8, 2, sub);
+        conn.connected = true;
+        conn.fails = 0;
+        if (hooks.onBrokerUp) hooks.onBrokerUp();
+        if (conn.openTimer) { clearTimeout(conn.openTimer); conn.openTimer = null; }
+        everConnected = true;
+        brokerDiag();
+        var sub = [0, 1]
+          .concat(encStr(LOBBY)).concat([0])
+          .concat(encStr(SIG)).concat([0])
+          .concat(encStr(DATA)).concat([0]);
+        sendPacket(conn, 8, 2, sub);
         presence();
-        if (presenceTimer) clearInterval(presenceTimer);
-        presenceTimer = setInterval(presence, 4000);
-        if (pingTimer) clearInterval(pingTimer);
-        pingTimer = setInterval(function () { sendPacket(12, 0, []); }, 25000);
       } else if (type === 3) { // PUBLISH
         if (payload.length < 2) return;
         var tlen = (payload[0] << 8) | payload[1];
@@ -19777,337 +20561,564 @@
         var body = new TextDecoder().decode(payload.slice(2 + tlen));
         var msg = null;
         try { msg = JSON.parse(body); } catch (e) { return; }
-        if (topic === LOBBY) {
-          if (msg && msg.t === "presence") onPresence(msg);
-        } else if (topic === SIG) {
-          onSignal(msg);
-        }
+        handleChannelMessage(topic, msg);
       }
     }
-    function feed(data) {
-      var merged = new Uint8Array(rxBuf.length + data.length);
-      merged.set(rxBuf); merged.set(data, rxBuf.length);
-      rxBuf = merged;
+    function handleChannelMessage(topic, msg) {
+      if (!msg || typeof msg !== "object") return;
+      if (msg.mid) {
+        if (seenMid[msg.mid]) return;
+        seenMid[msg.mid] = 1;
+        if (++seenMidCount > 4000) { seenMid = {}; seenMidCount = 0; }
+      }
+      if (topic === LOBBY) {
+        if (msg.t === "presence") onPresence(msg);
+        else if (msg.t === "bye") onSignal(msg);
+      } else if (topic === SIG) {
+        onSignal(msg);
+      } else if (topic === DATA) {
+        if (msg.t === "data") onData(msg);
+      }
+    }
+    function feed(conn, data) {
+      var merged = new Uint8Array(conn.rxBuf.length + data.length);
+      merged.set(conn.rxBuf); merged.set(data, conn.rxBuf.length);
+      conn.rxBuf = merged;
       for (;;) {
-        if (rxBuf.length < 2) return;
+        if (conn.rxBuf.length < 2) return;
         var mult = 1, len = 0, i = 1, digit;
         do {
-          if (i >= rxBuf.length) return;
-          digit = rxBuf[i++];
+          if (i >= conn.rxBuf.length) return;
+          digit = conn.rxBuf[i++];
           len += (digit & 127) * mult;
           mult *= 128;
         } while (digit & 128);
-        if (rxBuf.length < i + len) return;
-        var type = rxBuf[0] >> 4;
-        var payload = rxBuf.slice(i, i + len);
-        rxBuf = rxBuf.slice(i + len);
-        onPacket(type, payload);
+        if (conn.rxBuf.length < i + len) return;
+        var type = conn.rxBuf[0] >> 4;
+        var payload = conn.rxBuf.slice(i, i + len);
+        conn.rxBuf = conn.rxBuf.slice(i + len);
+        onPacket(conn, type, payload);
       }
     }
-    function failBroker() {
+    function failConn(conn) {
+      var wasConnected = conn.connected;
+      conn.connected = false;
+      if (conn.openTimer) { clearTimeout(conn.openTimer); conn.openTimer = null; }
+      try { if (conn.ws) conn.ws.close(); } catch (e) {}
+      conn.ws = null;
+      brokerDiag();
       if (stopped) return;
-      connected = false;
-      if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
-      if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
-      try { if (ws) ws.close(); } catch (e) {}
-      ws = null;
-      brokerIdx++;
-      if (brokerIdx < BROKERS.length) {
-        diag("broker", "予備サーバーへ再接続中…");
-        setTimeout(connect, 800);
-      } else if (hooks.onFail) {
-        hooks.onFail("予備の接続サーバーにも届きませんでした");
-      }
+      conn.fails++;
+      var delay = Math.min(20000, 2000 * Math.pow(2, Math.min(3, conn.fails - 1)));
+      if (wasConnected) delay = 1500;
+      if (conn.retryTimer) clearTimeout(conn.retryTimer);
+      conn.retryTimer = setTimeout(function () {
+        conn.retryTimer = null;
+        connectConn(conn);
+      }, delay);
     }
-    function connect() {
+    function connectConn(conn) {
       if (stopped) return;
-      diag("broker", "予備サーバーへ接続中…");
+      var ws;
       try {
-        ws = new WebSocket(BROKERS[brokerIdx], "mqtt");
-      } catch (e) { failBroker(); return; }
+        ws = conn.kind === "nostr"
+          ? new WebSocket(conn.url)
+          : new WebSocket(conn.url, "mqtt");
+      } catch (e) { failConn(conn); return; }
+      conn.ws = ws;
       ws.binaryType = "arraybuffer";
       var opened = false;
-      var openTimer = setTimeout(function () {
-        if (!opened) { diag("broker", "予備サーバー応答なし"); failBroker(); }
-      }, 12000);
+      conn.openTimer = setTimeout(function () {
+        conn.openTimer = null;
+        if (!conn.connected) failConn(conn);
+      }, 10000);
       ws.onopen = function () {
         opened = true;
-        clearTimeout(openTimer);
-        var payload = encStr("MQTT").concat([4, 2, 0, 30]).concat(encStr(myId));
-        sendPacket(1, 0, payload);
+        if (conn.kind === "nostr") {
+          if (conn.openTimer) { clearTimeout(conn.openTimer); conn.openTimer = null; }
+          conn.connected = true;
+          conn.fails = 0;
+          everConnected = true;
+          if (hooks.onBrokerUp) hooks.onBrokerUp();
+          try {
+            ws.send(JSON.stringify(["REQ", nostrSubId, {
+              kinds: [21000],
+              "#t": [nostrChannelTag(LOBBY), nostrChannelTag(SIG),
+                     nostrChannelTag(DATA)],
+              since: Math.floor(Date.now() / 1000) - 30
+            }]));
+          } catch (e) {}
+          brokerDiag();
+          presence();
+          return;
+        }
+        // Per-connection client id: some broker pairs above are
+        // two doors into the SAME cluster (EMQX / EMQX-CN,
+        // HiveMQ / MQTTDash), and MQTT session takeover kicks
+        // the older connection when a client id repeats — with
+        // one shared id the two doors kicked each other every
+        // few seconds and signalling flapped with them.
+        var payload = encStr("MQTT").concat([4, 2, 0, 30])
+          .concat(encStr(myId + "c" + conn.idx));
+        sendPacket(conn, 1, 0, payload);
       };
       ws.onmessage = function (ev) {
-        if (ev.data instanceof ArrayBuffer) feed(new Uint8Array(ev.data));
+        if (conn.kind === "nostr") {
+          if (typeof ev.data !== "string") return;
+          var frame = null;
+          try { frame = JSON.parse(ev.data); } catch (e) { return; }
+          if (!Array.isArray(frame)) return;
+          if (frame[0] === "EVENT" && frame[2] && frame[2].kind === 21000) {
+            var wrap = null;
+            try { wrap = JSON.parse(frame[2].content); } catch (e2) { return; }
+            if (wrap && typeof wrap.ch === "string") {
+              handleChannelMessage(wrap.ch, wrap.m);
+            }
+          } else if (frame[0] === "CLOSED") {
+            failConn(conn);
+          }
+          return;
+        }
+        if (ev.data instanceof ArrayBuffer) feed(conn, new Uint8Array(ev.data));
         else if (ev.data && ev.data.arrayBuffer) {
-          ev.data.arrayBuffer().then(function (buf) { feed(new Uint8Array(buf)); });
+          ev.data.arrayBuffer().then(function (buf) { feed(conn, new Uint8Array(buf)); });
         }
       };
       ws.onerror = function () {
-        if (!opened) { clearTimeout(openTimer); failBroker(); }
+        if (!opened) failConn(conn);
       };
       ws.onclose = function () {
-        clearTimeout(openTimer);
-        if (!stopped && connected) {
-          diag("broker", "予備サーバー切断");
-          if (!partner) failBroker();
-        } else if (!stopped && !opened) {
-          failBroker();
-        }
+        if (conn.ws === ws) failConn(conn);
       };
+    }
+    function watchdogTick() {
+      if (stopped) return;
+      var now = Date.now();
+      if (connecting && !partner && !relay) {
+        if (offerWaitSince && !pc) {
+          // Guest locked onto a host whose offer never came
+          // (host died, or paired via PeerJS and left MQTT).
+          if (now - offerWaitSince > 9000) {
+            resetPairing("相手からの接続が来ない — 探し直すよ", 4000);
+          }
+        } else if (pairStartedAt) {
+          var elapsed = now - pairStartedAt;
+          if (elapsed > 4000 && !iceRestarted && role === "host" && pc) {
+            iceRestarted = true;
+            diag("peer", "接続を再試行中（ICEリスタート）");
+            sendOffer(pc, connecting, true);
+          } else if (elapsed > 8500) {
+            switchToRelay("直接接続できなかったため中継に切替");
+          }
+        }
+      }
+      if (partner && !relay && pc && disconnectedSince &&
+          now - disconnectedSince > 8000) {
+        switchToRelay("接続が不安定なため中継に切替");
+      }
+      if (partner && relay && lastPartnerSeen &&
+          now - lastPartnerSeen > 90000 && !goneNotified &&
+          conns.some(function (c) { return c.connected; })) {
+        goneNotified = true;
+        if (hooks.onOpponentGone) hooks.onOpponentGone("相手との接続が切れました");
+      }
     }
     return {
       id: myId,
-      start: function () { stopped = false; connect(); },
+      isRelay: function () { return relay; },
+      start: function () {
+        stopped = false;
+        diag("broker", "接続中…");
+        diag("wait", wantRole
+          ? "ルーム " + LOBBY.split("/").pop()
+          : "自動マッチング");
+        diag("peer", wantRole === "host"
+          ? "待機中（相手の到着待ち）" : "待機中（相手を探してるよ）");
+        conns.forEach(connectConn);
+        presenceTimer = setInterval(presence, 3000);
+        pingTimer = setInterval(function () {
+          conns.forEach(function (conn) {
+            if (conn.connected && conn.kind === "mqtt") {
+              sendPacket(conn, 12, 0, []);
+            }
+          });
+        }, 25000);
+        watchdog = setInterval(watchdogTick, 1000);
+        brokerTimer = setTimeout(function () {
+          brokerTimer = null;
+          if (!stopped && !everConnected && hooks.onBrokerTimeout) {
+            diag("broker", "中継サーバー未到達");
+            hooks.onBrokerTimeout();
+          }
+        }, 10000);
+      },
       stop: function () {
+        if (stopped) return;
+        // Tell the opponent we are leaving before closing.
+        try { publish(LOBBY, { t: "bye", id: myId, from: myId }); } catch (e) {}
+        if (partner || connecting) {
+          try { publishTo(partner || connecting, { t: "bye", from: myId }); } catch (e2) {}
+        }
         stopped = true;
         if (presenceTimer) clearInterval(presenceTimer);
         if (pingTimer) clearInterval(pingTimer);
-        if (pairTimer) clearTimeout(pairTimer);
-        presenceTimer = pingTimer = pairTimer = null;
-        if (pc) { try { pc.close(); } catch (e) {} pc = null; }
-        if (ws) {
-          try { sendPacket(14, 0, []); } catch (e) {}
-          try { ws.close(); } catch (e2) {}
-          ws = null;
-        }
-        connected = false;
+        if (watchdog) clearInterval(watchdog);
+        if (brokerTimer) clearTimeout(brokerTimer);
+        presenceTimer = pingTimer = watchdog = brokerTimer = null;
+        if (pc) { try { pc.close(); } catch (e3) {} pc = null; }
+        conns.forEach(function (conn) {
+          if (conn.retryTimer) clearTimeout(conn.retryTimer);
+          if (conn.openTimer) clearTimeout(conn.openTimer);
+          conn.retryTimer = conn.openTimer = null;
+          conn.connected = false;
+          if (conn.ws) {
+            if (conn.kind === "mqtt") {
+              try { sendPacket(conn, 14, 0, []); } catch (e4) {}
+            } else {
+              try { conn.ws.send(JSON.stringify(["CLOSE", nostrSubId])); } catch (e4) {}
+            }
+            try { conn.ws.close(); } catch (e5) {}
+            conn.ws = null;
+          }
+        });
       }
     };
   }
-  // ==== MQTT signalling transport end ====
-  function startMqttMatchmaking() {
-    var generation = ++onlineState.generation;
-    onlineState.transport = "mqtt";
-    onlineState.searching = true;
-    onlineState.claiming = false;
-    onlineState.role = null;
-    onlineState.slot = -1;
-    setOnlineStatus("connecting", "予備サーバーで相手を探してるよ");
-    renderOnlineDiag();
-    onlineIceServers().then(function (iceServers) {
-      if (generation !== onlineState.generation || !onlineState.searching) return;
-      var transport = createOnlineMqttTransport({
-        version: ONLINE_VERSION,
-        iceServers: iceServers,
-        onDiag: function (k, v) {
-          if (generation === onlineState.generation) setOnlineDiag(k, v);
-        },
-        onChannel: function (adapter, kind, role, peerId) {
-          if (generation !== onlineState.generation) return;
-          onlineState.role = role;
-          if (kind === "control") onlineState.control = adapter;
-          else onlineState.stateConn = adapter;
-          attachOnlineConnection(adapter, generation, kind);
-        },
-        onFail: function (msg) {
-          if (generation !== onlineState.generation) return;
-          if (onlineState.mqtt) {
-            try { onlineState.mqtt.stop(); } catch (err) {}
-            onlineState.mqtt = null;
-          }
-          resetOnlineConnectionState();
-          onlineMatchFail(msg);
-        }
-      });
-      onlineState.mqtt = transport;
-      transport.start();
-    });
+  // ==== PeerJS signalling transport ====
+  // Secondary path riding the PeerJS cloud broker on port
+  // 443. Auto matchmaking claims numbered queue slots (first
+  // waiter hosts, next arrival guests); rooms claim a
+  // code-derived id for the creator. One control connection
+  // first, state connection after it opens — two simultaneous
+  // offers were part of the old build's ICE-stuck failure.
+  // An ICE failure here hands the search back to MQTT, whose
+  // relay fallback can always finish the match.
+  function schedulePeerRetry(searchId, delay) {
+    stopOnlinePeer();
+    onlineState.peerStarted = false;
+    if (onlineState.peerTimer) clearTimeout(onlineState.peerTimer);
+    onlineState.peerTimer = setTimeout(function () {
+      onlineState.peerTimer = null;
+      if (searchId !== onlineState.generation) return;
+      if (!onlineState.searching || onlineState.pairedVia) return;
+      startPeerSearch(searchId);
+    }, delay);
   }
-  function startOnlineMatchmaking(auto) {
-    if (onlineConnected() || onlineState.searching) return;
-    ensureAudio();
-    if (!auto) {
-      onlineState.searchRound = 0;
-      onlineState.searchStartedAt = performance.now();
-      onlineState.triedMqtt = false;
-      onlineState.transport = "peerjs";
-      onlineDiag.broker = "接続中…"; onlineDiag.slot = "—";
-      onlineDiag.role = "—"; onlineDiag.peer = "未検出";
-      onlineDiag.ice = "—"; onlineDiag.path = "—"; onlineDiag.error = "—";
-      renderOnlineDiag();
-    }
-    onlineState.oppProfile = null;
-    onlineState.ownReady = false;
-    onlineState.oppReady = false;
-    onlineState.disconnected = false;
-    onlineState.searching = true;
-    setOnlineStatus("connecting", "相手を探してるよ");
-    var generation = ++onlineState.generation;
+  function startPeerSearch(searchId) {
+    if (onlineState.peerStarted || onlineState.pairedVia) return;
+    if (!onlineState.searching) return;
+    onlineState.peerStarted = true;
     loadPeerLib().then(function () {
-      if (generation !== onlineState.generation || !onlineState.searching) return;
-      tryOnlineSlot(0, generation);
+      if (searchId !== onlineState.generation) return;
+      if (!onlineState.searching || onlineState.pairedVia) return;
+      if (onlineState.mode === "room") {
+        if (onlineState.roomRole === "host") claimOnlineRoom(searchId);
+        else connectOnlinePeerGuest(ONLINE_ROOM_PREFIX + onlineState.roomCode,
+          true, -1, searchId, 0);
+      } else {
+        tryOnlineSlot(0, searchId);
+      }
     }).catch(function (err) {
-      if (generation !== onlineState.generation) return;
-      resetOnlineConnectionState();
-      onlineFallbackOrFail(err.message || "接続できませんでした");
+      if (searchId !== onlineState.generation) return;
+      setOnlineDiag("error", err.message || "P2Pライブラリ読込失敗");
+      schedulePeerRetry(searchId, 20000);
     });
   }
-  // PeerJS signalling unreachable (library CDN blocked, broker
-  // socket blocked, every queue slot busy): fall back once to
-  // the MQTT signalling transport, which needs no library and
-  // talks to a different host — a network that blocks one often
-  // lets the other through.
-  function onlineFallbackOrFail(msg) {
-    if (!onlineState.triedMqtt && onlineOn()) {
-      onlineState.triedMqtt = true;
-      setOnlineDiag("error", msg + " → 予備サーバーへ切替");
-      startMqttMatchmaking();
-      return;
-    }
-    onlineMatchFail(msg);
-  }
-  function tryOnlineSlot(slot, generation) {
+  function tryOnlineSlot(slot, searchId) {
     if (slot >= ONLINE_QUEUE_SLOTS) {
-      var oldPeer = onlineState.peer;
-      onlineState.generation++;
-      resetOnlineConnectionState();
-      try { if (oldPeer) oldPeer.destroy(); } catch (err) {}
-      onlineFallbackOrFail("今は相手が見つからなかったよ");
+      setOnlineDiag("wait", "スロット満杯");
+      schedulePeerRetry(searchId, 15000);
       return;
     }
     onlineState.slot = slot;
-    onlineState.role = null;
+    onlineState.peerRole = "host";
     onlineState.claiming = true;
-    onlineState.searching = true;
-    setOnlineDiag("slot", "スロット" + slot + "を確保中");
-    setOnlineDiag("role", "判定中");
-    setOnlineStatus("connecting", "相手を探してるよ");
+    setOnlineDiag("wait", "スロット" + slot + "を確保中");
     Promise.all([loadPeerLib(), onlineIceServers()]).then(function (vals) {
       var Peer = vals[0];
-      if (generation !== onlineState.generation || !onlineState.searching) return;
+      if (searchId !== onlineState.generation || !onlineState.searching) return;
+      if (onlineState.pairedVia) return;
       var peer = new Peer(ONLINE_QUEUE_PREFIX + slot, onlinePeerOpts(vals[1]));
       onlineState.peer = peer;
-      wireOnlinePeer(peer, generation);
-      // If the signalling broker never answers (blocked socket,
-      // dead connection) neither open nor error fires — do not
-      // sit on "searching" forever.
+      wireOnlinePeer(peer, searchId);
       if (onlineState.openTimer) clearTimeout(onlineState.openTimer);
       onlineState.openTimer = setTimeout(function () {
         onlineState.openTimer = null;
-        if (generation !== onlineState.generation || !onlineState.claiming) return;
-        setOnlineDiag("broker", "応答なし（タイムアウト）");
+        if (searchId !== onlineState.generation || !onlineState.claiming) return;
+        setOnlineDiag("broker", "PeerJS応答なし");
         if (onlineState.claimRetry < 2) {
           onlineState.claimRetry++;
-          onlineTeardownPeer();
-          tryOnlineSlot(slot, onlineState.generation);
+          stopOnlinePeer();
+          onlineState.peerStarted = true;
+          tryOnlineSlot(slot, searchId);
         } else {
-          onlineTeardownPeer();
-          resetOnlineConnectionState();
-          onlineFallbackOrFail("接続サーバーに届きません");
+          onlineState.claimRetry = 0;
+          schedulePeerRetry(searchId, 20000);
         }
       }, 15000);
       peer.on("open", function () {
-        if (generation !== onlineState.generation) return;
+        if (searchId !== onlineState.generation) return;
         if (onlineState.openTimer) { clearTimeout(onlineState.openTimer); onlineState.openTimer = null; }
         onlineState.claiming = false;
         onlineState.claimRetry = 0;
-        onlineState.role = "host";
         onlineState.hostWaitSince = performance.now();
-        setOnlineDiag("broker", "到達");
-        setOnlineDiag("slot", "スロット" + slot + "で待機中");
-        setOnlineDiag("role", "ホスト");
-        setOnlineDiag("peer", "待機中（相手の到着待ち）");
-        setOnlineStatus("waiting", "相手を待ってるよ");
+        setOnlineDiag("broker", "到達（PeerJS）");
+        setOnlineDiag("wait", "スロット" + slot + "で待機中");
+        if (!onlineState.mqttPairing && !onlineState.pairedVia) {
+          setOnlineDiag("role", "ホスト");
+          setOnlineDiag("peer", "待機中（相手の到着待ち）");
+        }
       });
-    }).catch(function (err) {
-      if (generation !== onlineState.generation) return;
-      resetOnlineConnectionState();
-      onlineFallbackOrFail(err.message || "接続できませんでした");
+    }).catch(function () {
+      if (searchId === onlineState.generation) schedulePeerRetry(searchId, 20000);
     });
   }
-  function connectOnlineGuest(slot, generation, attempt) {
-    onlineState.slot = slot;
-    onlineState.role = "guest";
-    onlineState.claiming = false;
-    onlineState.searching = true;
-    onlineState.guestAttempt = attempt || 0;
-    onlineState.guestConnectAt = performance.now();
-    setOnlineDiag("slot", "スロット" + slot + "へ接続中" +
-      (onlineState.guestAttempt ? "（再試行" + onlineState.guestAttempt + "回目）" : ""));
-    setOnlineDiag("role", "ゲスト");
-    setOnlineStatus("connecting", onlineState.guestAttempt > 0
-      ? "相手に接続中（再試行 " + onlineState.guestAttempt + "回目）" : "相手に接続中");
+  function claimOnlineRoom(searchId) {
+    onlineState.peerRole = "host";
+    onlineState.claiming = true;
     Promise.all([loadPeerLib(), onlineIceServers()]).then(function (vals) {
       var Peer = vals[0];
-      if (generation !== onlineState.generation || !onlineState.searching) return;
-      var peer = new Peer(onlinePeerOpts(vals[1]));
+      if (searchId !== onlineState.generation || !onlineState.searching) return;
+      if (onlineState.pairedVia) return;
+      var peer = new Peer(ONLINE_ROOM_PREFIX + onlineState.roomCode,
+        onlinePeerOpts(vals[1]));
       onlineState.peer = peer;
-      wireOnlinePeer(peer, generation);
+      wireOnlinePeer(peer, searchId);
       if (onlineState.openTimer) clearTimeout(onlineState.openTimer);
       onlineState.openTimer = setTimeout(function () {
         onlineState.openTimer = null;
-        if (generation !== onlineState.generation || onlineConnected()) return;
-        setOnlineDiag("broker", "応答なし（タイムアウト）");
-        onlineGuestRetryOrAdvance();
+        if (searchId !== onlineState.generation || !onlineState.claiming) return;
+        setOnlineDiag("broker", "PeerJS応答なし");
+        schedulePeerRetry(searchId, 20000);
       }, 15000);
       peer.on("open", function () {
-        if (generation !== onlineState.generation || !onlineState.searching) return;
+        if (searchId !== onlineState.generation) return;
         if (onlineState.openTimer) { clearTimeout(onlineState.openTimer); onlineState.openTimer = null; }
-        setOnlineDiag("broker", "到達");
-        onlineState.guestConnectAt = performance.now();
-        var hostId = ONLINE_QUEUE_PREFIX + slot;
-        var control = peer.connect(hostId, {
-          label: "streetlegends-control", reliable: true, serialization: "json",
-          metadata: { kind: "control", v: ONLINE_VERSION }
-        });
-        onlineState.control = control;
-        attachOnlineConnection(control, generation, "control");
-        var stateConn = peer.connect(hostId, {
-          label: "streetlegends-state", reliable: false, serialization: "json",
-          metadata: { kind: "state", v: ONLINE_VERSION }
-        });
-        onlineState.stateConn = stateConn;
-        attachOnlineConnection(stateConn, generation, "state");
-        if (onlineState.attemptTimer) clearTimeout(onlineState.attemptTimer);
-        onlineState.attemptTimer = setTimeout(function () {
-          if (generation !== onlineState.generation || onlineConnected()) return;
-          setOnlineDiag("error", "ICE接続タイムアウト（再試行するよ）");
-          onlineGuestRetryOrAdvance();
-        }, 16000);
+        onlineState.claiming = false;
+        onlineState.hostWaitSince = performance.now();
+        setOnlineDiag("broker", "到達（PeerJS）");
       });
-    }).catch(function (err) {
-      if (generation !== onlineState.generation) return;
-      resetOnlineConnectionState();
-      onlineFallbackOrFail(err.message || "接続できませんでした");
+    }).catch(function () {
+      if (searchId === onlineState.generation) schedulePeerRetry(searchId, 20000);
     });
   }
-  function onlineTeardownPeer() {
-    if (onlineState.mqtt) {
-      try { onlineState.mqtt.stop(); } catch (err0) {}
-      onlineState.mqtt = null;
+  function connectOnlinePeerGuest(targetId, isRoom, slot, searchId, attempt) {
+    onlineState.slot = slot;
+    onlineState.peerRole = "guest";
+    onlineState.claiming = false;
+    onlineState.peerPairing = true;
+    onlineState.guestAttempt = attempt || 0;
+    onlineState.guestConnectAt = performance.now();
+    setOnlineDiag("wait", isRoom
+      ? "ルーム " + onlineState.roomCode + " へ接続中"
+      : "スロット" + slot + "へ接続中" +
+        (attempt ? "（再試行" + attempt + "回目）" : ""));
+    Promise.all([loadPeerLib(), onlineIceServers()]).then(function (vals) {
+      var Peer = vals[0];
+      if (searchId !== onlineState.generation || !onlineState.searching) return;
+      if (onlineState.pairedVia) return;
+      var peer = new Peer(onlinePeerOpts(vals[1]));
+      onlineState.peer = peer;
+      wireOnlinePeer(peer, searchId);
+      var waitingHost = false;
+      function attemptConnect() {
+        if (searchId !== onlineState.generation || !onlineState.searching) return;
+        if (onlineState.pairedVia) return;
+        onlineState.guestConnectAt = performance.now();
+        var control = peer.connect(targetId, {
+          label: "streetlegends-control", reliable: true,
+          serialization: "json",
+          metadata: { kind: "control", v: ONLINE_VERSION }
+        });
+        attachOnlineConnection(control, searchId, "control", "peerjs",
+          { role: "guest" });
+        control.on("open", function () {
+          if (searchId !== onlineState.generation) return;
+          if (onlineState.pairedVia && onlineState.pairedVia !== "peerjs") return;
+          var stateConn = peer.connect(targetId, {
+            label: "streetlegends-state", reliable: false,
+            serialization: "json",
+            metadata: { kind: "state", v: ONLINE_VERSION }
+          });
+          attachOnlineConnection(stateConn, searchId, "state", "peerjs",
+            { role: "guest" });
+        });
+        if (onlineState.attemptTimer) clearTimeout(onlineState.attemptTimer);
+        onlineState.attemptTimer = setTimeout(function () {
+          onlineState.attemptTimer = null;
+          if (searchId !== onlineState.generation) return;
+          if (onlineConnected() || onlineState.oppProfile) return;
+          if (waitingHost) return;
+          if (onlineState.pairedVia === "mqtt") return;
+          if (onlineState.mqttPairing) {
+            setOnlineDiag("error", "PeerJSはタイムアウト（中継サーバーで継続）");
+            schedulePeerRetry(searchId, 20000);
+            return;
+          }
+          setOnlineDiag("error", "ICE接続タイムアウト");
+          setOnlineDiag("ice", control.peerConnection
+            ? control.peerConnection.iceConnectionState : "—");
+          if (attempt < 1) {
+            stopOnlinePeer();
+            onlineState.peerStarted = true;
+            connectOnlinePeerGuest(targetId, isRoom, slot, searchId, attempt + 1);
+          } else {
+            onlinePairingFailed("peerjs", "直接接続できませんでした");
+          }
+        }, 9000);
+      }
+      peer.on("open", function () {
+        if (searchId !== onlineState.generation || !onlineState.searching) return;
+        setOnlineDiag("broker", "到達（PeerJS）");
+        attemptConnect();
+      });
+      peer.on("error", function (err) {
+        if (searchId !== onlineState.generation) return;
+        if (err && err.type === "peer-unavailable" && isRoom &&
+            onlineState.searching && !onlineState.oppProfile) {
+          // Room host not there yet (or MQTT-only): keep
+          // retrying the PeerJS id while MQTT search runs.
+          waitingHost = true;
+          setOnlineDiag("peer", "ホスト待ち（コード確認してね）");
+          if (onlineState.attemptTimer) {
+            clearTimeout(onlineState.attemptTimer);
+            onlineState.attemptTimer = null;
+          }
+          setTimeout(function () {
+            waitingHost = false;
+            if (searchId === onlineState.generation &&
+                onlineState.searching && !onlineState.pairedVia) {
+              attemptConnect();
+            }
+          }, 5000);
+        }
+      });
+      if (onlineState.openTimer) clearTimeout(onlineState.openTimer);
+      onlineState.openTimer = setTimeout(function () {
+        onlineState.openTimer = null;
+        if (searchId !== onlineState.generation) return;
+        if (onlineConnected() || onlineState.pairedVia) return;
+        if (peer.open) return;
+        setOnlineDiag("broker", "PeerJS応答なし");
+        schedulePeerRetry(searchId, 20000);
+      }, 15000);
+    }).catch(function () {
+      if (searchId === onlineState.generation) schedulePeerRetry(searchId, 20000);
+    });
+  }
+  function handleOnlineIncoming(conn, searchId) {
+    var kind = conn.metadata && conn.metadata.kind === "state" ? "state" : "control";
+    var alreadyPaired = onlineState.pairedVia === "mqtt" ||
+      (onlineState.control && onlineState.control.open &&
+       conn.peer !== onlineState.control.peer);
+    if (alreadyPaired) {
+      // Tell the newcomer explicitly so they move on at once.
+      onlineState.busyPeers[conn.peer] = Date.now();
+      if (kind === "control") {
+        conn.on("open", function () {
+          try { conn.send({ t: "busy" }); } catch (err) {}
+          setTimeout(function () { try { conn.close(); } catch (err2) {} }, 400);
+        });
+        setTimeout(function () { try { conn.close(); } catch (err3) {} }, 6000);
+      } else {
+        try { conn.close(); } catch (err4) {}
+      }
+      return;
     }
-    var peer = onlineState.peer, control = onlineState.control, stateConn = onlineState.stateConn;
-    onlineState.generation++;
-    if (onlineState.attemptTimer) { clearTimeout(onlineState.attemptTimer); onlineState.attemptTimer = null; }
-    if (onlineState.openTimer) { clearTimeout(onlineState.openTimer); onlineState.openTimer = null; }
-    onlineState.peer = null;
-    onlineState.control = null;
-    onlineState.stateConn = null;
-    onlineState.role = null;
-    onlineState.oppProfile = null;
-    onlineState.oppReady = false;
-    try { if (stateConn) stateConn.close(); } catch (err) {}
-    try { if (control) control.close(); } catch (err2) {}
-    try { if (peer) peer.destroy(); } catch (err3) {}
+    onlineState.peerPairing = true;
+    attachOnlineConnection(conn, searchId, kind, "peerjs", { role: "host" });
   }
-  function onlineGuestRetryOrAdvance() {
-    if (!onlineState.searching || onlineConnected()) return;
-    var slot = onlineState.slot, attempt = onlineState.guestAttempt;
-    onlineTeardownPeer();
-    // The host is presumably still waiting in this slot (ICE just
-    // failed): retry them a few times before giving up on the
-    // slot. Claiming the next slot right away would leave both
-    // players hosting different slots, waiting forever.
-    if (attempt < 6) connectOnlineGuest(slot, onlineState.generation, attempt + 1);
-    else tryOnlineSlot(slot + 1, onlineState.generation);
+  function onlinePeerError(err, searchId) {
+    if (searchId !== onlineState.generation) return;
+    var type = err && err.type ? err.type : "";
+    if (type === "unavailable-id" && onlineState.claiming) {
+      if (onlineState.openTimer) { clearTimeout(onlineState.openTimer); onlineState.openTimer = null; }
+      onlineState.claiming = false;
+      if (onlineState.mode === "room") {
+        // Another creator holds this code on PeerJS. If an
+        // MQTT pairing is already forming, that is our guest
+        // and the PeerJS claim is simply redundant.
+        stopOnlinePeer();
+        onlineState.peerStarted = false;
+        if (!onlineState.mqttPairing && !onlineState.oppProfile &&
+            !onlineState.control && onlineState.searching) {
+          showToast("コードが重なったので新しいコードにしたよ", 3.2);
+          startOnlineSearch({ mode: "room", code: genRoomCode(), role: "host" });
+        }
+        return;
+      }
+      setOnlineDiag("broker", "到達（PeerJS）");
+      setOnlineDiag("peer", "スロット使用中＝相手を検出");
+      var slot = onlineState.slot;
+      stopOnlinePeer();
+      onlineState.peerStarted = true;
+      connectOnlinePeerGuest(ONLINE_QUEUE_PREFIX + slot, false, slot, searchId, 0);
+      return;
+    }
+    if (type === "peer-unavailable") {
+      // Room guest retries are handled in connectOnlinePeerGuest.
+      if (onlineState.mode === "room") return;
+      if (onlineState.searching && onlineState.peerRole === "guest" &&
+          !onlineState.oppProfile && !onlineState.pairedVia) {
+        // Host vanished: take over the slot as host.
+        var goneSlot = onlineState.slot;
+        stopOnlinePeer();
+        onlineState.peerStarted = true;
+        tryOnlineSlot(goneSlot, searchId);
+      }
+      return;
+    }
+    if (type === "browser-incompatible") {
+      setOnlineDiag("error", "このブラウザはWebRTC非対応");
+      stopOnlinePeer();
+      onlineState.peerStarted = false;
+      return;
+    }
+    if (type) {
+      setOnlineDiag("error", "PeerJS：" + type +
+        (err.message ? " " + String(err.message).slice(0, 60) : ""));
+    }
+    // A transient broker error while a guest connection or a
+    // slot claim is in flight must not tear it down: the
+    // attempt timer already bounds how long we wait.
+    if ((type === "server-error" || type === "network" ||
+         type === "socket-error" || type === "socket-closed") &&
+        (onlineState.peerPairing || onlineState.claiming) &&
+        !onlineConnected()) {
+      return;
+    }
+    if (!onlineConnected() && !onlineState.pairedVia && onlineState.searching) {
+      schedulePeerRetry(searchId, 15000);
+    } else if (onlineConnected()) {
+      showToast("オンライン接続が不安定です", 2.6);
+    }
   }
-  function onlineAdvanceSlot() {
-    if (!onlineState.searching) return;
-    var nextSlot = onlineState.slot + 1;
-    onlineTeardownPeer();
-    tryOnlineSlot(nextSlot, onlineState.generation);
+  function wireOnlinePeer(peer, searchId) {
+    peer.on("connection", function (conn) {
+      if (searchId !== onlineState.generation) return;
+      if (onlineState.peerRole !== "host") {
+        try { conn.close(); } catch (err) {}
+        return;
+      }
+      handleOnlineIncoming(conn, searchId);
+    });
+    peer.on("error", function (err) { onlinePeerError(err, searchId); });
+    peer.on("disconnected", function () {
+      if (searchId !== onlineState.generation || !onlineState.peer) return;
+      if (onlineState.pairedVia === "peerjs" || !onlineState.mqtt) {
+        setOnlineDiag("broker", "PeerJS切断（再接続中）");
+      }
+      try { onlineState.peer.reconnect(); } catch (err) {}
+    });
+    peer.on("close", function () {
+      if (searchId !== onlineState.generation) return;
+      if (onlineState.searching && !onlineState.pairedVia &&
+          onlineState.peer === peer) {
+        schedulePeerRetry(searchId, 8000);
+      }
+    });
   }
-  function handleOnlineControl(msg) {
+  function handleOnlineControl(msg, conn) {
     if (!msg || typeof msg !== "object" || typeof msg.t !== "string") return;
     if (msg.t === "ping") {
       onlineSendControl({ t: "pong", id: msg.id, at: msg.at });
@@ -20122,13 +21133,26 @@
       return;
     }
     if (msg.t === "busy") {
-      // The host we tried is already paired — next slot, at once.
+      // The host we tried is already paired with someone else.
+      if (!onlineState.searching || onlineState.oppProfile) return;
+      if (conn && conn._via === "mqtt") return;
+      if (onlineState.pairedVia === "mqtt") return;
+      if (onlineState.mode === "room") {
+        onlineDisconnect(null, true);
+        setOnlineStatus("error", "ルームは満員だよ");
+        showToast("ルームは満員だよ", 3.0);
+        refreshOnlineUI();
+        return;
+      }
       setOnlineDiag("peer", "その相手は対戦中（次のスロットへ）");
-      if (onlineState.searching && onlineState.role === "guest" &&
-          onlineState.transport === "peerjs") onlineAdvanceSlot();
+      var nextSlot = onlineState.slot + 1;
+      stopOnlinePeer();
+      onlineState.peerStarted = true;
+      tryOnlineSlot(nextSlot, onlineState.generation);
       return;
     }
     if (msg.t === "hello") {
+      if (conn && conn._role) onlineState.role = conn._role;
       if (msg.v !== ONLINE_VERSION) {
         onlineDisconnect("相手とバージョンが合いません", false);
         return;
@@ -20138,6 +21162,7 @@
         onlineDisconnect("相手の車情報を読み取れませんでした", false);
         return;
       }
+      var alreadyKnown = !!onlineState.oppProfile;
       onlineState.oppProfile = helloProfile;
       onlineState.disconnected = false;
       onlineState.searching = false;
@@ -20146,8 +21171,10 @@
       setOnlineDiag("role", onlineIsHost() ? "ホスト" : "ゲスト");
       if (onlineState.attemptTimer) { clearTimeout(onlineState.attemptTimer); onlineState.attemptTimer = null; }
       setOnlineStatus("connected", onlineIsHost() ? "接続済み（ホスト）" : "接続済み（ゲスト）");
-      se("confirm");
-      showToast("相手と接続できたよ", 2.4);
+      if (!alreadyKnown) {
+        se("confirm");
+        showToast("相手と接続できたよ", 2.4);
+      }
       onlineSendProfile();
       onlineSendReady();
       if (onlineIsHost()) onlineSendSetup("course");
@@ -20161,6 +21188,18 @@
           onlineState.oppReady = false;
         }
         onlineState.oppProfile = profile;
+        if (onlineState.searching) {
+          // Profile arrived but hello was lost (relay skew):
+          // we are connected all the same.
+          onlineState.searching = false;
+          onlineState.disconnected = false;
+          setOnlineDiag("peer", "接続済み");
+          setOnlineStatus("connected",
+            onlineIsHost() ? "接続済み（ホスト）" : "接続済み（ゲスト）");
+          onlineSendControl({ t: "hello", v: ONLINE_VERSION, profile: onlineProfile() });
+          onlineSendReady();
+          if (onlineIsHost()) onlineSendSetup("course");
+        }
         refreshOnlineUI();
         if (uiScreen === "carScr") renderFinal();
       }
@@ -20265,7 +21304,7 @@
       refreshOnlineUI();
       return false;
     }
-    var raceId = "match-" + onlineState.slot + "-" + Date.now().toString(36) + "-" +
+    var raceId = "match-" + (onlineState.mode === "room" ? onlineState.roomCode : onlineState.slot) + "-" + Date.now().toString(36) + "-" +
       Math.floor(Math.random() * 1679616).toString(36);
     onlineResetRaceFlags(raceId);
     onlineState.ownReady = true;
@@ -20503,7 +21542,8 @@
   }
   function onlineSendState(nowMs) {
     if (!onlineConnected() || !player || !onlineState.raceId) return;
-    if (nowMs - onlineState.lastStateSendAt < 50) return;
+    var relayMode = !!(onlineState.control && onlineState.control.relay);
+    if (nowMs - onlineState.lastStateSendAt < (relayMode ? 110 : 50)) return;
     onlineState.lastStateSendAt = nowMs;
     var msg = {
       t: "state", raceId: onlineState.raceId, seq: ++onlineState.seq,
@@ -20555,27 +21595,41 @@
       onlineState.lastUiAt = nowMs;
       refreshOnlineUI();
     }
-    // Host watchdog: a host waiting unpaired for 35 s re-enters
-    // the search from slot 0. This is the split-brain breaker —
-    // if the guest's ICE failed repeatedly and they ended up
-    // hosting the next slot while we host this one, both sides
-    // waiting forever, the re-search makes one of us the guest
-    // of the other within one watchdog cycle.
-    if (onlineState.searching && onlineState.transport === "peerjs" &&
-        onlineIsHost() && !onlineState.oppProfile && !onlineRaceActive() &&
+    // PeerJS host watchdog: a host waiting unpaired in a
+    // queue slot for 35 s re-enters from slot 0 (split-brain
+    // breaker). MQTT search is unaffected.
+    if (onlineState.searching && !onlineState.pairedVia &&
+        onlineState.mode === "auto" && onlineState.peerRole === "host" &&
+        onlineState.peer && !onlineState.claiming &&
+        !onlineState.oppProfile && !onlineRaceActive() &&
         onlineState.hostWaitSince && nowMs - onlineState.hostWaitSince > 35000) {
       onlineState.hostWaitSince = 0;
       setOnlineDiag("peer", "待機が長いので探し直すよ");
-      onlineTeardownPeer();
+      stopOnlinePeer();
+      onlineState.peerStarted = true;
       tryOnlineSlot(0, onlineState.generation);
     }
-    if (onlineIsHost() && !onlineConnected() && onlineState.peer &&
-        onlineState.peer.disconnected && !onlineState.peer.destroyed &&
+    if (onlineState.peer && onlineState.peer.disconnected &&
+        !onlineState.peer.destroyed &&
         nowMs - onlineState.lastReconnectAt > 10000) {
       onlineState.lastReconnectAt = nowMs;
       try { onlineState.peer.reconnect(); } catch (err) {}
     }
+    // Hello resend: covers relay-mode skew where one side
+    // switched and greeted before the other was listening.
+    if (onlineState.searching && onlineState.control &&
+        onlineState.control.open && !onlineState.oppProfile &&
+        nowMs - onlineState.lastHelloAt > 2000) {
+      onlineState.lastHelloAt = nowMs;
+      onlineSendControl({ t: "hello", v: ONLINE_VERSION, profile: onlineProfile() });
+      onlineSendReady();
+      if (onlineIsHost()) onlineSendSetup("course");
+    }
     if (onlineConnected()) {
+      if (!onlineRaceActive() && nowMs - onlineState.lastHelloAt > 10000) {
+        onlineState.lastHelloAt = nowMs;
+        onlineSendControl({ t: "hello", v: ONLINE_VERSION, profile: onlineProfile() });
+      }
       if (nowMs - onlineState.lastPingAt > 2000) {
         onlineState.lastPingAt = nowMs;
         onlineSendControl({ t: "ping", id: nowMs, at: nowMs });
@@ -20603,7 +21657,8 @@
       }
     }
     if (onlineOn() && (race.state === "grid" || race.state === "countdown" ||
-        race.state === "racing" || race.state === "finished" || race.state === "results")) {
+        race.state === "racing" || race.state === "finished" ||
+        race.state === "results")) {
       onlineSendState(nowMs);
     }
     if (onlineOn() && race.state === "grid") onlineMaybeStartCountdown();
@@ -20636,12 +21691,74 @@
   }
   $("onlineMatchBtn").addEventListener("click", function () {
     ensureAudio();
-    if (onlineConnected() || onlineState.searching) {
+    if (onlineConnected()) return;
+    if (onlineState.searching && onlineState.mode === "auto") {
       se("back");
       onlineDisconnect("オンライン対戦を切断しました", false);
     } else {
       se("confirm");
       startOnlineMatchmaking();
+    }
+  });
+  $("onlineRoomCreateBtn").addEventListener("click", function () {
+    ensureAudio();
+    if (onlineConnected()) return;
+    if (onlineState.searching && onlineState.mode === "room" &&
+        onlineState.roomRole === "host") {
+      se("back");
+      onlineDisconnect("ルームを閉じました", false);
+    } else {
+      se("confirm");
+      startOnlineRoomCreate();
+    }
+  });
+  $("onlineRoomJoinBtn").addEventListener("click", function () {
+    ensureAudio();
+    if (onlineConnected()) return;
+    if (onlineState.searching && onlineState.mode === "room" &&
+        onlineState.roomRole === "guest") {
+      se("back");
+      onlineDisconnect("ルームから退出しました", false);
+      return;
+    }
+    var input = $("onlineRoomInput");
+    var code = normalizeRoomCode(input ? input.value : "");
+    if (input) input.value = code;
+    if (code.length < 6) {
+      se("error");
+      showToast("ルームコードは6文字だよ", 2.6);
+      if (input) input.focus();
+      return;
+    }
+    se("confirm");
+    startOnlineRoomJoin(code);
+  });
+  (function wireRoomInput() {
+    var input = $("onlineRoomInput");
+    if (!input) return;
+    input.addEventListener("input", function () {
+      var code = normalizeRoomCode(input.value);
+      if (input.value !== code) input.value = code;
+    });
+    input.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        $("onlineRoomJoinBtn").click();
+      }
+      ev.stopPropagation();
+    });
+  })();
+  $("onlineRoomCopyBtn").addEventListener("click", function () {
+    ensureAudio();
+    var code = onlineState.roomCode;
+    if (!code) return;
+    function done() { showToast("コード " + code + " をコピーしたよ", 2.4); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done).catch(function () {
+        showToast("コードは " + code + " だよ", 3.0);
+      });
+    } else {
+      showToast("コードは " + code + " だよ", 3.0);
     }
   });
   $("onlineDisconnectBtn").addEventListener("click", function () {
@@ -21750,7 +22867,7 @@
     else showToast("キャリア " + careerFlagCount() + "/" + (CAREER_RACES.length * 3), 2.6);
   });
   $("againBtn").addEventListener("click", function () {
-    if (onlineOn()) { onlineReturnToLobby(); return; }
+    if (onlineOn()) { onlineReturnToLobby(); resumeOnlineSearch(); return; }
     if (questOn() && questClearedToday()) {
       showToast("今日のクエストはクリア済み。次は明日0時に更新だよ", 3.2);
       return;
