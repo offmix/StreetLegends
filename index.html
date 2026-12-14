@@ -18915,6 +18915,15 @@
     pingMs: null, lastPingAt: 0, lastPongAt: 0, lastHelloAt: 0,
     seq: 0, lastSeq: -1, lastStateSendAt: 0, lastPollAt: 0,
     snapshots: [], remoteEntry: null, disconnected: false,
+    controlOpenAt: 0,
+    // Opponent-render smoothing: adaptive interpolation delay
+    // (from snapshot arrival interval + jitter), a monotonic
+    // render clock, and a decaying correction offset so a late
+    // snapshot never rubber-bands the car on screen.
+    renderClock: 0, renderDelay: 130, lastSnapAt: 0,
+    snapInterval: 100, snapJitter: 0,
+    corrX: 0, corrZ: 0, corrH: 0, prevTargetX: null, prevTargetZ: null,
+    prevTargetH: 0, prevVelX: 0, prevVelZ: 0,
     finishSent: false, oppFinished: false, pauseOpen: false,
     searchStartedAt: 0, guestAttempt: 0, guestConnectAt: 0,
     claimRetry: 0, searchRound: 0,
@@ -19355,6 +19364,13 @@
       if (oppCar) oppCar.textContent = oppDef ? oppDef.name : "相手";
       if (oppMeta) oppMeta.textContent = "PP " + Math.round(onlineState.oppProfile.pp || 0) + " ／ " +
         (onlineState.oppReady ? "準備OK" : "準備待ち");
+    } else if (searching && onlineState.control && onlineState.control.open) {
+      // Transport is up (direct or relay) and only the greeting
+      // is outstanding: say so instead of still "searching".
+      if (oppCar) oppCar.textContent = "相手を検出";
+      if (oppMeta) oppMeta.textContent = onlineState.control.relay
+        ? "中継接続できたよ（相手の車情報を待ってるよ）"
+        : "接続できたよ（相手の車情報を待ってるよ）";
     } else {
       if (oppCar) oppCar.textContent = searching ? "探してるよ" : "接続待ち";
       if (oppMeta) oppMeta.textContent = searching && onlineState.mode === "room" &&
@@ -19496,6 +19512,11 @@
     onlineState.oppFinished = false;
     onlineState.pauseOpen = false;
     onlineState.peerStarted = false;
+    onlineState.controlOpenAt = 0;
+    onlineState.renderClock = 0;
+    onlineState.lastSnapAt = 0;
+    onlineState.corrX = 0; onlineState.corrZ = 0; onlineState.corrH = 0;
+    onlineState.prevTargetX = null; onlineState.prevTargetZ = null;
   }
   function startOnlineSearch(opts) {
     opts = opts || {};
@@ -19705,6 +19726,9 @@
         }
         onlineState.control = conn;
         onlineState.role = conn._role || onlineState.role;
+        if (!onlineState.oppProfile) {
+          onlineState.controlOpenAt = performance.now();
+        }
         setOnlineDiag("role", onlineIsHost() ? "ホスト" : "ゲスト");
         if (!onlineState.oppProfile) {
           setOnlineDiag("peer", "検出（接続確立、挨拶待ち）");
@@ -19763,8 +19787,10 @@
         if (onlineState.stateConn === conn) onlineState.stateConn = null;
         return;
       }
+      if (conn._superseded) return;
       if (onlineState.control !== conn) return;
       onlineState.control = null;
+      onlineState.controlOpenAt = 0;
       if (onlineState.oppProfile) {
         handleOnlineRemoteGone("相手が切断しました");
       } else if (onlineState.searching) {
@@ -20105,13 +20131,28 @@
       var head = [(type << 4) | flags].concat(encLen(payload.length));
       try { conn.ws.send(new Uint8Array(head.concat(payload))); } catch (e) {}
     }
-    function publish(topic, obj) {
+    function publish(topic, obj, opts) {
       if (!obj.mid) obj.mid = myId + ":" + (++midSeq);
       var body = new TextEncoder().encode(JSON.stringify(obj));
       var payload = encStr(topic).concat(Array.prototype.slice.call(body));
       var nostrFrame = null;
+      // Race-state packets go out ~15x/s in relay mode. Fanning
+      // each one out to every broker AND signing it for every
+      // Nostr relay was pure jitter (and CPU) on the receiving
+      // side, which then had to dedupe nine copies. When any
+      // MQTT broker is up, state rides MQTT only; Nostr-only
+      // networks use the first two relays. Presence, signalling
+      // and control keep the full fan-out for reliability.
+      var stateOnly = !!(opts && opts.state);
+      var mqttUp = conns.some(function (c) {
+        return c.connected && c.kind === "mqtt";
+      });
+      var nostrSent = 0;
       conns.forEach(function (conn) {
         if (!conn.connected) return;
+        if (stateOnly && mqttUp && conn.kind !== "mqtt") return;
+        if (stateOnly && !mqttUp && conn.kind === "nostr" &&
+            ++nostrSent > 2) return;
         if (conn.kind === "mqtt") {
           sendPacket(conn, 3, 0, payload);
         } else if (nostrKey && conn.ws && conn.ws.readyState === 1) {
@@ -20198,7 +20239,7 @@
           publish("streetlegends/p2p/v5/data/" + peerId, {
             t: "data", from: myId, kind: kind,
             seq: ++relaySeq[kind], msg: msg
-          });
+          }, { state: kind === "state" });
         },
         close: function () {
           if (closed) return;
@@ -20223,6 +20264,11 @@
       if (pc) { try { pc.close(); } catch (e) {} pc = null; }
       connecting = null; partner = null; role = null;
       relay = false; relayAdapters = null; relayBuffer = [];
+      // A fresh pairing must not inherit the previous partner's
+      // relay sequence numbers, or the new partner's first
+      // packets (hello included) look like duplicates and are
+      // dropped while presence keeps the pairing "alive".
+      relaySeen = { control: {}, state: {} };
       goneNotified = false;
       pendingCands = []; remoteSet = false;
       pairStartedAt = 0; offerWaitSince = 0; iceRestarted = false;
@@ -20508,19 +20554,64 @@
     }
     function onData(msg) {
       if (!msg || !msg.from || msg.from === myId) return;
-      if (msg.from !== partner && msg.from !== connecting) return;
-      lastPartnerSeen = Date.now();
       var kind = msg.kind === "state" ? "state" : "control";
+      var adopt = false;
+      if (msg.from !== partner && msg.from !== connecting) {
+        // Someone is greeting us over the relay but is not the
+        // partner we recorded: either we reset while they kept
+        // the pairing, or our recorded partner vanished without
+        // a bye (closed tab) and this is the real opponent
+        // waiting on our hello. Adopt the sender instead of
+        // dropping their greeting forever — but only for a
+        // greeting, and only when the recorded partner is
+        // absent or has been silent for a while, so a third
+        // party cannot hijack a live pairing.
+        var inner = msg.msg;
+        var greeting = kind === "control" && inner &&
+          (inner.t === "hello" || inner.t === "profile" ||
+           inner.t === "ready");
+        var stale = (!partner && !connecting) || !lastPartnerSeen ||
+          Date.now() - lastPartnerSeen > 8000;
+        if (!greeting || !stale || stopped) return;
+        adopt = true;
+      }
       if (typeof msg.seq === "number") {
-        if (relaySeen[kind][msg.seq]) return;
-        relaySeen[kind][msg.seq] = 1;
+        var seenKey = msg.from + ":" + msg.seq;
+        if (relaySeen[kind][seenKey]) return;
+        relaySeen[kind][seenKey] = 1;
         // Prune old sequence numbers occasionally.
         if (msg.seq % 512 === 0) {
           Object.keys(relaySeen[kind]).forEach(function (k) {
-            if (+k < msg.seq - 1024) delete relaySeen[kind][k];
+            var n = +k.slice(k.lastIndexOf(":") + 1);
+            if (n < msg.seq - 1024) delete relaySeen[kind][k];
           });
         }
       }
+      if (adopt) {
+        var oldAdapters = relayAdapters;
+        partner = msg.from;
+        connecting = null;
+        role = wantRole === "host" ? "host"
+          : wantRole === "guest" ? "guest"
+          : (myId < msg.from ? "host" : "guest");
+        diag("role", role === "host" ? "ホスト" : "ゲスト");
+        if (hooks.onPairingStart) hooks.onPairingStart(role);
+        relayBuffer.push({ kind: kind, msg: msg.msg });
+        relay = false;
+        relayAdapters = null;
+        lastPartnerSeen = Date.now();
+        switchToRelay("相手と中継で再接続");
+        if (oldAdapters) {
+          ["control", "state"].forEach(function (k2) {
+            if (oldAdapters[k2]) {
+              oldAdapters[k2]._superseded = true;
+              try { oldAdapters[k2].close(); } catch (e) {}
+            }
+          });
+        }
+        return;
+      }
+      lastPartnerSeen = Date.now();
       if (relayAdapters && relayAdapters[kind]) {
         relayAdapters[kind]._deliver(msg.msg);
       } else {
@@ -21118,6 +21209,29 @@
       }
     });
   }
+  // The opponent's profile arrived (by hello, profile, ready or
+  // setup — whichever survived the transport): the search is
+  // over and both sides show the connected state. Before this,
+  // a lost hello with a delivered ready/setup left the panel
+  // on "searching" even though the profile was known.
+  function noteOnlineOpponentKnown() {
+    onlineState.controlOpenAt = 0;
+    if (!onlineState.searching) return;
+    onlineState.searching = false;
+    onlineState.disconnected = false;
+    onlineState.hostWaitSince = 0;
+    setOnlineDiag("peer", "接続済み");
+    setOnlineDiag("role", onlineIsHost() ? "ホスト" : "ゲスト");
+    if (onlineState.attemptTimer) {
+      clearTimeout(onlineState.attemptTimer);
+      onlineState.attemptTimer = null;
+    }
+    setOnlineStatus("connected",
+      onlineIsHost() ? "接続済み（ホスト）" : "接続済み（ゲスト）");
+    onlineSendControl({ t: "hello", v: ONLINE_VERSION, profile: onlineProfile() });
+    onlineSendReady();
+    if (onlineIsHost()) onlineSendSetup("course");
+  }
   function handleOnlineControl(msg, conn) {
     if (!msg || typeof msg !== "object" || typeof msg.t !== "string") return;
     if (msg.t === "ping") {
@@ -21164,6 +21278,7 @@
       }
       var alreadyKnown = !!onlineState.oppProfile;
       onlineState.oppProfile = helloProfile;
+      onlineState.controlOpenAt = 0;
       onlineState.disconnected = false;
       onlineState.searching = false;
       onlineState.hostWaitSince = 0;
@@ -21188,18 +21303,9 @@
           onlineState.oppReady = false;
         }
         onlineState.oppProfile = profile;
-        if (onlineState.searching) {
-          // Profile arrived but hello was lost (relay skew):
-          // we are connected all the same.
-          onlineState.searching = false;
-          onlineState.disconnected = false;
-          setOnlineDiag("peer", "接続済み");
-          setOnlineStatus("connected",
-            onlineIsHost() ? "接続済み（ホスト）" : "接続済み（ゲスト）");
-          onlineSendControl({ t: "hello", v: ONLINE_VERSION, profile: onlineProfile() });
-          onlineSendReady();
-          if (onlineIsHost()) onlineSendSetup("course");
-        }
+        // Profile arrived but hello was lost (relay skew):
+        // we are connected all the same.
+        noteOnlineOpponentKnown();
         refreshOnlineUI();
         if (uiScreen === "carScr") renderFinal();
       }
@@ -21209,6 +21315,7 @@
       var readyProfile = sanitizeOnlineProfile(msg.profile);
       if (readyProfile) onlineState.oppProfile = readyProfile;
       onlineState.oppReady = !!msg.ready;
+      if (readyProfile) noteOnlineOpponentKnown();
       refreshOnlineUI();
       if (uiScreen === "carScr") renderFinal();
       return;
@@ -21216,7 +21323,10 @@
     if (msg.t === "setup") {
       if (onlineIsHost() || !onlineOn() || onlineRaceActive()) return;
       var setupProfile = sanitizeOnlineProfile(msg.profile);
-      if (setupProfile) onlineState.oppProfile = setupProfile;
+      if (setupProfile) {
+        onlineState.oppProfile = setupProfile;
+        noteOnlineOpponentKnown();
+      }
       applyOnlineSetup(msg.setup, msg.phase);
       return;
     }
@@ -21288,6 +21398,10 @@
     onlineState.pendingCountdownAt = 0;
     onlineState.snapshots = [];
     onlineState.lastSeq = -1;
+    onlineState.renderClock = 0;
+    onlineState.lastSnapAt = 0;
+    onlineState.corrX = 0; onlineState.corrZ = 0; onlineState.corrH = 0;
+    onlineState.prevTargetX = null; onlineState.prevTargetZ = null;
     onlineState.disconnected = false;
     onlineState.finishSent = false;
     onlineState.oppFinished = false;
@@ -21402,6 +21516,10 @@
   function onlineOnGridBuilt() {
     onlineState.localGridReady = true;
     onlineState.snapshots = [];
+    onlineState.renderClock = 0;
+    onlineState.lastSnapAt = 0;
+    onlineState.corrX = 0; onlineState.corrZ = 0; onlineState.corrH = 0;
+    onlineState.prevTargetX = null; onlineState.prevTargetZ = null;
     onlineSendControl({ t: "gridReady", raceId: onlineState.raceId });
     var hud = $("onlineHud");
     if (hud) hud.hidden = false;
@@ -21429,8 +21547,23 @@
     if (!msg || msg.t !== "state" || msg.raceId !== onlineState.raceId) return;
     if (typeof msg.seq !== "number" || msg.seq <= onlineState.lastSeq) return;
     onlineState.lastSeq = msg.seq;
+    var nowMs = performance.now();
+    // Arrival interval + jitter drive the adaptive render delay
+    // in stepRemote: relay traffic arrives in bursts, and a
+    // fixed 90 ms buffer underran constantly, freezing then
+    // jumping the opponent car.
+    if (onlineState.lastSnapAt) {
+      var interval = nowMs - onlineState.lastSnapAt;
+      if (interval > 0 && interval < 1000) {
+        onlineState.snapInterval =
+          onlineState.snapInterval * 0.82 + interval * 0.18;
+        onlineState.snapJitter = onlineState.snapJitter * 0.82 +
+          Math.abs(interval - onlineState.snapInterval) * 0.18;
+      }
+    }
+    onlineState.lastSnapAt = nowMs;
     var snap = {
-      at: performance.now(), seq: msg.seq,
+      at: nowMs, seq: msg.seq,
       x: onlineNum(msg.x, 0, -10000, 10000), y: onlineNum(msg.y, 0, -100, 1000),
       z: onlineNum(msg.z, 0, -10000, 10000), h: onlineNum(msg.h, 0, -100, 100),
       vx: onlineNum(msg.vx, 0, -130, 130), vy: onlineNum(msg.vy, 0, -130, 130),
@@ -21446,8 +21579,17 @@
       finished: !!msg.finished,
       finishTime: typeof msg.finishTime === "number" && isFinite(msg.finishTime) ? msg.finishTime : null
     };
+    // World-space velocity for Hermite interpolation and for
+    // extrapolation past the newest snapshot.
+    var fx = Math.sin(snap.h), fz = Math.cos(snap.h);
+    snap.wx = fx * snap.vx - fz * snap.vy;
+    snap.wz = fz * snap.vx + fx * snap.vy;
     onlineState.snapshots.push(snap);
-    if (onlineState.snapshots.length > 14) onlineState.snapshots.splice(0, onlineState.snapshots.length - 14);
+    while (onlineState.snapshots.length > 40 ||
+           (onlineState.snapshots.length > 3 &&
+            nowMs - onlineState.snapshots[0].at > 2500)) {
+      onlineState.snapshots.shift();
+    }
     var e = onlineState.remoteEntry;
     if (e && snap.finished && !e.finished) {
       e.finished = true;
@@ -21481,45 +21623,148 @@
     }
     var snaps = onlineState.snapshots;
     if (!snaps.length) { syncRemoteGroup(e); return; }
-    var renderAt = performance.now() - 90;
-    var a = snaps[0], b = snaps[snaps.length - 1], i;
-    if (renderAt <= snaps[0].at) {
-      a = b = snaps[0];
-    } else if (renderAt >= snaps[snaps.length - 1].at) {
-      a = b = snaps[snaps.length - 1];
+    var nowMs = performance.now();
+    var relayMode = !!(onlineState.control && onlineState.control.relay);
+    // Adaptive interpolation delay: enough buffer to cover the
+    // observed arrival interval plus jitter (relay bursts need
+    // far more than the old fixed 90 ms), capped so the
+    // opponent never trails unreasonably far behind. The delay
+    // itself moves slowly, and the render clock below only
+    // speeds up / slows down a little to track it, so adapting
+    // never makes the car jump or run backwards.
+    var targetDelay = clamp(
+      onlineState.snapInterval * 0.9 + onlineState.snapJitter + 20,
+      relayMode ? 95 : 60, relayMode ? 280 : 160);
+    onlineState.renderDelay += (targetDelay - onlineState.renderDelay) *
+      Math.min(1, dt * 0.7);
+    var desired = nowMs - onlineState.renderDelay;
+    if (!onlineState.renderClock ||
+        Math.abs(desired - onlineState.renderClock) > 650) {
+      onlineState.renderClock = desired;
+      onlineState.prevTargetX = null;
+      onlineState.corrX = 0; onlineState.corrZ = 0; onlineState.corrH = 0;
+    } else {
+      var rate = clamp(1 + (desired - onlineState.renderClock) / 380,
+        0.82, 1.18);
+      onlineState.renderClock += Math.max(0, dt * 1000) * rate;
+    }
+    var renderAt = onlineState.renderClock;
+    var first = snaps[0], last = snaps[snaps.length - 1];
+    var a = first, b = last, i;
+    var tx, tz, ty, th, tvx, tvy, twx, twz;
+    if (renderAt <= first.at) {
+      a = b = first;
+      tx = a.x; tz = a.z; ty = a.y; th = a.h;
+      tvx = a.vx; tvy = a.vy; twx = a.wx; twz = a.wz;
+    } else if (renderAt >= last.at) {
+      // Buffer underrun: extrapolate past the newest snapshot
+      // with decaying velocity and yaw rate, so the car eases
+      // toward a stop instead of freezing mid-corner, and a
+      // late snapshot only has a small correction to absorb.
+      a = b = last;
+      var extra = (renderAt - last.at) / 1000;
+      var travel = (1 - Math.exp(-extra * 1.35)) / 1.35;
+      tx = last.x + last.wx * travel;
+      tz = last.z + last.wz * travel;
+      ty = last.y;
+      th = last.h + last.r * (1 - Math.exp(-extra * 2.2)) / 2.2;
+      var vDecay = Math.exp(-extra * 1.35);
+      tvx = last.vx * vDecay; tvy = last.vy * vDecay;
+      twx = last.wx * vDecay; twz = last.wz * vDecay;
     } else {
       for (i = 0; i + 1 < snaps.length; i++) {
         if (renderAt >= snaps[i].at && renderAt <= snaps[i + 1].at) {
           a = snaps[i]; b = snaps[i + 1]; break;
         }
       }
+      var spanMs = Math.max(1, b.at - a.at);
+      var span = spanMs / 1000;
+      var t = clamp((renderAt - a.at) / spanMs, 0, 1);
+      var t2 = t * t, t3 = t2 * t;
+      // Cubic Hermite through both endpoints with their real
+      // velocities: corners curve instead of cutting across
+      // straight chords between snapshots.
+      var h00 = 2 * t3 - 3 * t2 + 1, h10 = t3 - 2 * t2 + t;
+      var h01 = -2 * t3 + 3 * t2, h11 = t3 - t2;
+      tx = h00 * a.x + h10 * span * a.wx + h01 * b.x + h11 * span * b.wx;
+      tz = h00 * a.z + h10 * span * a.wz + h01 * b.z + h11 * span * b.wz;
+      // Keep Hermite honest in a spin / teleport: never stray
+      // far from the straight segment between the snapshots.
+      var linX = lerp(a.x, b.x, t), linZ = lerp(a.z, b.z, t);
+      var devX = tx - linX, devZ = tz - linZ;
+      var devLen = Math.sqrt(devX * devX + devZ * devZ);
+      if (devLen > 2.2) {
+        tx = linX + devX / devLen * 2.2;
+        tz = linZ + devZ / devLen * 2.2;
+      }
+      ty = lerp(a.y, b.y, t);
+      var dh = Math.atan2(Math.sin(b.h - a.h), Math.cos(b.h - a.h));
+      th = a.h + dh * (3 * t2 - 2 * t3) +
+        span * (a.r * h10 + b.r * h11);
+      tvx = lerp(a.vx, b.vx, t);
+      tvy = lerp(a.vy, b.vy, t);
+      twx = lerp(a.wx, b.wx, t);
+      twz = lerp(a.wz, b.wz, t);
     }
-    var span = Math.max(1, b.at - a.at);
-    var t = a === b ? 0 : clamp((renderAt - a.at) / span, 0, 1);
-    e.pos.x = lerp(a.x, b.x, t);
-    e.pos.y = lerp(a.y, b.y, t);
-    e.pos.z = lerp(a.z, b.z, t);
-    if (a === b && renderAt > b.at) {
-      var extra = Math.min(0.22, (renderAt - b.at) / 1000);
-      var fx = Math.sin(b.h), fz = Math.cos(b.h);
-      e.pos.x += (fx * b.vx - fz * b.vy) * extra;
-      e.pos.z += (fz * b.vx + fx * b.vy) * extra;
-      e.heading = b.h + b.r * extra;
-    } else {
-      e.heading = onlineAngleLerp(a.h, b.h, t);
+    // Correction blending: if the target itself jumped (a late
+    // snapshot disagreed with our extrapolation), keep the
+    // rendered car where it was and let the offset decay over
+    // ~150 ms instead of snapping across the road.
+    if (onlineState.prevTargetX !== null && dt > 0 && dt < 0.25) {
+      var predX = onlineState.prevTargetX + onlineState.prevVelX * dt;
+      var predZ = onlineState.prevTargetZ + onlineState.prevVelZ * dt;
+      var jumpX = tx - predX, jumpZ = tz - predZ;
+      var jumpLen = Math.sqrt(jumpX * jumpX + jumpZ * jumpZ);
+      if (jumpLen > 0.45) {
+        var corrX = e.pos.x - tx, corrZ = e.pos.z - tz;
+        var corrLen = Math.sqrt(corrX * corrX + corrZ * corrZ);
+        if (corrLen > 3.5) {
+          corrX = corrX / corrLen * 3.5;
+          corrZ = corrZ / corrLen * 3.5;
+        }
+        onlineState.corrX = corrX;
+        onlineState.corrZ = corrZ;
+      }
+      var jumpH = Math.atan2(Math.sin(th - onlineState.prevTargetH),
+        Math.cos(th - onlineState.prevTargetH));
+      if (Math.abs(jumpH - e.r * dt) > 0.07) {
+        onlineState.corrH = clamp(
+          Math.atan2(Math.sin(e.heading - th), Math.cos(e.heading - th)),
+          -0.5, 0.5);
+      }
     }
-    e.vx = lerp(a.vx, b.vx, t);
-    e.vy = lerp(a.vy, b.vy, t);
-    e.speed = lerp(a.speed, b.speed, t);
-    e.r = lerp(a.r, b.r, t);
-    e.steerVis = lerp(a.steerVis, b.steerVis, t);
+    var corrDecay = Math.exp(-dt * 7);
+    onlineState.corrX *= corrDecay;
+    onlineState.corrZ *= corrDecay;
+    onlineState.corrH *= corrDecay;
+    if (Math.abs(onlineState.corrX) < 0.002) onlineState.corrX = 0;
+    if (Math.abs(onlineState.corrZ) < 0.002) onlineState.corrZ = 0;
+    if (Math.abs(onlineState.corrH) < 0.0005) onlineState.corrH = 0;
+    onlineState.prevTargetX = tx;
+    onlineState.prevTargetZ = tz;
+    onlineState.prevTargetH = th;
+    onlineState.prevVelX = twx;
+    onlineState.prevVelZ = twz;
+    e.pos.x = tx + onlineState.corrX;
+    e.pos.y = ty;
+    e.pos.z = tz + onlineState.corrZ;
+    e.heading = th + onlineState.corrH;
+    e.vx = tvx;
+    e.vy = tvy;
+    e.speed = lerp(a.speed, b.speed,
+      a === b ? 0 : clamp((renderAt - a.at) / Math.max(1, b.at - a.at), 0, 1));
+    e.r = lerp(a.r, b.r,
+      a === b ? 0 : clamp((renderAt - a.at) / Math.max(1, b.at - a.at), 0, 1));
+    var segT = a === b ? 0 :
+      clamp((renderAt - a.at) / Math.max(1, b.at - a.at), 0, 1);
+    e.steerVis = lerp(a.steerVis, b.steerVis, segT);
     e.steer = e.steerVis;
-    e.brakeVis = lerp(a.brakeVis, b.brakeVis, t);
-    e.visRoll = lerp(a.roll, b.roll, t);
-    e.visPitch = lerp(a.pitch, b.pitch, t);
-    e.dist = lerp(a.dist, b.dist, t);
+    e.brakeVis = lerp(a.brakeVis, b.brakeVis, segT);
+    e.visRoll = lerp(a.roll, b.roll, segT);
+    e.visPitch = lerp(a.pitch, b.pitch, segT);
+    e.dist = lerp(a.dist, b.dist, segT);
     e.maxDist = Math.max(e.maxDist || 0, e.dist);
-    e.lat = lerp(a.lat, b.lat, t);
+    e.lat = lerp(a.lat, b.lat, segT);
     e.lap = b.lap;
     e.curLap = race.time - (e.lapStart || 0);
     if (b.bestLap !== null) e.bestLap = b.bestLap;
@@ -21543,16 +21788,26 @@
   function onlineSendState(nowMs) {
     if (!onlineConnected() || !player || !onlineState.raceId) return;
     var relayMode = !!(onlineState.control && onlineState.control.relay);
-    if (nowMs - onlineState.lastStateSendAt < (relayMode ? 110 : 50)) return;
+    // 30 Hz direct / ~15 Hz relay (was 20 / ~9): the relay path
+    // used to starve the interpolation buffer between bursts.
+    // Relay state no longer fans out to Nostr when MQTT is up
+    // (see publish), which pays for the higher rate.
+    if (nowMs - onlineState.lastStateSendAt < (relayMode ? 66 : 33)) return;
     onlineState.lastStateSendAt = nowMs;
+    function r(v, d) {
+      var m = Math.pow(10, d);
+      return Math.round((v || 0) * m) / m;
+    }
     var msg = {
       t: "state", raceId: onlineState.raceId, seq: ++onlineState.seq,
-      rt: race.time,
-      x: player.pos.x, y: player.pos.y, z: player.pos.z, h: player.heading,
-      vx: player.vx, vy: player.vy, speed: player.speed, r: player.r,
-      steerVis: player.steerVis || 0, brakeVis: player.brakeVis || 0,
-      roll: player.visRoll || 0, pitch: player.visPitch || 0,
-      dist: player.dist, lat: player.lat, lap: player.lap,
+      rt: r(race.time, 3),
+      x: r(player.pos.x, 2), y: r(player.pos.y, 2), z: r(player.pos.z, 2),
+      h: r(player.heading, 4),
+      vx: r(player.vx, 2), vy: r(player.vy, 2),
+      speed: r(player.speed, 2), r: r(player.r, 3),
+      steerVis: r(player.steerVis, 3), brakeVis: r(player.brakeVis, 2),
+      roll: r(player.visRoll, 3), pitch: r(player.visPitch, 3),
+      dist: r(player.dist, 1), lat: r(player.lat, 2), lap: player.lap,
       bestLap: player.bestLap, nitroMode: player.nitroMode,
       nitroOn: !!player.nitroOn, drifting: !!player.drifting,
       finished: !!player.finished, finishTime: player.finishTime
@@ -21614,6 +21869,25 @@
         nowMs - onlineState.lastReconnectAt > 10000) {
       onlineState.lastReconnectAt = nowMs;
       try { onlineState.peer.reconnect(); } catch (err) {}
+    }
+    // Greeting watchdog: the transport (direct or relay) is up
+    // and we keep re-sending hello, but no profile ever came
+    // back. That is the stuck state where diagnostics say
+    // "relay established, greeting pending" while the opponent
+    // card still says searching — the recorded partner is a
+    // ghost, or the two sides locked onto different transports.
+    // Restart the whole search (fresh ids on both sides via the
+    // bye this sends) and flip which transport gets the head
+    // start, instead of waiting forever.
+    if (onlineState.searching && onlineState.control &&
+        onlineState.control.open && !onlineState.oppProfile &&
+        onlineState.controlOpenAt &&
+        nowMs - onlineState.controlOpenAt > 8000) {
+      var failedVia = onlineState.pairedVia;
+      onlineState.controlOpenAt = 0;
+      restartOnlineSearch(failedVia === "mqtt" ? 0 : 20000,
+        "相手の挨拶が届かないため探し直すよ");
+      return;
     }
     // Hello resend: covers relay-mode skew where one side
     // switched and greeted before the other was listening.
