@@ -3970,6 +3970,48 @@
       .vsPlate .vpMeta b { color:#ffd60a; font-weight:600; }
       .vsHint { text-align:center; color:rgba(255,240,220,.85); font-size:12.5px; margin-top:14px; letter-spacing:.14em; }
       @media (max-width:620px){ .vsCarImg{max-height:34vh} .vsPlate .vpMeta{flex-direction:column;gap:0} }
+
+      /* Course select fit: 11 courses — 4 columns x 3 rows on
+         desktop, 3 x 4 on phones, and the card grid takes the
+         leftover height (rows shrink, canvas flexes) so the last
+         row (Caribbean / Paris) is never cut off below the fold
+         and the settings + next button stay on screen. Tabs
+         compress to one row; on phones the cards alone select. */
+      #raceStepCourse { min-height:0; }
+      #raceStepCourse .courseTabs { flex:none; flex-wrap:nowrap; padding-top:8px; }
+      #raceStepCourse .courseTabs button {
+        flex:1 1 0; min-width:0; min-height:36px; padding:6px 2px;
+        font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      }
+      #raceStepCourse .courseCards {
+        flex:1 1 auto; min-height:0;
+        grid-template-columns:repeat(4,minmax(0,1fr));
+        grid-auto-rows:minmax(0,1fr); gap:10px; padding-top:10px;
+      }
+      #raceStepCourse .courseCard { min-height:0; overflow:hidden; padding:8px 10px 9px; gap:4px; }
+      #raceStepCourse .courseCard canvas {
+        flex:1 1 auto; min-height:0; width:100%; height:auto; object-fit:contain;
+      }
+      #raceStepCourse .courseCard .ccName { flex:none; font-size:15px; line-height:1.25; }
+      #raceStepCourse .courseCard .ccMeta { flex:none; }
+      #raceStepCourse #trkStatus { flex:none; }
+      #raceStepCourse .asphaltSettings { flex:none; padding-top:8px; padding-bottom:10px; }
+      @media (max-width:700px){
+        #raceStepCourse .courseTabs { display:none; }
+        #raceStepCourse .courseCards {
+          grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; padding-top:8px;
+        }
+        #raceStepCourse .courseCard { padding:6px 7px 7px; gap:3px; }
+        #raceStepCourse .courseCard .ccName { font-size:11.5px; }
+        #raceStepCourse .courseCard .ccMeta { font-size:9.5px; }
+        #raceStepCourse .asphaltSettings { gap:8px; }
+        #raceStepCourse .asSeg button { min-height:36px; padding:5px 9px; }
+        #raceStepCourse .asphaltSettings #toCarBtn { min-height:50px; }
+      }
+      @media (max-height:640px){
+        #raceStepCourse .courseCard .ccEn { display:none; }
+        #raceStepCourse .courseCard .ccName { font-size:13px; }
+      }
     </style>
   </head>
   <body>
@@ -8333,7 +8375,7 @@
       roadHalf: 12.5, barrier: 23, fog: [165, 1030], menuCam: [800, 252], menuTarget: [-42, -32], groundSize: 4200,
       venue: "BAYSHORE ROUTE — ELEVATED", banner: "BAYSHORE SPRINT",
       lanes: true, bay: true, rails: "both", wallOff: 4.6,
-      branch: { from: 0.36, to: 0.64, side: 1, off: 30, half: 7.5, h: -9,
+      branch: { from: 0.30, to: 0.62, side: 1, off: 72, half: 8, h: -9, kind: "street", wave: 15, waves: 1.5,
         label: "下道ルート", mainLabel: "高架本線" },
       signs: ["大黒 JCT", "東扇島", "浮島 JCT", "大井 JCT"],
       // Long elevated viaduct: climbs from just after the start,
@@ -8354,7 +8396,7 @@
       // bottles on the road — and no roadside trees downtown
       bldStep: 30, bldSkip: 0.05, bldRows: 2, bldH: [18, 58], trees: 0,
       neonSigns: true, cans: true, sidewalk: true, rails: "none", wallOff: 2.4,
-      branch: { from: 0.16, to: 0.40, side: 1, off: 28, half: 7.5, h: 8,
+      branch: { from: 0.66, to: 0.94, side: 1, off: 76, half: 7.5, h: 15, kind: "elevated", wave: 20, waves: 2,
         label: "高架ルート", mainLabel: "下道" },
       // the inner eastbound run (cum ≈2,621 m) rides an 8 m viaduct
       // over the northbound straight; 220 m smoothstep ramps each
@@ -8377,7 +8419,7 @@
       // (avenue rows, the castle park rings; see landmarks)
       bldStep: 28, bldSkip: 0.04, bldRows: 2, bldH: [16, 52], trees: 0,
       neonSigns: true, cans: true, sidewalk: true, rails: "none", wallOff: 2.4,
-      branch: { from: 0.10, to: 0.32, side: 1, off: 28, half: 7.5, h: 8.5,
+      branch: { from: 0.08, to: 0.38, side: -1, off: 74, half: 7.5, h: 14, kind: "elevated", wave: 18, waves: 2,
         label: "阪神高速ルート", mainLabel: "城下の下道" },
       // the east hairpin (cum ≈2,240 m) rides an 8 m viaduct, so
       // the turn sweeps above the sakura with the keep in view
@@ -8400,8 +8442,8 @@
       // trees, chevrons on the switchbacks, nitro bottles
       ground: 0xdfe8ee, snow: true, bldRows: 0, trees: 140,
       chevrons: true, cans: true, noCones: true, rails: "both", wallOff: 4.6,
-      branch: { from: 0.62, to: 0.84, side: -1, off: 27, half: 7, h: 0,
-        label: "旧峠道ルート", mainLabel: "本線" },
+      branch: { from: 0.55, to: 0.85, side: -1, off: 68, half: 7.5, h: 0, kind: "cave", wave: 22, waves: 2,
+        label: "洞窟ルート", mainLabel: "崖の本線" },
       // elevated crest on the final leg (cum ≈3,200 m): 9 m up,
       // 300 m smoothstep ramps each side — peak grade ≈4.5 %.
       bridge: { at: 3648, h: 9, top: 251, ramp: 342 },
@@ -8419,8 +8461,8 @@
       bldStep: 32, bldSkip: 0.10, bldRows: 2, bldH: [14, 48], trees: 36,
       cans: true, sidewalk: true, rails: "none", wallOff: 2.8,
       landmark: { type: "redbridge", at: 0.86, side: 0, dist: 0 },
-      branch: { from: 0.38, to: 0.60, side: 1, off: 28, half: 7.5, h: 8,
-        label: "高架ルート", mainLabel: "海岸の下道" },
+      branch: { from: 0.32, to: 0.64, side: 1, off: 78, half: 7.5, h: 12, kind: "building", wave: 16, waves: 1.5,
+        label: "ビル貫通ルート", mainLabel: "海岸の下道" },
       bridgeFrac: 0.86, bridge: { at: 0, h: 11, top: 300, ramp: 340 },
       points: function (n) { return sfbayCurve.getSpacedPoints(n || 1600); }
     },
@@ -8438,8 +8480,8 @@
       ground: 0x8a7a63,
       landmark: { type: "arena", at: 0.16, side: -1, dist: 120 },
       water: { side: -1, color: 0x2a6a8a },
-      branch: { from: 0.68, to: 0.90, side: -1, off: 27, half: 7.5, h: 0,
-        label: "川沿いルート", mainLabel: "大通り" },
+      branch: { from: 0.58, to: 0.90, side: -1, off: 70, half: 7.5, h: 12, kind: "aqueduct", wave: 18, waves: 2,
+        label: "水道橋ルート", mainLabel: "大通り" },
       points: function (n) { return romeCurve.getSpacedPoints(n || 1600); }
     },
     cairo: {
@@ -8454,8 +8496,8 @@
       cans: true, noCones: true, rails: "none", wallOff: 6.5,
       ground: 0xc9a86a, palms: true,
       landmark: { type: "pyramid", at: 0.80, side: -1, dist: 230 },
-      branch: { from: 0.36, to: 0.58, side: 1, off: 29, half: 8, h: 0,
-        label: "砂丘ルート", mainLabel: "舗装路" },
+      branch: { from: 0.30, to: 0.62, side: 1, off: 76, half: 8, h: -8, kind: "tunnel", wave: 20, waves: 2,
+        label: "地下トンネルルート", mainLabel: "砂漠の舗装路" },
       points: function (n) { return cairoCurve.getSpacedPoints(n || 1600); }
     },
     shanghai: {
@@ -8470,7 +8512,7 @@
       bldStep: 30, bldSkip: 0.05, bldRows: 2, bldH: [20, 64], trees: 0,
       neonSigns: true, cans: true, sidewalk: true, rails: "none", wallOff: 2.4,
       landmark: { type: "pearl", at: 0.20, side: 1, dist: 150 },
-      branch: { from: 0.64, to: 0.86, side: 1, off: 28, half: 7.5, h: 8.5,
+      branch: { from: 0.56, to: 0.88, side: 1, off: 78, half: 7.5, h: 16, kind: "elevated", wave: 22, waves: 2.5,
         label: "高架ルート", mainLabel: "下道" },
       points: function (n) { return shanghaiCurve.getSpacedPoints(n || 1600); }
     },
@@ -8487,8 +8529,8 @@
       ground: 0x5d7a4a,
       landmark: { type: "lighthouse", at: 0.52, side: 1, dist: 110 },
       water: { side: -1, color: 0x2a5a7a },
-      branch: { from: 0.68, to: 0.90, side: -1, off: 27, half: 7.5, h: 0,
-        label: "湖畔ルート", mainLabel: "丘陵の本線" },
+      branch: { from: 0.58, to: 0.90, side: -1, off: 72, half: 7.5, h: 16, kind: "pass", wave: 24, waves: 2,
+        label: "峠越えルート", mainLabel: "丘陵の本線" },
       points: function (n) { return scotlandCurve.getSpacedPoints(n || 1600); }
     },
     caribbean: {
@@ -8505,7 +8547,7 @@
       ground: 0xd8c49a, palms: true,
       landmark: { type: "ferris", at: 0.24, side: 1, dist: 140 },
       water: { side: -1, color: 0x1d8aaa },
-      branch: { from: 0.68, to: 0.90, side: -1, off: 28, half: 7.5, h: 5,
+      branch: { from: 0.58, to: 0.90, side: -1, off: 74, half: 7.5, h: 7, kind: "pier", wave: 18, waves: 2,
         label: "桟橋ルート", mainLabel: "海岸通り" },
       points: function (n) { return caribbeanCurve.getSpacedPoints(n || 1600); }
     },
@@ -8522,8 +8564,8 @@
       cans: true, sidewalk: true, rails: "none", wallOff: 2.6,
       landmark: { type: "eiffel", at: 0.82, side: -1, dist: 210 },
       water: { side: 1, color: 0x2a5a7a },
-      branch: { from: 0.36, to: 0.58, side: 1, off: 28, half: 7.5, h: 7,
-        label: "セーヌ高架ルート", mainLabel: "川沿いの下道" },
+      branch: { from: 0.30, to: 0.62, side: 1, off: 76, half: 7.5, h: 14, kind: "jump", wave: 20, waves: 2,
+        label: "高架ジャンプ台ルート", mainLabel: "川沿いの下道" },
       points: function (n) { return parisCurve.getSpacedPoints(n || 1600); }
     }
   };
@@ -8536,24 +8578,58 @@
     ["caribbean", "カリビアン・コースト", "CARIBBEAN"], ["paris", "パリ・セーヌ", "PARIS"]
   ];
   // Alternate-route branch (Asphalt-style): between from..to of
-  // the route a second road diverges to one side (elevated,
-  // riverside, dune, pier...), runs parallel and rejoins.
-  // branchInfo(dist) gives the divergence profile p (0 at the
-  // split/merge, 1 alongside), the branch centre lateral and
-  // its height offset from the main road at that distance.
+  // the route a second road splits away — far out to one side
+  // (off ≈70 m, not a parallel lane), weaving on its own S-curves
+  // (wave) and climbing / diving by kind: elevated viaduct,
+  // underground tunnel, through a building, cave, aqueduct,
+  // mountain pass, pier, or a jump ramp at the merge (the kinds
+  // Asphalt Legends uses: ramps, building run-throughs, tunnels
+  // under the pyramids, mountain-pass detours). It rejoins at
+  // `to`. branchProfileAt is the pure shape (u = 0..1 along the
+  // branch, blen = branch length in metres): p is the split /
+  // merge ramp, center the branch centreline lateral, h the
+  // height offset profile (before the p ramp is applied).
+  function branchProfileAt(b, u, blen) {
+    var rampF = Math.min(260, blen * 0.30) / blen;
+    var p = 1;
+    if (u < rampF) { var t = clamp(u / rampF, 0, 1); p = t * t * (3 - 2 * t); }
+    else if (u > 1 - rampF) { var t2 = clamp((1 - u) / rampF, 0, 1); p = t2 * t2 * (3 - 2 * t2); }
+    var uc = clamp(u, 0, 1);
+    var env = Math.pow(Math.sin(Math.PI * uc), 0.8);
+    var center = b.side * b.off * p +
+      (b.wave || 0) * Math.sin(u * (b.waves || 2) * Math.PI * 2 + (b.phase || 0)) * env;
+    var hf = 1;
+    if (b.kind === "jump") {
+      // the deck ends in a jump ramp: height falls away fast in
+      // the last stretch, so a fast car launches off the lip and
+      // lands on the merge slope (air time in updateTrackState)
+      var jt = clamp((u - 0.86) / 0.07, 0, 1);
+      hf = 1 - 0.9 * (jt * jt * (3 - 2 * jt));
+    } else if (b.kind === "pass") {
+      hf = Math.pow(Math.sin(Math.PI * uc), 0.7); // crest mid-branch
+    } else if (b.kind === "pier") {
+      hf = 0.78 + 0.22 * Math.sin(u * Math.PI * 2); // undulating deck
+    }
+    return { p: p, center: center, h: b.h * hf };
+  }
   function branchInfo(dist) {
     var def = TRACK_DEFS[curTrack];
     if (!def || !def.branch || !(trackLen > 0)) return null;
     var b = def.branch;
     var d0 = trackLen * b.from, d1 = trackLen * b.to;
     if (dist < d0 - 30 || dist > d1 + 30) return null;
-    var ramp = Math.min(260, (d1 - d0) * 0.30);
-    var p = 1;
-    if (dist < d0 + ramp) { var t = clamp((dist - d0) / ramp, 0, 1); p = t * t * (3 - 2 * t); }
-    else if (dist > d1 - ramp) { var t2 = clamp((d1 - dist) / ramp, 0, 1); p = t2 * t2 * (3 - 2 * t2); }
-    return { p: p, side: b.side, off: b.off, half: b.half, h: b.h,
-      center: b.side * b.off * p, label: b.label, mainLabel: b.mainLabel,
-      d0: d0, d1: d1 };
+    var blen = d1 - d0;
+    var u = (dist - d0) / blen;
+    var prof = branchProfileAt(b, u, blen);
+    // branch-only curvature (centreline second derivative), so
+    // the AI can price the fork / S-curves into its target speed
+    var du = 14 / blen;
+    var cA = branchProfileAt(b, u - du, blen).center;
+    var cB = branchProfileAt(b, u + du, blen).center;
+    var curv = Math.abs(cA - 2 * prof.center + cB) / (14 * 14);
+    return { p: prof.p, side: b.side, off: b.off, half: b.half, h: prof.h,
+      center: prof.center, label: b.label, mainLabel: b.mainLabel,
+      d0: d0, d1: d1, u: u, kind: b.kind || "elevated", curv: curv };
   }
   var curTrack = "neoncity";
   var raceStepName = "mode"; // "mode" until a course is actually being chosen
@@ -8700,7 +8776,7 @@
     }
     var atEdge = hint !== undefined && hint !== null && count < NS &&
       (best === Math.max(0, start) || best === Math.min(NS - 1, start + count - 1));
-    if (bestD2 > 900 || (atEdge && bestD2 > 36)) {
+    if (bestD2 > 16384 || (atEdge && bestD2 > 900)) {
       // window lost the car (desync, big contact push, spin): rescan
       // the whole centreline, scored by distance + progress continuity
       var bestScore = Infinity, bestPlain = -1, bestPlainD2 = Infinity;
@@ -8718,7 +8794,7 @@
       }
       // if even the continuity pick is nowhere near the car, the car
       // really is somewhere else entirely — trust plain nearest
-      if (bestD2 > 4900 && bestPlainD2 < bestD2) { best = bestPlain; bestD2 = bestPlainD2; }
+      if (bestD2 > 22500 && bestPlainD2 < bestD2 * 0.25) { best = bestPlain; bestD2 = bestPlainD2; }
     }
     var s = samples[best];
     var rx = pos.x - s.p.x, rz = pos.z - s.p.z;
@@ -9115,13 +9191,15 @@
 
 
   // ================= Alternate-route branch road =================
-  // The branch ribbon follows the main centreline at a lateral
-  // offset that grows/shrinks with branchInfo's profile, plus a
-  // height offset for elevated branches (or a drop for the
-  // highway's street-level route). Elevated branches get a deck
-  // underside, piers, an outer guardrail and an inner concrete
-  // barrier; ground branches get a gravel shoulder and no rail
-  // (the invisible wall in updateTrackState is the edge).
+  // The branch ribbon follows branchProfileAt: it splits far out
+  // to one side, weaves on its own S-curves and climbs or dives
+  // by kind — elevated deck on piers, underground tunnel, a run
+  // through a building, a cave, a stone aqueduct, a mountain
+  // pass, a pier over the water, or a jump ramp at the merge.
+  // Enclosed kinds (tunnel / cave / building) get walls, a roof,
+  // portal frames and interior light strips over their middle
+  // stretch; every kind gets barrier walls once the roads have
+  // split, chevron boards on the outer edge and a signed fork.
   function branchPoint(dist, latOff, yOff) {
     var sm = sampleAt(dist);
     var br = branchInfo(dist);
@@ -9134,18 +9212,28 @@
     var def = TRACK_DEFS[curTrack];
     if (!def.branch) return;
     var b = def.branch;
-    var d0 = trackLen * b.from, d1 = trackLen * b.to;
+    var kind = b.kind || "elevated";
+    var d0 = trackLen * b.from, d1 = trackLen * b.to, blen = d1 - d0;
     var grp = new THREE.Group();
-    var asphaltMat = new THREE.MeshStandardMaterial({ color: 0x34343a, roughness: 0.95 });
+    var surfCol = kind === "tunnel" || kind === "cave" ? 0x2c2c30
+      : kind === "pier" ? 0x4a4238 : kind === "pass" ? 0x3a3a40 : 0x34343a;
+    var asphaltMat = new THREE.MeshStandardMaterial({ color: surfCol, roughness: 0.95 });
     var shoulderMat = new THREE.MeshStandardMaterial({
-      color: def.snow ? 0xe8eef2 : def.sidewalk ? 0x7a7f87 : 0x8a7a5c, roughness: 1 });
+      color: kind === "cave" ? 0x5c5148 : kind === "tunnel" ? 0x3c3f45
+        : def.snow ? 0xe8eef2 : def.sidewalk ? 0x7a7f87 : 0x8a7a5c, roughness: 1 });
     var lineMat = new THREE.MeshBasicMaterial({ color: 0xe8e8e4 });
     var concMat = new THREE.MeshStandardMaterial({ color: 0x8b8f94, roughness: 0.92, side: THREE.DoubleSide });
+    var stoneMat = new THREE.MeshStandardMaterial({ color: 0xb3a284, roughness: 0.95, side: THREE.DoubleSide });
+    var rockMat = new THREE.MeshStandardMaterial({ color: 0x6b5f52, roughness: 1, side: THREE.DoubleSide });
     var elevated = Math.abs(b.h) > 2;
-    // ribbons in ~200 m chunks so the culler can skip far parts
-    function ribbon(latA, latB, y, mat, shadow) {
-      for (var cd = d0; cd < d1; cd += 200) {
-        var ce = Math.min(d1, cd + 200);
+    var enclosed = kind === "tunnel" || kind === "cave" ? [0.30, 0.72]
+      : kind === "building" ? [0.34, 0.70] : null;
+    // ribbons in ~200 m chunks so the culler can skip far parts;
+    // u0..u1 select a stretch of the branch (whole branch default)
+    function ribbon(latA, latB, y, mat, shadow, u0, u1) {
+      var da = d0 + (u0 || 0) * blen, db = d0 + (u1 == null ? 1 : u1) * blen;
+      for (var cd = da; cd < db; cd += 200) {
+        var ce = Math.min(db, cd + 200);
         var posArr = [], idxArr = [], vi = 0;
         for (var d = cd; d <= ce; d += 6) {
           var pa = branchPoint(d, latA, y), pb = branchPoint(d, latB, y);
@@ -9160,47 +9248,209 @@
         if (shadow) mesh.receiveShadow = true;
         grp.add(mesh);
         var mid = branchPoint((cd + ce) / 2, 0, 0);
-        registerCull(mesh, mid.x, mid.z, 130, "branch");
+        registerCull(mesh, mid.x, mid.z, 165, "branch");
       }
     }
-    ribbon(-(b.half + 3.4), b.half + 3.4, -0.03, elevated ? concMat : shoulderMat, true);
+    // vertical wall ribbon at a lateral offset, y0..y1 above the
+    // branch surface, over u0..u1 (UVs along the wall for facade
+    // / rock textures)
+    function wallRibbon(latOff, y0, y1, mat, u0, u1) {
+      var da = d0 + u0 * blen, db = d0 + u1 * blen;
+      for (var cd = da; cd < db; cd += 200) {
+        var ce = Math.min(db, cd + 200);
+        var posArr = [], uvArr = [], idxArr = [], vi = 0;
+        for (var d = cd; d <= ce; d += 7) {
+          var pt = branchPoint(d, latOff, 0);
+          posArr.push(pt.x, pt.y + y0, pt.z, pt.x, pt.y + y1, pt.z);
+          uvArr.push(d / 14, 0, d / 14, (y1 - y0) / 14);
+          if (vi >= 2) { var a = vi - 2; idxArr.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+          vi += 2;
+        }
+        if (!idxArr.length) continue;
+        var g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.Float32BufferAttribute(posArr, 3));
+        g.setAttribute("uv", new THREE.Float32BufferAttribute(uvArr, 2));
+        g.setIndex(idxArr); g.computeVertexNormals();
+        var mesh = new THREE.Mesh(g, mat);
+        mesh.castShadow = true; mesh.receiveShadow = true;
+        grp.add(mesh);
+        var mid = branchPoint((cd + ce) / 2, latOff, 0);
+        registerCull(mesh, mid.x, mid.z, 165, "branch");
+      }
+    }
+    ribbon(-(b.half + 3.4), b.half + 3.4, -0.03,
+      elevated && kind !== "pier" ? concMat : shoulderMat, true);
     ribbon(-b.half, b.half, 0.01, asphaltMat, true);
     ribbon(-b.half + 0.3, -b.half + 0.62, 0.03, lineMat, false);
     ribbon(b.half - 0.62, b.half - 0.3, 0.03, lineMat, false);
     ribbon(-0.14, 0.14, 0.03, lineMat, false);
-    if (elevated) {
-      // inner concrete barrier + outer rail band
-      function wall(latOff, hgt, mat) {
-        var posArr = [], idxArr = [], vi = 0;
-        for (var d = d0; d <= d1; d += 8) {
-          var br = branchInfo(d);
-          if (!br || br.p < 0.35) { vi = 0; continue; }
-          var pt = branchPoint(d, latOff, 0);
-          posArr.push(pt.x, pt.y, pt.z, pt.x, pt.y + hgt, pt.z);
-          if (vi >= 2) { var a = vi - 2; idxArr.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-          vi += 2;
+    // barrier walls once the roads have split (the enclosed
+    // stretch has its own walls instead)
+    var barMat = kind === "aqueduct" ? stoneMat : kind === "pass" ? rockMat : concMat;
+    if (enclosed) {
+      wallRibbon(-(b.half + 0.7), 0, 0.85, barMat, 0.13, enclosed[0]);
+      wallRibbon(b.half + 0.7, 0, 0.85, barMat, 0.13, enclosed[0]);
+      wallRibbon(-(b.half + 0.7), 0, 0.85, barMat, enclosed[1], 0.87);
+      wallRibbon(b.half + 0.7, 0, 0.85, barMat, enclosed[1], 0.87);
+    } else {
+      wallRibbon(-(b.half + 0.7), 0, 0.85, barMat, 0.13, 0.87);
+      wallRibbon(b.half + 0.7, 0, 0.85, barMat, 0.13, 0.87);
+    }
+    if (kind === "pass") {
+      // rock retaining wall on the outer (cliff) side
+      wallRibbon(b.side * (b.half + 2.6), -2.5, 3.4, rockMat, 0.10, 0.90);
+    }
+    if (enclosed) {
+      var wallMat, roofMat2;
+      if (kind === "building") {
+        // office facade with lit windows — the road barrels
+        // straight through the building, Asphalt SF style
+        var fcv = document.createElement("canvas"); fcv.width = 128; fcv.height = 128;
+        var fcx = fcv.getContext("2d");
+        fcx.fillStyle = "#46536b"; fcx.fillRect(0, 0, 128, 128);
+        for (var wy = 8; wy < 118; wy += 18) for (var wx = 8; wx < 118; wx += 18) {
+          fcx.fillStyle = Math.random() < 0.6 ? "#ffe2a8" : "#141c2a";
+          fcx.fillRect(wx, wy, 12, 12);
         }
-        if (!idxArr.length) return;
-        var g = new THREE.BufferGeometry();
-        g.setAttribute("position", new THREE.Float32BufferAttribute(posArr, 3));
-        g.setIndex(idxArr); g.computeVertexNormals();
-        grp.add(new THREE.Mesh(g, mat));
+        var ftx = new THREE.CanvasTexture(fcv);
+        ftx.wrapS = ftx.wrapT = THREE.RepeatWrapping;
+        ftx.colorSpace = THREE.SRGBColorSpace;
+        wallMat = new THREE.MeshStandardMaterial({ map: ftx, roughness: 0.7, side: THREE.DoubleSide });
+        roofMat2 = new THREE.MeshStandardMaterial({ color: 0x39424e, roughness: 0.9, side: THREE.DoubleSide });
+      } else if (kind === "cave") {
+        wallMat = rockMat;
+        roofMat2 = new THREE.MeshStandardMaterial({ color: 0x55483c, roughness: 1, side: THREE.DoubleSide });
+      } else {
+        wallMat = new THREE.MeshStandardMaterial({ color: 0x4c5058, roughness: 0.95, side: THREE.DoubleSide });
+        roofMat2 = new THREE.MeshStandardMaterial({ color: 0x3a3e45, roughness: 0.95, side: THREE.DoubleSide });
       }
-      wall(-b.side * (b.half + 0.7), 0.85, concMat);
-      wall(b.side * (b.half + 2.4), 0.8, concMat);
-      // piers under the raised deck
-      var pierMats = [];
-      for (var pd = d0 + 30; pd < d1 - 10; pd += 34) {
-        var pbr = branchInfo(pd);
-        if (!pbr || pbr.p < 0.55) continue;
+      // building shell reaches the ground; tunnel / cave walls
+      // start just under the road surface
+      var wallBase = kind === "building" ? -(Math.abs(b.h) + 1) : -1;
+      wallRibbon(-(b.half + 1.3), wallBase, 7.6, wallMat, enclosed[0], enclosed[1]);
+      wallRibbon(b.half + 1.3, wallBase, 7.6, wallMat, enclosed[0], enclosed[1]);
+      ribbon(-(b.half + 1.3), b.half + 1.3, 7.6, roofMat2, false, enclosed[0], enclosed[1]);
+      // interior light strips: ceiling centre line + wall lines
+      var stripMat = new THREE.MeshBasicMaterial({ color: 0xfff0c4, side: THREE.DoubleSide });
+      ribbon(-0.55, 0.55, 7.42, stripMat, false, enclosed[0], enclosed[1]);
+      wallRibbon(-(b.half + 1.18), 5.7, 6.05, stripMat, enclosed[0], enclosed[1]);
+      wallRibbon(b.half + 1.18, 5.7, 6.05, stripMat, enclosed[0], enclosed[1]);
+      // portal frames with the route name over each mouth
+      [enclosed[0], enclosed[1]].forEach(function (pu) {
+        var pd = d0 + pu * blen;
         var pp = branchPoint(pd, 0, 0);
-        var top = pp.y - 0.25, bot = -0.4;
+        var rotY = Math.atan2(pp.sm.t.x, pp.sm.t.z);
+        var frameMat = kind === "cave" ? rockMat : kind === "building"
+          ? new THREE.MeshStandardMaterial({ color: 0x2c3648, roughness: 0.6, metalness: 0.4 })
+          : concMat;
+        var beam = new THREE.Mesh(new THREE.BoxGeometry(b.half * 2 + 5.4, 1.6, 1.4), frameMat);
+        beam.position.set(pp.x, pp.y + 8.3, pp.z);
+        beam.rotation.y = rotY;
+        beam.castShadow = true;
+        grp.add(beam);
+        [-1, 1].forEach(function (ps) {
+          var post = branchPoint(pd, ps * (b.half + 1.9), 0);
+          var postMesh = new THREE.Mesh(new THREE.BoxGeometry(1.5, 8.6, 1.4), frameMat);
+          postMesh.position.set(post.x, post.y + 3.8, post.z);
+          postMesh.rotation.y = rotY;
+          postMesh.castShadow = true;
+          grp.add(postMesh);
+        });
+        var pcv = document.createElement("canvas"); pcv.width = 1024; pcv.height = 96;
+        var pcx = pcv.getContext("2d");
+        pcx.fillStyle = "#0a5c36"; pcx.fillRect(0, 0, 1024, 96);
+        pcx.strokeStyle = "#ffffff"; pcx.lineWidth = 5; pcx.strokeRect(6, 6, 1012, 84);
+        pcx.fillStyle = "#ffffff"; pcx.textAlign = "center"; pcx.textBaseline = "middle";
+        pcx.font = "52px 'Dela Gothic One', sans-serif";
+        pcx.fillText(b.label, 512, 52);
+        var ptx = new THREE.CanvasTexture(pcv); ptx.colorSpace = THREE.SRGBColorSpace;
+        var pboard = new THREE.Mesh(new THREE.PlaneGeometry(b.half * 2 + 2, 1.5),
+          new THREE.MeshBasicMaterial({ map: ptx, side: THREE.DoubleSide }));
+        pboard.position.set(pp.x, pp.y + 8.3, pp.z);
+        pboard.rotation.y = Math.atan2(-pp.sm.t.x, -pp.sm.t.z);
+        grp.add(pboard);
+        registerCull(beam, pp.x, pp.z, 60, "branchsign");
+        registerCull(pboard, pp.x, pp.z, 60, "branchsign");
+      });
+    }
+    if (elevated && kind !== "building") {
+      // piers under the raised deck (aqueduct: fat stone piers,
+      // pier: paired piles, pass: rock buttresses)
+      var pierMats = [];
+      var pierMat = kind === "aqueduct" ? stoneMat : kind === "pass" ? rockMat : concMat;
+      for (var pd2 = d0 + 30; pd2 < d1 - 10; pd2 += 34) {
+        var pbr = branchInfo(pd2);
+        if (!pbr || pbr.p < 0.55) continue;
+        if (enclosed && pbr.u > enclosed[0] && pbr.u < enclosed[1]) continue;
+        var pp2 = branchPoint(pd2, 0, 0);
+        var top = pp2.y - 0.25, bot = -0.6;
         if (top - bot < 1.6) continue;
-        pierMats.push(composeMat(pp.x, (top + bot) / 2, pp.z,
-          Math.atan2(pp.sm.t.x, pp.sm.t.z), b.half * 1.05, top - bot, 2.2));
+        var rot2 = Math.atan2(pp2.sm.t.x, pp2.sm.t.z);
+        if (kind === "pier") {
+          [-0.55, 0.55].forEach(function (lf) {
+            var pile = branchPoint(pd2, lf * b.half, 0);
+            pierMats.push(composeMat(pile.x, (top + bot) / 2, pile.z,
+              rot2, 1.3, top - bot, 1.3));
+          });
+        } else {
+          pierMats.push(composeMat(pp2.x, (top + bot) / 2, pp2.z,
+            rot2, b.half * (kind === "aqueduct" ? 1.35 : 1.05), top - bot,
+            kind === "aqueduct" ? 4.2 : 2.2));
+        }
       }
-      if (pierMats.length) grp.add(makeInstanced(new THREE.BoxGeometry(1, 1, 1), concMat,
+      if (pierMats.length) grp.add(makeInstanced(new THREE.BoxGeometry(1, 1, 1), pierMat,
         pierMats, { castShadow: true, receiveShadow: true }));
+    }
+    // chevron boards on the outer edge through the S-curves
+    var chv = document.createElement("canvas"); chv.width = 256; chv.height = 112;
+    var chx = chv.getContext("2d");
+    chx.fillStyle = "#0c0c10"; chx.fillRect(0, 0, 256, 112);
+    chx.strokeStyle = "#ffd60a"; chx.lineWidth = 17; chx.lineCap = "square";
+    var chDir = b.side > 0 ? -1 : 1;
+    for (var ci = 0; ci < 3; ci++) {
+      var cx0 = 128 + chDir * (ci - 1) * 62;
+      chx.beginPath();
+      chx.moveTo(cx0 - chDir * 26, 18);
+      chx.lineTo(cx0 + chDir * 26, 56);
+      chx.lineTo(cx0 - chDir * 26, 94);
+      chx.stroke();
+    }
+    var chtx = new THREE.CanvasTexture(chv); chtx.colorSpace = THREE.SRGBColorSpace;
+    var chMat = new THREE.MeshBasicMaterial({ map: chtx, side: THREE.DoubleSide });
+    for (var chu = 0.20; chu <= 0.86; chu += 0.11) {
+      var chd = d0 + chu * blen;
+      var chp = branchPoint(chd, b.side * (b.half + 2.1), 0);
+      var board3 = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.6), chMat);
+      board3.position.set(chp.x, chp.y + 1.15, chp.z);
+      board3.rotation.y = Math.atan2(-chp.sm.t.x, -chp.sm.t.z);
+      grp.add(board3);
+      registerCull(board3, chp.x, chp.z, 45, "branchsign");
+    }
+    if (kind === "jump") {
+      // the lip: a striped ramp wedge across the deck where the
+      // height profile falls away
+      var lipD = d0 + 0.855 * blen;
+      var lip = branchPoint(lipD, 0, 0);
+      var scv2 = document.createElement("canvas"); scv2.width = 128; scv2.height = 128;
+      var scx2 = scv2.getContext("2d");
+      scx2.fillStyle = "#ffd60a"; scx2.fillRect(0, 0, 128, 128);
+      scx2.fillStyle = "#101014";
+      for (var si = -2; si < 6; si++) {
+        scx2.save(); scx2.translate(si * 36, 0); scx2.rotate(0.6);
+        scx2.fillRect(0, -40, 18, 220); scx2.restore();
+      }
+      var stx2 = new THREE.CanvasTexture(scv2);
+      stx2.wrapS = stx2.wrapT = THREE.RepeatWrapping; stx2.repeat.set(3, 1);
+      stx2.colorSpace = THREE.SRGBColorSpace;
+      var lipMesh = new THREE.Mesh(new THREE.BoxGeometry(b.half * 2, 0.55, 7),
+        new THREE.MeshStandardMaterial({ map: stx2, roughness: 0.8 }));
+      lipMesh.position.set(lip.x, lip.y + 0.28, lip.z);
+      lipMesh.rotation.order = "YXZ";
+      lipMesh.rotation.y = Math.atan2(lip.sm.t.x, lip.sm.t.z);
+      lipMesh.rotation.x = -0.16;
+      lipMesh.castShadow = true;
+      grp.add(lipMesh);
+      registerCull(lipMesh, lip.x, lip.z, 60, "branchsign");
     }
     // entry sign: which way is the branch, which way is the main
     var signDist = Math.max(60, d0 - 70);
@@ -9214,19 +9464,24 @@
     var arrow = b.side > 0 ? "→" : "←";
     scx.fillText("分岐 " + arrow + " " + b.label + " ／ " + b.mainLabel, 512, 68);
     var stx = new THREE.CanvasTexture(scv); stx.colorSpace = THREE.SRGBColorSpace;
-    var board = new THREE.Mesh(new THREE.PlaneGeometry(15, 1.9),
+    var board = new THREE.Mesh(new THREE.PlaneGeometry(17, 2.1),
       new THREE.MeshBasicMaterial({ map: stx, side: THREE.DoubleSide }));
-    board.position.set(ss.p.x, ss.p.y + 6.4, ss.p.z);
+    board.position.set(ss.p.x, ss.p.y + 6.6, ss.p.z);
     board.rotation.y = Math.atan2(-ss.t.x, -ss.t.z);
-    grp.add(board);
+    var signGrp = new THREE.Group();
+    signGrp.add(board);
     var poleMat = new THREE.MeshStandardMaterial({ color: 0x565d68, roughness: 0.5, metalness: 0.6 });
     [-ROAD_HALF - 1.6, ROAD_HALF + 1.6].forEach(function (latP) {
-      var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 7.4, 8), poleMat);
-      pole.position.set(ss.p.x + ss.n.x * latP, ss.p.y + 3.7, ss.p.z + ss.n.z * latP);
+      var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 7.6, 8), poleMat);
+      pole.position.set(ss.p.x + ss.n.x * latP, ss.p.y + 3.8, ss.p.z + ss.n.z * latP);
       pole.castShadow = true;
-      grp.add(pole);
+      signGrp.add(pole);
     });
-    registerCull(grp, ss.p.x, ss.p.z, 60, "branchsign");
+    grp.add(signGrp);
+    // cull the SIGN only — registering the whole branch group
+    // here hid the entire branch road once the car was ~280 m
+    // past the fork sign
+    registerCull(signGrp, ss.p.x, ss.p.z, 60, "branchsign");
     worldGroup.add(grp);
   }
 
@@ -9960,7 +10215,7 @@
         var dx = x - coarse[i].x, dz = z - coarse[i].z;
         if (dx * dx + dz * dz < need * need) return false;
       }
-      var bNeed = Math.max(need, 26);
+      var bNeed = Math.max(need, 31);
       for (var j = 0; j < branchCoarse.length; j++) {
         var bdx = x - branchCoarse[j].x, bdz = z - branchCoarse[j].z;
         if (bdx * bdx + bdz * bdz < bNeed * bNeed) return false;
@@ -10145,7 +10400,9 @@
               bldCols[fi3].push(new THREE.Color(tint, tint * 0.99, tint * 0.96));
               // Neon City: a glowing sign board on most front-row
               // faces, turned toward the road
-              if (tDef.neonSigns && row === 0 && rnd() < 0.78) {
+              var signBr = branchInfo(bs.cum);
+              if (tDef.neonSigns && row === 0 && rnd() < 0.78 &&
+                  !(signBr && Math.abs(signBr.center - side * (ROAD_HALF + 13.5)) < signBr.half + 7)) {
                 var sLat = side * (ROAD_HALF + 13.5);
                 signMats4.push(composeMat(
                   bs.p.x + bs.n.x * sLat, 5 + rnd() * 9, bs.p.z + bs.n.z * sLat,
@@ -14142,6 +14399,18 @@
       vTop = Math.min(vTop, achievableTop(player.def) * 1.05);
     }
     var vTarget = Math.min(vTop, vCorner);
+    // branch route: the fork and the branch's own S-curves bend
+    // harder than the main centreline, so cap the target speed
+    // by the combined curvature for branch-bound rivals
+    if (e.branchPref || e.onBranch) {
+      var brSpd = branchInfo(e.dist + Math.max(24, e.speed * 0.8));
+      if (brSpd && brSpd.curv > 0.0006) {
+        var mainCurv = samples[e.sampleIdx] ? samples[e.sampleIdx].curvAbs : 0;
+        var vBranch = Math.sqrt(latGrip / (brSpd.curv + mainCurv)) * (e.cornerCaution || 0.96);
+        // braking room into the bend, like cornerSpeedAt
+        vTarget = Math.min(vTarget, Math.sqrt(vBranch * vBranch + 2 * 11 * Math.max(24, e.speed * 0.8)));
+      }
+    }
     if (race.state === "racing" && player) {
       // Rubber band on the FINAL target (corner speed included, not just
       // top speed): rivals well ahead of the player ease off, rivals
@@ -14284,7 +14553,7 @@
     }
     var brAI = branchInfo(e.dist);
     var recovering = (Math.abs(e.lat) > 13 && !e.onBranch &&
-      !(e.branchPref && brAI && brAI.p > 0.1)) || headErr > 0.85;
+      !(brAI && brAI.p > 0.08 && (e.branchPref || e.branchOn))) || headErr > 0.85;
     if (recovering) vTarget = Math.min(vTarget, 13);
     if (!racing) { vTarget = 0; }
     // The AI drives the SAME stepVehicle as the player (see the physics
@@ -14466,22 +14735,30 @@
     var latLo = -railLimitHere, latHi = railLimitHere;
     var brHere = branchInfo(e.dist);
     if (brHere && brHere.p > 0.02) {
-      var outer = brHere.side * (brHere.p * brHere.off + brHere.half + 2.6 - 1.05);
+      var outer = brHere.center + brHere.side * (brHere.half + 1.55);
       if (brHere.side > 0) latHi = Math.max(latHi, outer);
       else latLo = Math.min(latLo, outer);
-      if (brHere.p > 0.15 && brHere.p <= 0.5)
-        e.branchOn = e.lat * brHere.side > railLimitHere * 0.55;
-      if (brHere.p > 0.5) {
-        var innerEdge = brHere.side * (brHere.p * brHere.off - brHere.half);
+      // Once a real gap opens between the two roads, the route
+      // choice locks: which side of the wedge midpoint the car is
+      // on decides branchOn, a branch car cannot cross back past
+      // the midpoint, and a main-route car is held near its own
+      // edge (a few metres of wedge shoulder, no more).
+      var gapInner = brHere.center - brHere.side * brHere.half;
+      if (Math.abs(gapInner) > railLimitHere + 4) {
+        var divLat = (brHere.side * railLimitHere + gapInner) / 2;
+        if (brHere.p > 0.10 && brHere.p < 0.94)
+          e.branchOn = e.lat * brHere.side > divLat * brHere.side;
         if (e.branchOn) {
-          var divB = innerEdge + brHere.side * 1.0;
-          if (brHere.side > 0) latLo = Math.max(latLo, divB);
-          else latHi = Math.min(latHi, divB);
+          if (brHere.side > 0) latLo = Math.max(latLo, divLat);
+          else latHi = Math.min(latHi, divLat);
         } else {
-          var divM = brHere.side * railLimitHere;
+          var divM = brHere.side * (railLimitHere +
+            Math.min(6, Math.abs(gapInner) - railLimitHere - 4));
           if (brHere.side > 0) latHi = Math.min(latHi, divM);
           else latLo = Math.max(latLo, divM);
         }
+      } else if (brHere.p <= 0.10) {
+        e.branchOn = e.lat * brHere.side > railLimitHere * 0.55;
       }
     } else if (!brHere) e.branchOn = false;
     e.onBranch = !!(brHere && brHere.p > 0.3 && e.branchOn);
@@ -14522,18 +14799,46 @@
     // crossing onto the ramp never pops)
     function branchYOff(dist, lat) {
       var br = branchInfo(dist);
-      if (!br || br.p <= 0.02 || !br.h) return 0;
-      var f = clamp((lat * br.side - (railLimitHere - 5)) / 9, 0, 1);
+      if (!br || !br.h) return 0; // p ramps to 0 smoothly — no cutoff step
+      // full branch height on the branch road, none on the main
+      // road (the old lateral ramp lifted main-route cars at the
+      // outer edge by half the deck height), blended across the
+      // fork wedge in between
+      var f = clamp(1 - (Math.abs(lat - br.center) - br.half) / 11, 0, 1);
+      f = f * f * (3 - 2 * f);
       return br.h * br.p * f;
     }
-    e.pos.y = sampleAtInto(e.dist, _yScratch).p.y + branchYOff(e.dist, e.lat);
+    var groundY = sampleAtInto(e.dist, _yScratch).p.y + branchYOff(e.dist, e.lat);
+    // Jump air time: when the road falls away faster than the car
+    // can follow (the jump-ramp lip, a steep crest at speed) the
+    // car goes ballistic until it meets the road again. Ordinary
+    // ramps never trigger it — their roadVy stays well above the
+    // threshold at any speed the car can reach.
+    if (e.airH === undefined || Math.abs(groundY - e.prevGY) > 3.5) {
+      e.airH = 0; e.airV = 0; e.prevGY = groundY; e.lastRoadVy = 0;
+    }
+    var roadVy = dt > 0 ? (groundY - e.prevGY) / dt : 0;
+    e.prevGY = groundY;
+    if (e.airH > 0 || (roadVy < -7 && e.speed > 24)) {
+      if (e.airH <= 0) { e.airV = Math.max(e.lastRoadVy || 0, 0) * 0.92; e.airH = 0.02; }
+      e.airV -= 17.5 * dt; // floaty arcade gravity, Asphalt-style air
+      e.airH += (e.airV - roadVy) * dt;
+      if (e.airH <= 0) {
+        e.airH = 0;
+        if (e.isPlayer && e.airV < -9) thud();
+        e.airV = 0;
+      }
+    } else {
+      e.lastRoadVy = roadVy;
+    }
+    e.pos.y = groundY + e.airH;
     // and pitch the body with the slope, so the car sits ON the
     // bridge ramps instead of floating level above them (rotation.x
     // positive pitches the nose down, so the sign flips: uphill,
     // where the road ahead is higher, must read negative)
     var yAhead = sampleAtInto(e.dist + 4, _yScratch).p.y + branchYOff(e.dist + 4, e.lat);
     var yBehind = sampleAtInto(e.dist - 4, _yScratch).p.y + branchYOff(e.dist - 4, e.lat);
-    e.roadPitch = Math.atan2(yBehind - yAhead, 8);
+    e.roadPitch = Math.atan2(yBehind - yAhead, 8) * (e.airH > 0 ? 0.25 : 1);
     e.roadGrade = (yAhead - yBehind) / 8; // for grade resistance in stepVehicle
     // lap bookkeeping (race time based)
     if ((race.state === "racing" || race.state === "finished") && !trackOpen()) {
@@ -15748,10 +16053,8 @@
   var courseCardCache = {};
   function drawCourseCard(canvas, trackId) {
     var pts = TRACK_DEFS[trackId].points(400);
-    var minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9, len = 0;
+    var len = 0;
     for (var i = 0; i < pts.length; i++) {
-      minX = Math.min(minX, pts[i].x); maxX = Math.max(maxX, pts[i].x);
-      minZ = Math.min(minZ, pts[i].z); maxZ = Math.max(maxZ, pts[i].z);
       if (i + 1 < pts.length) {
         var q = pts[i + 1];
         len += Math.hypot(q.x - pts[i].x, q.z - pts[i].z);
@@ -15760,6 +16063,29 @@
         len += Math.hypot(q0.x - pts[i].x, q0.z - pts[i].z);
       }
     }
+    // branch centreline points, from the same profile the road
+    // itself is built with — and included in the fit bounds, so
+    // the wide S-curve branch never runs off the card
+    var cardBranch = TRACK_DEFS[trackId].branch;
+    var branchPts = [];
+    if (cardBranch) {
+      var blenC = len * (cardBranch.to - cardBranch.from);
+      var bi0 = Math.floor(cardBranch.from * (pts.length - 1));
+      var bi1 = Math.ceil(cardBranch.to * (pts.length - 1));
+      for (var bci = bi0; bci <= bi1; bci++) {
+        var bp0 = pts[bci], bp1 = pts[Math.min(pts.length - 1, bci + 1)];
+        var bdx = bp1.x - bp0.x, bdz = bp1.z - bp0.z;
+        var bl = Math.hypot(bdx, bdz) || 1;
+        var bu = (bci - bi0) / Math.max(1, bi1 - bi0);
+        var boff = branchProfileAt(cardBranch, bu, blenC).center;
+        branchPts.push({ x: bp0.x + (-bdz / bl) * boff, z: bp0.z + (bdx / bl) * boff });
+      }
+    }
+    var minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
+    pts.concat(branchPts).forEach(function (pt) {
+      minX = Math.min(minX, pt.x); maxX = Math.max(maxX, pt.x);
+      minZ = Math.min(minZ, pt.z); maxZ = Math.max(maxZ, pt.z);
+    });
     var W = canvas.width, H = canvas.height, pad = 14;
     var sc = Math.min((W - pad * 2) / (maxX - minX), (H - pad * 2) / (maxZ - minZ));
     var ox = (W - (maxX - minX) * sc) / 2 - minX * sc;
@@ -15774,23 +16100,13 @@
     });
     if (!TRACK_DEFS[trackId].open) c.closePath();
     c.stroke();
-    var cardBranch = TRACK_DEFS[trackId].branch;
-    if (cardBranch) {
+    if (branchPts.length) {
       c.strokeStyle = "rgba(255,214,10,0.95)"; c.lineWidth = 2.5;
       c.beginPath();
-      var bi0 = Math.floor(cardBranch.from * (pts.length - 1));
-      var bi1 = Math.ceil(cardBranch.to * (pts.length - 1));
-      for (var bci = bi0; bci <= bi1; bci++) {
-        var bp0 = pts[bci], bp1 = pts[Math.min(pts.length - 1, bci + 1)];
-        var bdx = bp1.x - bp0.x, bdz = bp1.z - bp0.z;
-        var bl = Math.hypot(bdx, bdz) || 1;
-        var bf2 = (bci - bi0) / Math.max(1, bi1 - bi0);
-        var bprof = Math.sin(Math.min(1, Math.max(0, bf2)) * Math.PI);
-        var boff = cardBranch.side * cardBranch.off * Math.pow(bprof, 0.7);
-        var bx2 = bp0.x + (-bdz / bl) * boff, bz2 = bp0.z + (bdx / bl) * boff;
-        if (bci === bi0) c.moveTo(bx2 * sc + ox, bz2 * sc + oy);
-        else c.lineTo(bx2 * sc + ox, bz2 * sc + oy);
-      }
+      branchPts.forEach(function (pt, i3) {
+        var x = pt.x * sc + ox, y = pt.z * sc + oy;
+        if (i3 === 0) c.moveTo(x, y); else c.lineTo(x, y);
+      });
       c.stroke();
     }
     c.fillStyle = "#ffd60a";
@@ -19935,9 +20251,9 @@
   // simulates only its own car and renders the opponent from
   // interpolated snapshots. Online races pay no credits /
   // rank / parts.
-  var ONLINE_VERSION = 6;
-  var ONLINE_QUEUE_PREFIX = "streetlegends-p2p-v6-queue-";
-  var ONLINE_ROOM_PREFIX = "streetlegends-p2p-v6-room-";
+  var ONLINE_VERSION = 7;
+  var ONLINE_QUEUE_PREFIX = "streetlegends-p2p-v7-queue-";
+  var ONLINE_ROOM_PREFIX = "streetlegends-p2p-v7-room-";
   var ONLINE_QUEUE_SLOTS = 24;
   // Room codes avoid look-alike characters (0/O, 1/I/L).
   var ONLINE_CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
