@@ -3822,6 +3822,79 @@
         .onlineActions .onlineRoomInput { min-height:42px; }
         .onlineNextSlot .raceNextBtn { min-height:54px; font-size:17px; }
       }
+
+      /* Online: its own screens (home / room / waiting) take over the
+         race panel — mode cards step aside while online is chosen. */
+      .homeRacePanel.onlineSolo .modeCards { display:none; }
+      .onlineView[hidden] { display:none !important; }
+      .onlineBigBtns { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+      .onlineBigBtn {
+        min-height:118px; padding:18px; cursor:pointer; font:inherit; text-align:left;
+        color:#fff; border:1px solid rgba(155,234,255,.6);
+        background:linear-gradient(150deg,rgba(0,90,140,.85),rgba(2,24,52,.95));
+        clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);
+        display:flex; flex-direction:column; gap:6px; justify-content:center;
+      }
+      .onlineBigBtn:hover { filter:brightness(1.18); }
+      .onlineBigBtn:focus-visible { outline:none; box-shadow:inset 0 0 0 2px #fff; }
+      .onlineBigBtn .obBadge { font-size:11px; letter-spacing:.22em; color:#7bf1ff; }
+      .onlineBigBtn .obTitle { font-size:clamp(22px,3.4vw,32px); line-height:1.15; }
+      .onlineBigBtn .obDesc { font-size:12.5px; line-height:1.6; color:#d8f4ff; }
+      .onlineBigBtn.roomBtn { background:linear-gradient(150deg,rgba(90,40,140,.85),rgba(24,6,52,.95)); border-color:rgba(199,125,255,.65); }
+      .onlineBigBtn.roomBtn .obBadge { color:#e0aaff; }
+      .onlineHomeGrid { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr); gap:14px; margin-top:14px; }
+      .openRankCard {
+        background:rgba(0,0,0,.5); border:1px solid rgba(255,214,10,.55); padding:12px 14px;
+      }
+      .openRankCard .orLabel { font-size:11px; letter-spacing:.2em; color:#ffd60a; }
+      .openRankCard .orRank { font-size:44px; line-height:1.1; color:#fff; }
+      .openRankCard .orMeta { font-size:12.5px; color:#d8f4ff; line-height:1.7; }
+      .orBar { height:8px; background:rgba(255,255,255,.16); margin-top:8px; }
+      .orBarFill { height:100%; background:linear-gradient(90deg,#ffd60a,#ff7b1c); width:0%; }
+      .onlineWaitHero { text-align:center; padding:18px 10px 6px; }
+      .onlineWaitHero .owKicker { font-size:11px; letter-spacing:.3em; color:#7bf1ff; }
+      .onlineWaitHero .owTitle { font-size:clamp(24px,4vw,38px); line-height:1.25; margin-top:4px; }
+      .onlineWaitHero .owSub { font-size:13px; color:#d8f4ff; margin-top:6px; line-height:1.7; }
+      .onlinePulse { display:inline-block; width:12px; height:12px; border-radius:50%;
+        background:#ffd60a; box-shadow:0 0 14px rgba(255,214,10,.95); margin-right:8px;
+        animation:onlinePulse 1.1s ease-in-out infinite; vertical-align:-1px; }
+      @keyframes onlinePulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(.55);opacity:.55} }
+      @media (prefers-reduced-motion: reduce){ .onlinePulse{animation:none} }
+      .onlineRoomGrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+      @media (max-width:760px){
+        .onlineBigBtns,.onlineHomeGrid,.onlineRoomGrid{grid-template-columns:1fr;}
+        .onlineBigBtn{min-height:92px;}
+      }
+      /* VS screen (matched): two cars nose to nose, DATA plates, VS centre */
+      #vsScr {
+        position:fixed; inset:0; z-index:70; display:none; place-items:center;
+        background:radial-gradient(ellipse 90% 70% at 50% 38%, #8a5a28 0%, #5a3a16 34%, #2a1a08 62%, #120a04 100%);
+        cursor:pointer; overflow:hidden;
+      }
+      #vsScr.show { display:grid; }
+      .vsStage { width:min(1180px,96vw); padding:18px 10px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))); }
+      .vsCars { display:grid; grid-template-columns:1fr auto 1fr; align-items:end; gap:6px; }
+      .vsCarImg { width:100%; max-height:46vh; object-fit:contain; filter:drop-shadow(0 24px 26px rgba(0,0,0,.65)); }
+      .vsCarImg.flip { transform:scaleX(-1); }
+      .vsMark {
+        font-size:clamp(52px,10vw,118px); font-style:italic; line-height:.95; color:#e8ecf2;
+        text-shadow:0 3px 0 #7a828e,0 6px 0 #454c56,0 12px 26px rgba(0,0,0,.75);
+        align-self:center; padding:0 2px;
+      }
+      .vsPlates { display:grid; grid-template-columns:1fr auto 1fr; gap:6px; margin-top:10px; align-items:start; }
+      .vsPlate { background:rgba(8,10,14,.92); border:1.5px solid #cfd6df; color:#fff; min-width:0; }
+      .vsPlate .vpData { font-size:10px; letter-spacing:.34em; padding:3px 10px 0; color:#cfd6df; }
+      .vsPlate .vpName {
+        font-size:clamp(19px,3.6vw,32px); line-height:1.2; padding:2px 12px 5px;
+        white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#101216;
+      }
+      .vsPlate.own .vpName { background:linear-gradient(90deg,#ff5fa8,#ff2e88); }
+      .vsPlate.opp .vpName { background:linear-gradient(90deg,#35d461,#12a150); }
+      .vsPlate .vpCar { font-size:clamp(13px,2.2vw,19px); padding:6px 12px 2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .vsPlate .vpMeta { display:flex; justify-content:space-between; gap:10px; padding:3px 12px 8px; font-size:clamp(11.5px,2vw,15px); color:#d8dee8; }
+      .vsPlate .vpMeta b { color:#ffd60a; font-weight:600; }
+      .vsHint { text-align:center; color:rgba(255,240,220,.85); font-size:12.5px; margin-top:14px; letter-spacing:.14em; }
+      @media (max-width:620px){ .vsCarImg{max-height:34vh} .vsPlate .vpMeta{flex-direction:column;gap:0} }
     </style>
   </head>
   <body>
@@ -4008,11 +4081,11 @@
             </button>
             <button type="button" class="modeCard mcStory" data-mode="story" aria-pressed="false">
               <span class="mcBadge">STORY</span><span class="mcTitle">ストーリー</span>
-              <span class="mcDesc">物語を進めてラスボス taosuto を倒せ</span>
+              <span class="mcDesc">祖父のR32を取り戻す物語</span>
             </button>
             <button type="button" class="modeCard mcOnline" data-mode="online" aria-pressed="false">
               <span class="mcBadge">ONLINE 1 VS 1</span><span class="mcTitle">オンライン対戦</span>
-              <span class="mcDesc">自動マッチング／ルームコードで1対1対戦</span>
+              <span class="mcDesc">オープンマッチ／ルームで1対1対戦</span>
             </button>
           </div>
           <div class="questPanel" id="questPanel" hidden>
@@ -4043,7 +4116,7 @@
           <div class="storyPanel" id="storyPanel" hidden>
             <div class="storyHead">
               <div class="storyTitle">ストーリー</div>
-              <div class="storyProg">進行 <span class="num" id="storyProgNum">0</span> / <span class="num">6</span> 章</div>
+              <div class="storyProg">進行 <span class="num" id="storyProgNum">0</span> / <span class="num" id="storyProgTotal">7</span> 章</div>
             </div>
             <div class="storyChapters" id="storyChapters" role="group" aria-label="ストーリーの章"></div>
             <div class="storyDetail" id="storyDetail"></div>
@@ -4053,62 +4126,63 @@
               <div class="onlineTitle">オンライン対戦</div>
               <div class="onlineStatus" id="onlineStatus" role="status"><span class="onlineDot" aria-hidden="true"></span><span id="onlineStatusText">未接続</span></div>
             </div>
-            <div class="onlineLayout">
-              <div class="onlineInfo">
-                <div class="onlineInfoGrid">
-                  <div class="onlineBox">
-                    <div class="onlineBoxLabel">自動マッチング</div>
-                    <div class="onlineMatchState" id="onlineMatchState">オンライン対戦を選ぶと自動で相手を探すよ</div>
-                  </div>
-                  <div class="onlineBox">
-                    <div class="onlineBoxLabel">ルームコード（友達と対戦）</div>
-                    <span class="onlineRoomCodeWrap" id="onlineRoomCodeWrap" hidden>
-                      <span class="onlineRoomCodeLabel">コード</span>
-                      <span class="onlineRoomCode" id="onlineRoomCodeText">------</span>
-                    </span>
-                    <div class="onlineRoomState" id="onlineRoomState">コードを作って友達に教えてね。入る人はコードを入力してね</div>
-                  </div>
-                </div>
-                <div class="onlineVs">
-                  <div class="onlineDriver" id="onlineOwnCard">
-                    <div class="odWho" id="onlineOwnWho">あなた</div>
-                    <div class="odCar" id="onlineOwnCar">—</div>
-                    <div class="odMeta" id="onlineOwnMeta">—</div>
-                  </div>
-                  <div class="onlineVsMark" aria-hidden="true">VS</div>
-                  <div class="onlineDriver" id="onlineOppCard">
-                    <div class="odWho" id="onlineOppWho">相手</div>
-                    <div class="odCar" id="onlineOppCar">接続待ち</div>
-                    <div class="odMeta" id="onlineOppMeta">自動で相手を探すよ</div>
-                  </div>
-                </div>
-                <div class="onlineDiag" id="onlineDiag" aria-live="polite">
-                  <div class="onlineDiagTitle">接続診断（どこで止まってるか分かるよ）</div>
-                  <div class="onlineDiagGrid" id="onlineDiagGrid"></div>
-                </div>
-                <div class="onlineFoot">
-                  <div class="onlineNote" id="onlineNote">自動マッチングか、ルームコードで友達と1対1。先に待ってた人（コードを作った人）がホストで、コース・周回数・時間帯を決めるよ。直接つながれない回線では自動で中継モードになるよ。報酬・ランクの対象外。</div>
-                </div>
+            <!-- HOME: choose open match or a room -->
+            <div class="onlineView" id="onlineViewHome">
+              <div class="onlineBigBtns">
+                <button class="onlineBigBtn" id="onlineMatchBtn" type="button">
+                  <span class="obBadge">OPEN MATCH</span>
+                  <span class="obTitle">オープンマッチ</span>
+                  <span class="obDesc">自動で相手を探して対戦。勝敗でオープンマッチ専用ランク（C-〜SP）が動くよ。</span>
+                </button>
+                <button class="onlineBigBtn roomBtn" id="onlineRoomEnterBtn" type="button">
+                  <span class="obBadge">ROOM</span>
+                  <span class="obTitle">ルームに入る</span>
+                  <span class="obDesc">コードを作って友達を招待、またはコードを入力して友達のルームへ。ランクは動かないよ。</span>
+                </button>
               </div>
-              <div class="onlineActions">
+              <div class="onlineHomeGrid">
                 <div class="onlineActionBox">
                   <div class="onlineBoxLabel"><label for="onlineNickname">ニックネーム（オンライン対戦だけ）</label></div>
                   <input class="onlineNickInput" id="onlineNickname" type="text"
                     autocomplete="off" autocapitalize="off" spellcheck="false"
                     maxlength="16" placeholder="ニックネームを入力">
-                  <div class="onlineNickHint">相手の画面・順位表・結果に表示されるよ。毎回変更できて、前回の名前を覚えてるよ。空欄なら「あなた」と表示されるよ。</div>
+                  <div class="onlineNickHint">相手の画面・VS画面・結果に表示されるよ。毎回変更できて、前回の名前を覚えてるよ。空欄なら「あなた」と表示されるよ。</div>
+                  <div class="onlineSubActions" style="margin-top:10px">
+                    <button class="onlineGhost" id="onlineGarageBtn" type="button">車を変更</button>
+                    <button class="onlineGhost" id="onlineBackBtn" type="button">モード選択へ戻る</button>
+                  </div>
                 </div>
-                <div class="onlineActionBox">
-                  <div class="onlineBoxLabel">自動マッチング</div>
-                  <button class="onlineBtn" id="onlineMatchBtn" type="button">相手を探す</button>
+                <div class="openRankCard" aria-label="オープンマッチランク">
+                  <div class="orLabel">OPEN MATCH RANK</div>
+                  <div class="orRank num" id="openRankBig">C-</div>
+                  <div class="orBar"><div class="orBarFill" id="openRankFill"></div></div>
+                  <div class="orMeta" id="openRankMeta">0 pt ／ 0勝 0敗</div>
                 </div>
+              </div>
+            </div>
+            <!-- ROOM: create or join by code -->
+            <div class="onlineView" id="onlineViewRoom" hidden>
+              <div class="onlineWaitHero">
+                <div class="owKicker">ROOM</div>
+                <div class="owTitle">ルームに入る</div>
+                <div class="owSub">コードを作った人がホストで、コースと時間帯を決めるよ。</div>
+              </div>
+              <div class="onlineRoomGrid">
                 <div class="onlineActionBox">
-                  <div class="onlineBoxLabel">ルームコード（友達と対戦）</div>
+                  <div class="onlineBoxLabel">ルームを作る（友達を招待）</div>
                   <div class="onlineRoomBtnRow">
                     <button class="onlineBtn" id="onlineRoomCreateBtn" type="button">ルームを作る</button>
                     <button class="onlineGhost onlineCopyBtn" id="onlineRoomCopyBtn" type="button" disabled>コピー</button>
                   </div>
-                  <div class="onlineRoomJoinStack">
+                  <span class="onlineRoomCodeWrap" id="onlineRoomCodeWrap" hidden>
+                    <span class="onlineRoomCodeLabel">コード</span>
+                    <span class="onlineRoomCode" id="onlineRoomCodeText">------</span>
+                  </span>
+                  <div class="onlineRoomState" id="onlineRoomState">コードを作って友達に教えてね</div>
+                </div>
+                <div class="onlineActionBox">
+                  <div class="onlineBoxLabel">コードで入る</div>
+                  <div class="onlineRoomJoinStack" style="margin-top:0">
                     <input class="onlineRoomInput" id="onlineRoomInput" type="text"
                       inputmode="text" autocomplete="off" autocapitalize="characters"
                       spellcheck="false" maxlength="6" placeholder="コードを入力"
@@ -4116,36 +4190,79 @@
                     <button class="onlineBtn" id="onlineRoomJoinBtn" type="button">コードで入る</button>
                   </div>
                 </div>
-                <div class="onlineSubActions">
-                  <button class="onlineGhost" id="onlineGarageBtn" type="button">車を変更</button>
+              </div>
+              <div class="onlineSubActions" style="margin-top:12px">
+                <button class="onlineGhost" id="onlineRoomBackBtn" type="button">← トップへ</button>
+                <button class="onlineGhost" id="onlineGarageBtn2" type="button">車を変更</button>
+              </div>
+            </div>
+            <!-- WAITING: searching / matched, until the race -->
+            <div class="onlineView" id="onlineViewWait" hidden>
+              <div class="onlineWaitHero">
+                <div class="owKicker" id="onlineWaitKicker">OPEN MATCH</div>
+                <div class="owTitle"><span class="onlinePulse" aria-hidden="true"></span><span id="onlineWaitTitle">相手を探してるよ</span></div>
+                <div class="owSub" id="onlineWaitSub">マッチングしたらVS画面が出るよ</div>
+              </div>
+              <div class="onlineLayout">
+                <div class="onlineInfo">
+                  <div class="onlineInfoGrid">
+                    <div class="onlineBox">
+                      <div class="onlineBoxLabel" id="onlineMatchBoxLabel">オープンマッチ</div>
+                      <div class="onlineMatchState" id="onlineMatchState">相手を探してるよ</div>
+                    </div>
+                    <div class="onlineBox">
+                      <div class="onlineBoxLabel">ルームコード</div>
+                      <div class="onlineRoomState" id="onlineWaitRoomState">—</div>
+                    </div>
+                  </div>
+                  <div class="onlineVs">
+                    <div class="onlineDriver" id="onlineOwnCard">
+                      <div class="odWho" id="onlineOwnWho">あなた</div>
+                      <div class="odCar" id="onlineOwnCar">—</div>
+                      <div class="odMeta" id="onlineOwnMeta">—</div>
+                    </div>
+                    <div class="onlineVsMark" aria-hidden="true">VS</div>
+                    <div class="onlineDriver" id="onlineOppCard">
+                      <div class="odWho" id="onlineOppWho">相手</div>
+                      <div class="odCar" id="onlineOppCar">接続待ち</div>
+                      <div class="odMeta" id="onlineOppMeta">相手を探してるよ</div>
+                    </div>
+                  </div>
+                  <div class="onlineDiag" id="onlineDiag" aria-live="polite">
+                    <div class="onlineDiagTitle">接続診断（どこで止まってるか分かるよ）</div>
+                    <div class="onlineDiagGrid" id="onlineDiagGrid"></div>
+                  </div>
+                  <div class="onlineFoot">
+                    <div class="onlineNote" id="onlineNote">先に待ってた人（コードを作った人）がホストで、コースと時間帯を決めるよ。直接つながれない回線では自動で中継モードになるよ。</div>
+                  </div>
+                </div>
+                <div class="onlineActions">
+                  <div class="onlineNextSlot" id="onlineNextSlot"></div>
+                  <button class="onlineGhost" id="onlineCancelBtn" type="button">キャンセルして戻る</button>
                   <button class="onlineGhost" id="onlineDisconnectBtn" type="button" disabled>切断</button>
                 </div>
-                <div class="onlineNextSlot" id="onlineNextSlot"></div>
               </div>
             </div>
           </div>
           <div class="raceStepNav"><button class="raceNextBtn" id="toCourseBtn" type="button">コース選択へ</button></div>
           </div>
           <div class="raceStep" id="raceStepCourse" hidden>
-          <div class="courseTabs" id="trackSeg" role="group" aria-label="サーキット選択">
-            <button type="button" data-track="sunset" aria-pressed="true">サンセットバレー</button>
-            <button type="button" data-track="lakeside" aria-pressed="false">レイクサイド</button>
-            <button type="button" data-track="highway" aria-pressed="false">ハイウェイ</button>
-            <button type="button" data-track="neoncity" aria-pressed="false">ネオンシティ</button>
+          <div class="courseTabs" id="trackSeg" role="group" aria-label="コース選択">
+            <button type="button" data-track="neoncity" aria-pressed="true">ネオンシティ</button>
             <button type="button" data-track="osaka" aria-pressed="false">オオサカ・キャッスル</button>
+            <button type="button" data-track="highway" aria-pressed="false">ハイウェイ</button>
             <button type="button" data-track="himalayas" aria-pressed="false">ヒマラヤ・クリフ</button>
+            <button type="button" data-track="sfbay" aria-pressed="false">サンフランシスコ・ベイ</button>
+            <button type="button" data-track="rome" aria-pressed="false">ローマ・エターナル</button>
+            <button type="button" data-track="cairo" aria-pressed="false">カイロ・ピラミッド</button>
+            <button type="button" data-track="shanghai" aria-pressed="false">シャンハイ・ネオン</button>
+            <button type="button" data-track="scotland" aria-pressed="false">スコットランド・ハイランド</button>
+            <button type="button" data-track="caribbean" aria-pressed="false">カリビアン・コースト</button>
+            <button type="button" data-track="paris" aria-pressed="false">パリ・セーヌ</button>
           </div>
           <div class="courseCards" id="courseCards" role="group" aria-label="コースカード"></div>
           <p id="trkStatus"></p>
           <div class="asphaltSettings">
-            <div class="asSet" id="lapRow">
-              <div class="asSetLabel">ラップ数</div>
-              <div class="asSeg" id="lapSeg" role="group" aria-label="周回数">
-                <button type="button" data-laps="3" aria-pressed="true">3</button>
-                <button type="button" data-laps="5" aria-pressed="false">5</button>
-                <button type="button" data-laps="10" aria-pressed="false">10</button>
-              </div>
-            </div>
             <div class="asSet">
               <div class="asSetLabel">時間帯</div>
               <div class="asSeg" id="todSeg" role="group" aria-label="時間帯">
@@ -4202,6 +4319,33 @@
           <button class="guideSkipBtn" id="guideSkipBtn" type="button">スキップ</button>
           <button class="guideNextBtn" id="guideNextBtn" type="button">次へ</button>
         </div>
+      </div>
+    </div>
+
+    <!-- ============ VS (オンライン対戦マッチング) ============ -->
+    <div id="vsScr" role="dialog" aria-modal="true" aria-label="対戦相手">
+      <div class="vsStage">
+        <div class="vsCars">
+          <img class="vsCarImg flip" id="vsOwnImg" alt="">
+          <div class="vsMark" aria-hidden="true">VS</div>
+          <img class="vsCarImg" id="vsOppImg" alt="">
+        </div>
+        <div class="vsPlates">
+          <div class="vsPlate own">
+            <div class="vpData">DATA</div>
+            <div class="vpName" id="vsOwnName">あなた</div>
+            <div class="vpCar" id="vsOwnCar">—</div>
+            <div class="vpMeta"><span id="vsOwnRank">—</span><span><b id="vsOwnPs">—</b> 馬力</span></div>
+          </div>
+          <div></div>
+          <div class="vsPlate opp">
+            <div class="vpData">DATA</div>
+            <div class="vpName" id="vsOppName">相手</div>
+            <div class="vpCar" id="vsOppCar">—</div>
+            <div class="vpMeta"><span id="vsOppRank">—</span><span><b id="vsOppPs">—</b> 馬力</span></div>
+          </div>
+        </div>
+        <div class="vsHint">タップで閉じる</div>
       </div>
     </div>
 
@@ -4420,7 +4564,7 @@
               <span class="aShopTitle">Aトークン交換所</span>
               <span class="aShopBal num"><span class="curA">A</span><span id="aShopBal">0</span></span>
             </div>
-            <p class="aShopHow">Aは貴重なトークン。入手はクエスト3/3クリア、キャリアの章制覇、ランク昇格、ラスボス撃破、ハード優勝やパックのまれな当たりだけ。チューンパーツやCr.と交換できる。</p>
+            <p class="aShopHow">Aは貴重なトークン。入手はクエスト3/3クリア、キャリアの章制覇、ランク昇格、Tatutoへの勝利、ハード優勝やパックのまれな当たりだけ。チューンパーツやCr.と交換できる。</p>
             <div class="aShopGroups" id="aShopGroups"></div>
           </div>
           <h2 class="shopSectionTitle">おトクなバンドル</h2>
@@ -4585,8 +4729,8 @@
     <!-- ============ HUD ============ -->
     <div id="hud">
       <div id="posBox" class="hudPlate">
-        <div class="posLabels"><span>Position</span><span>Lap</span></div>
-        <div class="posLine"><span id="posNum" class="num">12</span><span id="posDen" class="num">/ 12</span><span class="lapVals"><b id="lapNow" class="num">1</b><span class="lapDen">/ <span id="lapAll" class="num">3</span></span></span></div>
+        <div class="posLabels"><span>Position</span><span>Progress</span></div>
+        <div class="posLine"><span id="posNum" class="num">12</span><span id="posDen" class="num">/ 12</span><span class="lapVals"><b id="lapNow" class="num">0</b><span class="lapDen">%</span></span></div>
         <div id="clockLine" class="num">17:42</div>
       </div>
       <div id="mirror"><div id="mirrorGlass"></div><span id="mirrorTab"></span></div>
@@ -4594,8 +4738,6 @@
       <div id="tower" class="hudPlate"></div>
       <div id="timeBox" class="hudPlate">
         <div class="trow2"><span class="k">TIME</span><span class="v num" id="raceTimeV">0:00.000</span></div>
-        <div class="trow2"><span class="k">LAP</span><span class="v num" id="lapTimeV">0:00.000</span></div>
-        <div class="trow2"><span class="k">LAST</span><span class="v num" id="lastTimeV">--:--.---</span></div>
         <div class="trow2"><span class="k">BEST</span><span class="v num best" id="bestTimeV">--:--.---</span></div>
       </div>
       <div id="mapBox" class="hudPlate"><canvas id="mapCanvas" width="336" height="256"></canvas></div>
@@ -4686,7 +4828,7 @@
         <div class="resFullHead"><span>全結果</span>
           <button type="button" id="resFullClose" aria-label="全結果を閉じる">✕</button></div>
         <table class="res">
-          <thead><tr><th>順位</th><th>ドライバー</th><th>車両</th><th class="r">ベストラップ</th><th class="r">タイム / ギャップ</th></tr></thead>
+          <thead><tr><th>順位</th><th>ドライバー</th><th>車両</th><th class="r">タイム</th><th class="r">タイム / ギャップ</th></tr></thead>
           <tbody id="resBody"></tbody>
         </table>
       </div>
@@ -5186,7 +5328,7 @@
     // so the nose is −Z and the car needs flip: true like the
     // Altezza. (Real-device front/back check still unverified.)
     { id: "silvia_race", name: "Nissan Silvia Race", maker: "NISSAN", epic: true, file: "assets/models/nissan_silvia_race.glb", flip: true, sizeMB: 1.1, len: 4.45, pp: 604.82, ps: 480, kg: 1050, top: 72, accel: 16.6, color: 0x2456c8 },
-    // ラスボス taosuto 専用車: ストーリーモードで taosuto を倒した
+    // Tatuto専用車: ストーリーでTatutoに勝った
     // 者だけが手に入れる。ショップ・パック・通常ライバルには出ない。
     // LB-Silhouette WORKS GT 35GT-RR (R35 widebody time-attack
     // build). Verified against the real file 2026-12-12
@@ -5352,6 +5494,11 @@
   // its DEATHMATCH grading) does not apply while it is selected.
   function freeRunOn() { return settings.mode === "free"; }
   function deathmatchOn() { return settings.mode === "deathmatch"; }
+  function dmOn() { return deathmatchOn(); }
+  function escHtml(v) {
+    return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
   function storyOn() { return settings.mode === "story"; }
   function questOn() { return settings.mode === "quest"; }
   function onlineOn() { return settings.mode === "online"; }
@@ -5433,26 +5580,26 @@
   // ---- Story mode: a real story, chapter by chapter ----
   // Six chapters of 1on1 duels with dialogue before and after
   // every race. Winning a chapter unlocks the next; the final
-  // chapter is the last boss taosuto, and beating him awards
+  // chapter is Tatuto, and beating him awards
   // his exclusive Skyline GT-R R32 (the reward car — it is not
   // sold anywhere). Each chapter fixes its course, time of day
   // and rival; the player never picks them.
   // Dialogue lines are [who, text]: "me" = あなた, "narr" =
   // narration (no name chip), anything else is the speaker.
   var STORY_CHAPTERS = [
-    { title: "第1章　夕日のサーキット", sub: "サンセットバレー ／ 夕方 ／ 3周",
-      track: "sunset", tod: "sunset", laps: 3,
+    { title: "第1章　夕日のベイ", sub: "サンフランシスコ・ベイ ／ 夕方 ／ 片道",
+      track: "sfbay", tod: "sunset", laps: 1,
       rival: { name: "ユウタ", title: "幼なじみのライバル", car: "mira", skill: 0.92, caution: 0.95, tuneLv: 0 },
       reward: { credits: 8000, a: 0 },
       intro: [
-        ["narr", "祖父が遺した小さなガレージ。シャッターの向こうで、夕日がサーキットを赤く染めている。"],
-        ["ミオ", "ねえ、本当にやるの？　夜の街を仕切る『レジェンド』taosutoに挑むなんて。"],
-        ["me", "祖父のR32を取り戻す。あの車は、賭けレースで奪われたままなんだ。"],
-        ["ミオ", "……分かった。メカニックは任せて。まずは腕試し、ユウタが待ってるよ。"],
-        ["ユウタ", "おう、来たな！　taosutoに会いたきゃ、まず俺を抜いてみせろ！"]
+        ["narr", "祖父が遺した小さなガレージ。壁には、若き日の祖父と銀色のR32の写真が一枚だけ残っている。"],
+        ["ミオ", "ねえ、本当にやるの？　夜の街を仕切る男、Tatutoに挑むなんて。"],
+        ["me", "祖父はあのR32を、賭けレースで奪われたまま死んだ。取り戻さなきゃ、前に進めないんだ。"],
+        ["ミオ", "……分かった。メカニックは任せて。でも、いきなりTatutoには会えないよ。まずは腕試し、ユウタがベイで待ってる。"],
+        ["ユウタ", "おう、来たな！　Tatutoに会いたきゃ、まず俺を抜いてみせろ！　高架か下道か、ルート選びも腕のうちだぜ！"]
       ],
       win: [
-        ["ユウタ", "はは、やるじゃん！　……taosutoの手下どもは、この先の街にいる。気をつけろよ。"],
+        ["ユウタ", "はは、やるじゃん！　……Tatutoの側近どもは、この先の街々にいる。気をつけろよ。"],
         ["ミオ", "勝った！　この調子なら、本当に届くかも。"],
         ["me", "行こう、ミオ。夜の街へ。"]
       ],
@@ -5460,19 +5607,21 @@
         ["ユウタ", "まだまだだな！　もう一回、かかってこい！"],
         ["ミオ", "大丈夫、車は直しておく。次こそ勝とう。"]
       ] },
-    { title: "第2章　湖畔の紳士", sub: "レイクサイド ／ 夕方 ／ 3周",
-      track: "lakeside", tod: "sunset", laps: 3,
-      rival: { name: "ケンジ", title: "湖畔の紳士", car: "altezza", skill: 0.945, caution: 0.97, tuneLv: 1 },
+    { title: "第2章　高原の紳士", sub: "スコットランド・ハイランド ／ 夕方 ／ 片道",
+      track: "scotland", tod: "sunset", laps: 1,
+      rival: { name: "ケンジ", title: "高原の紳士", car: "altezza", skill: 0.945, caution: 0.97, tuneLv: 1 },
       reward: { credits: 12000, a: 0 },
       intro: [
-        ["narr", "湖のほとり、夕凪のサーキット。白いアルテッツァが静かに待っていた。"],
-        ["ケンジ", "君が噂の挑戦者か。taosuto様への道は、我々『四天王』が守っている。"],
-        ["me", "四天王……？　祖父の車を返してもらうだけだ。"],
-        ["ケンジ", "ふふ、では紳士らしく、クリーンな勝負といこうか。"]
+        ["narr", "霧の晴れた高原。湖畔の道に、白いアルテッツァが静かに待っていた。"],
+        ["ケンジ", "君が噂の挑戦者か。Tatuto様への道は、我々四人の側近が守っている。"],
+        ["me", "側近……？　祖父の車を返してもらうだけだ。"],
+        ["ケンジ", "あのR32は、勝負の証として預かっているもの。取り戻したければ、勝って見せたまえ。紳士らしく、クリーンにね。"],
+        ["ミオ", "湖畔ルートは景色がいいけど、ラインが読みにくいよ。落ち着いて。"]
       ],
       win: [
         ["ケンジ", "見事だ。……次はネオンの街、リンが待っている。彼女は容赦しないよ。"],
-        ["ミオ", "四天王のひとりを破ったね！　でも、まだ先は長いよ。"]
+        ["ケンジ", "それと、覚えておきたまえ。Tatuto様は、君の祖父を今でも尊敬している。"],
+        ["ミオ", "側近のひとりを破ったね！　でも、まだ先は長いよ。"]
       ],
       lose: [
         ["ケンジ", "まだ早い。腕を磨いて、また来たまえ。"],
@@ -5485,12 +5634,13 @@
       intro: [
         ["narr", "眠らない街、ネオンシティ。看板の光の中に、青いシルビアが浮かび上がる。"],
         ["リン", "あんたがケンジを破った子？　面白いじゃない。"],
-        ["me", "taosutoはどこだ。"],
-        ["リン", "知りたきゃ、この街を私より速く駆け抜けてみせな！"]
+        ["me", "Tatutoはどこだ。"],
+        ["リン", "知りたきゃ、この街を私より速く駆け抜けてみせな！　高架に上がるか、下道を抜けるかは自由よ。"]
       ],
       win: [
-        ["リン", "……負けた。いい走りだったよ。taosutoは湾岸の向こう、最後の砦にいる。"],
+        ["リン", "……負けた。いい走りだったよ。Tatutoは湾岸の向こう、最後の砦にいる。"],
         ["リン", "でも、その前にダイチとセイジがいる。あの二人は格が違うよ。"],
+        ["リン", "あんたのおじいちゃんね、昔この街じゃ伝説だった。Tatutoと二人で、誰も追いつけなかったって。"],
         ["ミオ", "ありがとう、リン。……行こう。"]
       ],
       lose: [
@@ -5503,13 +5653,14 @@
       reward: { credits: 25000, a: 1 },
       intro: [
         ["narr", "標高の高い雪の峠道。ランサーエボリューションが、吹雪の向こうで唸りを上げる。"],
-        ["ダイチ", "ここから先はtaosutoさんの領分だ。引き返すなら今のうちだぞ。"],
+        ["ダイチ", "ここから先はTatutoさんの領分だ。引き返すなら今のうちだぞ。"],
         ["me", "引き返すつもりはない。祖父の車を取り戻すまで。"],
-        ["ダイチ", "……その目、悪くない。だが峠は嘘をつかねえ。来い！"]
+        ["ダイチ", "……その目、悪くない。だが峠は嘘をつかねえ。旧道に逃げても、速さはごまかせねえぞ。来い！"]
       ],
       win: [
         ["ダイチ", "参った。お前の覚悟、本物だな。……セイジは大阪の城下で待ってる。"],
-        ["ミオ", "雪山を制した！　あと二人だよ。"]
+        ["ダイチ", "あのR32な、Tatutoさんが毎月エンジンを回して手入れしてるらしい。奪った車に、そんな真似するかね。"],
+        ["ミオ", "雪山を制した！　あと少しだよ。"]
       ],
       lose: [
         ["ダイチ", "雪に足を取られてるようじゃ、セイジには勝てねえぞ。"],
@@ -5517,44 +5668,68 @@
       ] },
     { title: "第5章　城下の右腕", sub: "オオサカ・キャッスル ／ 夜 ／ 片道",
       track: "osaka", tod: "night", laps: 1,
-      rival: { name: "セイジ", title: "taosutoの右腕", car: "gtr_r34", skill: 0.995, caution: 1.0, tuneLv: 2 },
+      rival: { name: "セイジ", title: "Tatutoの右腕", car: "gtr_r34", skill: 0.995, caution: 1.0, tuneLv: 2 },
       reward: { credits: 40000, a: 2 },
       intro: [
         ["narr", "桜舞う夜の大阪城。城下の大通りに、R34の影が長く伸びている。"],
-        ["セイジ", "ここまで来るとはな。だが、taosutoさんに会わせるわけにはいかない。"],
+        ["セイジ", "ここまで来るとはな。だが、Tatutoさんに会わせるわけにはいかない。"],
         ["me", "あんたも知ってるはずだ。あのR32は祖父の車だって。"],
         ["セイジ", "……勝負の世界だ。奪われたくなければ、勝つしかない。それが掟だ。"],
-        ["ミオ", "行って。車は完璧に仕上げたよ。"]
+        ["セイジ", "あの夜、君の祖父は自分から賭けたんだ。『負けたらR32はお前に預ける。いつか孫が取りに来る』とな。"],
+        ["me", "……じいちゃんが、自分から？"],
+        ["ミオ", "行って。車は完璧に仕上げたよ。答えは、走った先にある。"]
       ],
       win: [
-        ["セイジ", "……強い。お前なら、taosutoさんに届くかもしれない。"],
-        ["セイジ", "湾岸線の終点、夜明け前にあの人は待っている。行け。"],
+        ["セイジ", "……強い。お前なら、Tatutoさんに届くかもしれない。"],
+        ["セイジ", "だが、その前に上海だ。Tatutoさんが最後に用意した刺客、レイが待っている。"],
         ["me", "ありがとう、セイジ。"]
       ],
       lose: [
-        ["セイジ", "まだ届かない。taosutoさんは、こんなものじゃない。"],
+        ["セイジ", "まだ届かない。Tatutoさんは、こんなものじゃない。"],
         ["ミオ", "あと少しだったのに……！　もう一度挑もう。"]
+      ] },
+    { title: "第6章　上海の刺客", sub: "シャンハイ・ネオン ／ 夜 ／ 片道",
+      track: "shanghai", tod: "night", laps: 1,
+      rival: { name: "レイ", title: "上海の刺客", car: "silvia_race", skill: 1.0, caution: 1.0, tuneLv: 3 },
+      reward: { credits: 55000, a: 3 },
+      intro: [
+        ["narr", "雨上がりの上海。高架のネオンが濡れた路面に滲み、レース仕様のシルビアが静かに佇んでいる。"],
+        ["レイ", "セイジを破ったそうね。Tatutoに頼まれて、あなたの本気を見に来たの。"],
+        ["me", "本気なら、いつでも出してる。"],
+        ["レイ", "ふふ。高架を駆けるか、下道を縫うか。この街は、迷った者から置いていくわよ。"],
+        ["ミオ", "気をつけて。この人のライン、一切の無駄がない。"]
+      ],
+      win: [
+        ["レイ", "……完敗ね。Tatuto、あなたのことを『あいつの孫だ』って笑ってたわ。"],
+        ["レイ", "湾岸線の終点、夜明け前にあの人は待っている。行って、決着をつけてきなさい。"],
+        ["me", "ありがとう、レイ。"]
+      ],
+      lose: [
+        ["レイ", "まだ迷いがあるわね。その迷いが、コンマ何秒を奪うの。"],
+        ["ミオ", "大丈夫、車は直す。次は迷わないで。"]
       ] },
     { title: "最終章　湾岸のレジェンド", sub: "ハイウェイ（湾岸線）／ 夜 ／ 片道",
       track: "highway", tod: "night", laps: 1,
-      rival: { name: "taosuto", title: "ラスボス", car: "lb35gtrr", skill: 1.012, caution: 1.0, tuneLv: 3, boss: true },
+      rival: { name: "Tatuto", title: "夜の街を仕切る男", car: "lb35gtrr", skill: 1.012, caution: 1.0, tuneLv: 3, boss: true },
       reward: { credits: 30000, a: 20 },
       intro: [
         ["narr", "湾岸線の終点。夜の海を背に、ワイドボディのGT-Rが佇んでいる。"],
-        ["taosuto", "来たか、挑戦者。お前の祖父も、いい走りをしていた。"],
-        ["me", "祖父のR32を返してくれ。"],
-        ["taosuto", "返してほしければ、俺を倒せ。それがこの街の掟だ。"],
+        ["Tatuto", "来たか、挑戦者。お前の祖父も、いい走りをしていた。"],
+        ["me", "祖父は自分からR32を賭けたって聞いた。どうして……？"],
+        ["Tatuto", "あいつは病気で、もう長くは走れなかった。『車は、速い奴の手にあるべきだ。孫が取りに来るまで預かってくれ』とな。"],
+        ["Tatuto", "返してほしければ、俺を倒せ。それがこの街の掟であり、あいつとの約束だ。"],
         ["ミオ", "……行ってらっしゃい。必ず、帰ってきてね。"],
-        ["taosuto", "さあ、最後の勝負だ！"]
+        ["Tatuto", "さあ、最後の勝負だ！　高架でも下道でも、好きな道を選べ！"]
       ],
       win: [
-        ["taosuto", "……見事だ。お前の勝ちだ、レジェンドの名はお前に譲ろう。"],
-        ["taosuto", "R32は返す。あの車は、速い奴の手にあるべきだ。"],
+        ["Tatuto", "……見事だ。お前の勝ちだ、レジェンドの名はお前に譲ろう。"],
+        ["Tatuto", "R32は返す。あの車は、速い奴の手にあるべきだ。約束は果たしたぜ、相棒。"],
         ["ミオ", "やった……！　本当に、取り戻したんだね！"],
-        ["me", "ありがとう、ミオ。……ただいま、じいちゃん。"]
+        ["me", "ありがとう、ミオ。……ただいま、じいちゃん。"],
+        ["narr", "夜明けの湾岸線。銀色のR32が、二十年ぶりに祖父のガレージへ帰ってきた。"]
       ],
       lose: [
-        ["taosuto", "まだ俺には届かない。出直してこい、挑戦者。"],
+        ["Tatuto", "まだ俺には届かない。出直してこい、挑戦者。約束は、まだ果たせない。"],
         ["ミオ", "大丈夫、車は直す。次こそ、必ず勝とう。"]
       ] }
   ];
@@ -5617,8 +5792,12 @@
     { name: "ハイウェイ", req: 20 }, { name: "テクニカル", req: 36 },
     { name: "エリート", req: 56 }, { name: "レジェンド", req: 80 }
   ];
-  var CAREER_TRACKS = ["sunset", "lakeside", "highway"];
-  var CAREER_TRACK_NAMES = { sunset: "サンセットバレー", lakeside: "レイクサイド", highway: "ハイウェイ" };
+  var CAREER_TRACKS = ["neoncity", "osaka", "highway", "himalayas", "sfbay", "rome",
+    "cairo", "shanghai", "scotland", "caribbean", "paris"];
+  var CAREER_TRACK_NAMES = { neoncity: "ネオンシティ", osaka: "オオサカ・キャッスル",
+    highway: "ハイウェイ", himalayas: "ヒマラヤ・クリフ", sfbay: "サンフランシスコ・ベイ",
+    rome: "ローマ・エターナル", cairo: "カイロ・ピラミッド", shanghai: "シャンハイ・ネオン",
+    scotland: "スコットランド・ハイランド", caribbean: "カリビアン・コースト", paris: "パリ・セーヌ" };
   function careerObjectives(g) {
     var kind = g % 4;
     if (kind === 0) return [
@@ -5642,12 +5821,12 @@
   CAREER_CHAPTERS.forEach(function (ch, ci) {
     for (var i = 0; i < 8; i++) {
       var g = ci * 8 + i;
-      var track = CAREER_TRACKS[(g + ci) % 3];
+      var track = CAREER_TRACKS[(g * 3 + ci) % CAREER_TRACKS.length];
       CAREER_RACES.push({
         id: "c" + ci + "r" + i, chapter: ci, index: i, global: g,
         season: Math.floor(i / 4) + 1, raceNo: (i % 4) + 1,
         name: CAREER_TRACK_NAMES[track] + " " + (g + 1),
-        track: track, laps: track === "highway" ? 1 : (g % 3 === 2 ? 5 : 3),
+        track: track, laps: 1,
         rivals: Math.min(11, 3 + ci + Math.floor(i / 2)),
         diff: ci < 2 ? (i < 4 ? 0 : 1) : ci < 4 ? 1 : 2,
         tod: ["day", "sunset", "night"][g % 3],
@@ -5684,6 +5863,50 @@
     { name: "エリート", color: "#c77dff" }, { name: "ウルトラ", color: "#ff5fa8" }
   ];
   var rankState = { points: 1000, rewardedTier: 0 };
+  // Open-match-only rank (online auto-matching): C- up to SP.
+  // Room matches never move it. Points only ever come from
+  // finished open matches (win +, loss -, floored at 0).
+  var OPEN_RANKS = [
+    { label: "C-", at: 0, color: "#b08968" }, { label: "C", at: 100, color: "#c98f5f" },
+    { label: "C+", at: 200, color: "#e0a458" }, { label: "B-", at: 350, color: "#9fb4c8" },
+    { label: "B", at: 500, color: "#c3d2e2" }, { label: "B+", at: 650, color: "#e8f1f8" },
+    { label: "A-", at: 850, color: "#ffd60a" }, { label: "A", at: 1050, color: "#ffc300" },
+    { label: "A+", at: 1250, color: "#ff9e00" }, { label: "S", at: 1500, color: "#ff5fa8" },
+    { label: "SP", at: 1800, color: "#c77dff" }
+  ];
+  var openRankState = { points: 0, wins: 0, losses: 0 };
+  function openRankInfo(points) {
+    var idx = 0;
+    OPEN_RANKS.forEach(function (r, i) { if (points >= r.at) idx = i; });
+    var cur = OPEN_RANKS[idx], next = OPEN_RANKS[idx + 1] || null;
+    return { idx: idx, label: cur.label, color: cur.color,
+      progress: next ? clamp((points - cur.at) / (next.at - cur.at), 0, 1) : 1,
+      nextAt: next ? next.at : null, nextLabel: next ? next.label : null };
+  }
+  function awardOpenRank(won, oppPoints) {
+    var before = openRankInfo(openRankState.points);
+    var diff = (typeof oppPoints === "number" && isFinite(oppPoints))
+      ? clamp(Math.round((oppPoints - openRankState.points) / 60), -8, 12) : 0;
+    var delta = won ? 30 + Math.max(0, diff) : -18 + Math.min(0, -diff);
+    if (!won && openRankState.points + delta < 0) delta = -openRankState.points;
+    openRankState.points = Math.max(0, openRankState.points + delta);
+    if (won) openRankState.wins++; else openRankState.losses++;
+    var after = openRankInfo(openRankState.points);
+    scheduleSave();
+    return { delta: delta, before: before, after: after,
+      promoted: after.idx > before.idx, demoted: after.idx < before.idx };
+  }
+  function refreshOpenRankUI() {
+    var info = openRankInfo(openRankState.points);
+    var big = document.getElementById("openRankBig");
+    if (big) { big.textContent = info.label; big.style.color = info.color; }
+    var fill = document.getElementById("openRankFill");
+    if (fill) fill.style.width = Math.round(info.progress * 100) + "%";
+    var meta = document.getElementById("openRankMeta");
+    if (meta) meta.textContent = openRankState.points.toLocaleString() + " pt ／ " +
+      openRankState.wins + "勝 " + openRankState.losses + "敗" +
+      (info.nextAt ? " ／ 次の" + info.nextLabel + "まであと" + (info.nextAt - openRankState.points) + "pt" : " ／ 最高ランク");
+  }
   function rankInfo(points) {
     var idx = clamp(Math.floor((points - 1000) / 100), 0, 23);
     var league = RANK_LEAGUES[Math.floor(idx / 3)];
@@ -5745,9 +5968,9 @@
         freeGuidePending: freeGuidePending, questPending: questPending, questClearedDay: questClearedDay, partStock: partStock,
         blueprintStock: blueprintStock, storyCleared: storyCleared, storyState: storyState,
         freePackReadyAt: freePackReadyAt, settings: settings, prefs: prefs,
-        curTrack: (typeof curTrack !== "undefined" ? curTrack : "sunset"),
+        curTrack: (typeof curTrack !== "undefined" ? curTrack : "neoncity"),
         selectedCarId: (typeof selectedDef !== "undefined" && selectedDef) ? selectedDef.id : null,
-        tune: tune, custom: custom, careerState: careerState, rankState: rankState,
+        tune: tune, custom: custom, careerState: careerState, rankState: rankState, openRankState: openRankState,
         wheelOwned: (typeof wheelOwnedGlobal !== "undefined" ? wheelOwnedGlobal : {}),
         wheelColorOwned: (typeof wheelColorOwnedGlobal !== "undefined" ? wheelColorOwnedGlobal : {}),
         wheelFull: wheelFullMeasured
@@ -7853,51 +8076,6 @@
       return new THREE.Vector3(pt[0] * scale, 0, pt[1] * scale);
     }), closed, "catmullrom", tension);
   }
-  // Sunset Valley Speedway — original circuit, a FIGURE-EIGHT:
-  // the lap crosses itself once in the infield. After the south-east
-  // corner the course dives diagonally across the middle to the west
-  // side (this diagonal is the elevated BRIDGE pass — see the bridge
-  // spec in TRACK_DEFS), runs the west lobe and the south straight
-  // in the reverse direction, then dives back north-east UNDER the
-  // bridge and climbs the west side to the start straight. The
-  // control points are the old layout stretched 1.45x east-west
-  // (player request: longer straights) — verified offline against
-  // the real CatmullRom math: lap 4,269 m, the start straight's
-  // near-straight run (R>400 m) grew 435 m -> 718 m and the infield
-  // diagonal's 536 m -> 808 m, min radius ≈34 m (unchanged
-  // character), exactly one self-intersection at ≈(109,−200), and
-  // every non-adjacent pair closer than 42 m in plan view keeps
-  // the full 7.5 m of bridge height difference.
-  var CTRL = [
-    [-435, 240], [-116, 252], [203, 238], [423, 196], [516, 66], [438, -52],
-    [525, -176], [412, -298], [-374, -34], [-473, -164], [-284, -282],
-    [-52, -326], [139, -268], [-58, -60], [-505, 92]
-  ];
-  var sunsetCurve = scaledCurve(CTRL, 1.15, true, 0.55);
-  // Lakeside Circuit — REBUILT compact (2.07 km): the old 2.77 km
-  // flat loop folded into a tight figure-eight on roughly half the
-  // footprint. From the north start straight the lap sweeps down
-  // the east side, dives through a tight south-east corner (min
-  // radius ≈23 m) and onto a long bowed diagonal across the middle
-  // — that diagonal is the elevated BRIDGE pass (see the bridge
-  // spec in TRACK_DEFS) and it is still curving (R≈114 m) as it
-  // crosses over the return diagonal at ≈(63,−101), a 57° crossing.
-  // The west side drops through a tight arc and a hairpin-flavoured
-  // complex to the south straight, dives back north-east UNDER the
-  // bridge, and climbs the north-west sweep back to the start.
-  // Verified offline against the real CatmullRom math: lap
-  // 2,073.0 m, net turning 0° (a figure-eight), exactly one
-  // self-intersection, start-straight radius ≈287 m, and no
-  // clearance violations under the bridge profile (peak grade
-  // ≈6.6 %).
-  var LAKESIDE_CTRL = [
-    [30, 172], [140, 158], [215, 100], [240, 15],
-    [195, -62], [222, -138], [150, -182], [45, -90], [-90, -78],
-    [-150, -48], [-195, -38], [-222, -75], [-228, -130], [-200, -172],
-    [-125, -180], [-58, -148], [28, -172], [62, -80], [-8, 8],
-    [-105, 48], [-158, 66], [-208, 108], [-182, 156], [-110, 168]
-  ];
-  var lakesideCurve = scaledCurve(LAKESIDE_CTRL, 1.22, true, 0.55);
   // Highway — ONE-WAY point-to-point expressway modelled on the
   // Shuto Expressway Bayshore Route （湾岸線）: long straights along
   // the bay joined by big sweeping curves (verified offline:
@@ -7979,49 +8157,79 @@
     [760, -150], [940, -20]
   ];
   var himalayasCurve = scaledCurve(HIMALAYAS_CTRL, 1.14, false, 0.5);
+  // ---- Asphalt-Legends-inspired sprint locations ----
+  // Researched from that game's location list (San Francisco,
+  // Rome, Cairo, Shanghai, Scotland, the Caribbean, Paris):
+  // point-to-point routes through a landmark city/landscape,
+  // each with an alternate-route branch (elevated vs street,
+  // riverside vs main, dune vs road — see branch in TRACK_DEFS).
+  // Layouts verified offline against the CatmullRom math:
+  // 3.9-4.8 km, min radius 46-89 m, no self-intersection and
+  // no non-adjacent pair closer than 170 m.
+  var SFBAY_CTRL = [
+    [-1050, 440], [-760, 430], [-480, 380], [-220, 300], [-30, 190],
+    [50, 50], [-20, -90], [-280, -180], [-580, -210], [-860, -190],
+    [-1020, -280], [-1000, -440], [-800, -520], [-500, -540],
+    [-170, -510], [190, -460], [570, -400], [920, -330], [1140, -260]
+  ];
+  var sfbayCurve = scaledCurve(SFBAY_CTRL, 1.0, false, 0.5);
+  var ROME_CTRL = [
+    [-1000, 420], [-720, 410], [-460, 340], [-260, 220], [-200, 70],
+    [-310, -60], [-570, -140], [-850, -150], [-1000, -240],
+    [-970, -400], [-770, -470], [-470, -480], [-150, -450],
+    [210, -410], [560, -360], [850, -300], [1060, -220]
+  ];
+  var romeCurve = scaledCurve(ROME_CTRL, 1.0, false, 0.5);
+  var CAIRO_CTRL = [
+    [-1100, 400], [-830, 380], [-580, 310], [-380, 190], [-320, 40],
+    [-470, -90], [-750, -150], [-1020, -140], [-1100, -240],
+    [-1060, -410], [-840, -490], [-520, -510], [-170, -480],
+    [220, -430], [620, -360], [970, -270]
+  ];
+  var cairoCurve = scaledCurve(CAIRO_CTRL, 1.0, false, 0.5);
+  var SHANGHAI_CTRL = [
+    [-980, 480], [-700, 470], [-460, 420], [-330, 300], [-320, 140],
+    [-490, 40], [-770, 0], [-960, 40], [-1000, -60], [-920, -210],
+    [-680, -300], [-400, -340], [-90, -350], [220, -320],
+    [460, -220], [540, -60], [470, 120], [260, 250], [0, 320]
+  ];
+  var shanghaiCurve = scaledCurve(SHANGHAI_CTRL, 1.0, false, 0.5);
+  var SCOTLAND_CTRL = [
+    [-1050, 420], [-790, 450], [-540, 410], [-350, 290], [-300, 120],
+    [-450, 0], [-730, -60], [-990, -40], [-1060, -140],
+    [-1010, -300], [-800, -390], [-500, -420], [-170, -400],
+    [200, -360], [580, -310], [920, -240]
+  ];
+  var scotlandCurve = scaledCurve(SCOTLAND_CTRL, 1.0, false, 0.5);
+  var CARIBBEAN_CTRL = [
+    [-1080, 380], [-820, 410], [-570, 370], [-380, 250], [-330, 80],
+    [-480, -50], [-760, -100], [-1010, -60], [-1090, -160],
+    [-1040, -330], [-820, -420], [-500, -450], [-150, -420],
+    [240, -370], [640, -300], [990, -210]
+  ];
+  var caribbeanCurve = scaledCurve(CARIBBEAN_CTRL, 1.0, false, 0.5);
+  var PARIS_CTRL = [
+    [-1020, 460], [-750, 440], [-510, 370], [-350, 230], [-340, 70],
+    [-520, -30], [-800, -70], [-1000, -160], [-980, -320],
+    [-790, -400], [-490, -430], [-160, -410], [210, -370],
+    [570, -320], [880, -250], [1080, -170]
+  ];
+  var parisCurve = scaledCurve(PARIS_CTRL, 1.0, false, 0.5);
   var TRACK_DEFS = {
-    sunset: {
-      sub: "サンセットバレー",
-      eventName: "サンセットバレー GP",
-      street: true,
-      roadHalf: 9, barrier: 21, fog: [170, 990], menuCam: [750, 200], menuTarget: [0, 0], groundSize: 3800,
-      venue: "SUNSET VALLEY — STREET", banner: "SUNSET VALLEY GRAND PRIX",
-      signs: ["SUNSET VALLEY", "SUNSET VALLEY", "SUNSET VALLEY", "SUNSET VALLEY"],
-      // dense city frontage (player request: more buildings): a
-      // close front row plus a taller back row behind it
-      bldStep: 34, bldSkip: 0.08, bldRows: 2, bldH: [13, 43], trees: 46,
-      // grade-separated crossing: the infield diagonal (cum ≈1,875 m
-      // at the crossing point) rides 7.5 m up; the underpass pass
-      // (cum ≈3,372 m) stays on the ground. Ramps are 240 m
-      // smoothstep climbs each side — peak grade ≈4.7 %, no steps.
-      bridge: { at: 2156, h: 7.5, top: 184, ramp: 276 }, cans: true,
-      points: function () { return sunsetCurve.getSpacedPoints(1600); }
-    },
-    lakeside: {
-      sub: "レイクサイド・サーキット",
-      eventName: "レイクサイド GP",
-      roadHalf: 9, barrier: 21, fog: [170, 900], menuCam: [440, 128], menuTarget: [6, -6],
-      venue: "LAKESIDE CIRCUIT — PIT", banner: "LAKESIDE GRAND PRIX",
-      // grade-separated crossing: the bowed infield diagonal (cum
-      // ≈683 m at the crossing) rides 7.5 m up — still curving at
-      // R≈114 m over the crossing — while the return diagonal
-      // (cum ≈1,437 m) passes underneath. Ramps are 170 m
-      // smoothstep climbs each side — peak grade ≈6.6 %, no steps.
-      bridge: { at: 833, h: 7.5, top: 110, ramp: 207 }, cans: true,
-      points: function () { return lakesideCurve.getSpacedPoints(1600); }
-    },
     highway: {
       sub: "ハイウェイ（湾岸線・片道）",
       eventName: "湾岸線スプリント",
       street: true, open: true, startDist: 150, finishBack: 90,
       roadHalf: 12.5, barrier: 23, fog: [165, 1030], menuCam: [800, 252], menuTarget: [-42, -32], groundSize: 4200,
       venue: "BAYSHORE ROUTE — ELEVATED", banner: "BAYSHORE SPRINT",
-      lanes: true, bay: true,
+      lanes: true, bay: true, rails: "both", wallOff: 4.6,
+      branch: { from: 0.36, to: 0.64, side: 1, off: 30, half: 7.5, h: -9,
+        label: "下道ルート", mainLabel: "高架本線" },
       signs: ["大黒 JCT", "東扇島", "浮島 JCT", "大井 JCT"],
       // Long elevated viaduct: climbs from just after the start,
       // runs ~1.7 km at 9.5 m over the bay, descends to the finish.
       bridgeFrac: 0.5, bridge: { at: 0, h: 9.5, top: 1785, ramp: 441 }, cans: true,
-      points: function () { return highwayCurve.getSpacedPoints(1600); }
+      points: function (n) { return highwayCurve.getSpacedPoints(n || 1600); }
     },
     neoncity: {
       sub: "ネオンシティ",
@@ -8035,12 +8243,14 @@
       // building faces, chevron boards at the hairpins, nitro
       // bottles on the road — and no roadside trees downtown
       bldStep: 30, bldSkip: 0.05, bldRows: 2, bldH: [18, 58], trees: 0,
-      neonSigns: true, cans: true, sidewalk: true,
+      neonSigns: true, cans: true, sidewalk: true, rails: "none", wallOff: 2.4,
+      branch: { from: 0.16, to: 0.40, side: 1, off: 28, half: 7.5, h: 8,
+        label: "高架ルート", mainLabel: "下道" },
       // the inner eastbound run (cum ≈2,621 m) rides an 8 m viaduct
       // over the northbound straight; 220 m smoothstep ramps each
       // side — peak grade ≈5.5 %, no steps.
       bridge: { at: 2883, h: 8, top: 154, ramp: 242 },
-      points: function () { return neoncityCurve.getSpacedPoints(1600); }
+      points: function (n) { return neoncityCurve.getSpacedPoints(n || 1600); }
     },
     osaka: {
       sub: "オオサカ・キャッスル",
@@ -8056,13 +8266,15 @@
       // no ordinary trees here — sakura everywhere instead
       // (avenue rows, the castle park rings; see landmarks)
       bldStep: 28, bldSkip: 0.04, bldRows: 2, bldH: [16, 52], trees: 0,
-      neonSigns: true, cans: true, sidewalk: true,
+      neonSigns: true, cans: true, sidewalk: true, rails: "none", wallOff: 2.4,
+      branch: { from: 0.10, to: 0.32, side: 1, off: 28, half: 7.5, h: 8.5,
+        label: "阪神高速ルート", mainLabel: "城下の下道" },
       // the east hairpin (cum ≈2,240 m) rides an 8 m viaduct, so
       // the turn sweeps above the sakura with the keep in view
       // across the park; 260 m smoothstep ramps each side — peak
       // grade ≈4.6 %, no steps.
       bridge: { at: 2240, h: 8, top: 200, ramp: 260 },
-      points: function () { return osakaCurve.getSpacedPoints(1600); }
+      points: function (n) { return osakaCurve.getSpacedPoints(n || 1600); }
     },
     himalayas: {
       sub: "ヒマラヤ・クリフ",
@@ -8077,14 +8289,163 @@
       // snowfield ground, no buildings at all, many roadside
       // trees, chevrons on the switchbacks, nitro bottles
       ground: 0xdfe8ee, snow: true, bldRows: 0, trees: 140,
-      chevrons: true, cans: true, noCones: true,
+      chevrons: true, cans: true, noCones: true, rails: "both", wallOff: 4.6,
+      branch: { from: 0.62, to: 0.84, side: -1, off: 27, half: 7, h: 0,
+        label: "旧峠道ルート", mainLabel: "本線" },
       // elevated crest on the final leg (cum ≈3,200 m): 9 m up,
       // 300 m smoothstep ramps each side — peak grade ≈4.5 %.
       bridge: { at: 3648, h: 9, top: 251, ramp: 342 },
-      points: function () { return himalayasCurve.getSpacedPoints(1600); }
+      points: function (n) { return himalayasCurve.getSpacedPoints(n || 1600); }
+    },
+    sfbay: {
+      sub: "サンフランシスコ・ベイ",
+      eventName: "サンフランシスコ・ベイ・スプリント",
+      street: true, open: true, city: true, startDist: 150, finishBack: 90,
+      roadHalf: 11, barrier: 23.5, fog: [200, 1600], groundSize: 4200,
+      menuCam: [780, 240], menuTarget: [0, 0],
+      venue: "SAN FRANCISCO — BAY", banner: "BAY CITY SPRINT",
+      lanes: true, laneLats: [-3, 3],
+      signs: ["SAN FRANCISCO", "BAY BRIDGE", "DOWNTOWN", "GOLDEN GATE"],
+      bldStep: 32, bldSkip: 0.10, bldRows: 2, bldH: [14, 48], trees: 36,
+      cans: true, sidewalk: true, rails: "none", wallOff: 2.8,
+      landmark: { type: "redbridge", at: 0.86, side: 0, dist: 0 },
+      branch: { from: 0.38, to: 0.60, side: 1, off: 28, half: 7.5, h: 8,
+        label: "高架ルート", mainLabel: "海岸の下道" },
+      bridgeFrac: 0.86, bridge: { at: 0, h: 11, top: 300, ramp: 340 },
+      points: function (n) { return sfbayCurve.getSpacedPoints(n || 1600); }
+    },
+    rome: {
+      sub: "ローマ・エターナル",
+      eventName: "ローマ・エターナル・スプリント",
+      street: true, open: true, city: true, startDist: 150, finishBack: 90,
+      roadHalf: 10.5, barrier: 23, fog: [190, 1500], groundSize: 4000,
+      menuCam: [760, 230], menuTarget: [0, 0],
+      venue: "ROME — ETERNAL CITY", banner: "ETERNAL CITY SPRINT",
+      lanes: true, laneLats: [-3, 3],
+      signs: ["ROMA", "COLOSSEO", "TEVERE", "FORO"],
+      bldStep: 34, bldSkip: 0.12, bldRows: 2, bldH: [12, 34], trees: 54,
+      cans: true, sidewalk: true, rails: "none", wallOff: 2.6,
+      ground: 0x8a7a63,
+      landmark: { type: "arena", at: 0.16, side: -1, dist: 120 },
+      water: { side: -1, color: 0x2a6a8a },
+      branch: { from: 0.68, to: 0.90, side: -1, off: 27, half: 7.5, h: 0,
+        label: "川沿いルート", mainLabel: "大通り" },
+      points: function (n) { return romeCurve.getSpacedPoints(n || 1600); }
+    },
+    cairo: {
+      sub: "カイロ・ピラミッド",
+      eventName: "カイロ・ピラミッド・スプリント",
+      street: true, open: true, startDist: 150, finishBack: 90,
+      roadHalf: 12, barrier: 25, fog: [220, 2100], groundSize: 5200,
+      menuCam: [820, 250], menuTarget: [0, 0],
+      venue: "CAIRO — PYRAMIDS", banner: "PYRAMID SPRINT",
+      signs: ["CAIRO", "GIZA", "NILE", "PYRAMIDS"],
+      bldStep: 64, bldSkip: 0.34, bldRows: 1, bldH: [8, 24], trees: 18,
+      cans: true, noCones: true, rails: "none", wallOff: 6.5,
+      ground: 0xc9a86a, palms: true,
+      landmark: { type: "pyramid", at: 0.80, side: -1, dist: 230 },
+      branch: { from: 0.36, to: 0.58, side: 1, off: 29, half: 8, h: 0,
+        label: "砂丘ルート", mainLabel: "舗装路" },
+      points: function (n) { return cairoCurve.getSpacedPoints(n || 1600); }
+    },
+    shanghai: {
+      sub: "シャンハイ・ネオン",
+      eventName: "シャンハイ・ネオン・スプリント",
+      street: true, open: true, city: true, startDist: 150, finishBack: 90,
+      roadHalf: 11, barrier: 23.5, fog: [180, 1400], groundSize: 4000,
+      menuCam: [760, 240], menuTarget: [0, 0],
+      venue: "SHANGHAI — NEON", banner: "SHANGHAI SPRINT",
+      lanes: true, laneLats: [-3, 3],
+      signs: ["SHANGHAI", "PUDONG", "THE BUND", "NEON"],
+      bldStep: 30, bldSkip: 0.05, bldRows: 2, bldH: [20, 64], trees: 0,
+      neonSigns: true, cans: true, sidewalk: true, rails: "none", wallOff: 2.4,
+      landmark: { type: "pearl", at: 0.20, side: 1, dist: 150 },
+      branch: { from: 0.64, to: 0.86, side: 1, off: 28, half: 7.5, h: 8.5,
+        label: "高架ルート", mainLabel: "下道" },
+      points: function (n) { return shanghaiCurve.getSpacedPoints(n || 1600); }
+    },
+    scotland: {
+      sub: "スコットランド・ハイランド",
+      eventName: "スコットランド・ハイランド・スプリント",
+      street: true, open: true, startDist: 150, finishBack: 90,
+      roadHalf: 10, barrier: 22.5, fog: [200, 1900], groundSize: 4600,
+      menuCam: [800, 240], menuTarget: [0, 0],
+      venue: "SCOTLAND — HIGHLANDS", banner: "HIGHLAND SPRINT",
+      signs: ["SCOTLAND", "HIGHLANDS", "LOCH", "CASTLE"],
+      bldRows: 0, trees: 170,
+      cans: true, chevrons: true, noCones: true, rails: "none", wallOff: 5,
+      ground: 0x5d7a4a,
+      landmark: { type: "lighthouse", at: 0.52, side: 1, dist: 110 },
+      water: { side: -1, color: 0x2a5a7a },
+      branch: { from: 0.68, to: 0.90, side: -1, off: 27, half: 7.5, h: 0,
+        label: "湖畔ルート", mainLabel: "丘陵の本線" },
+      points: function (n) { return scotlandCurve.getSpacedPoints(n || 1600); }
+    },
+    caribbean: {
+      sub: "カリビアン・コースト",
+      eventName: "カリビアン・コースト・スプリント",
+      street: true, open: true, startDist: 150, finishBack: 90,
+      roadHalf: 11, barrier: 23.5, fog: [210, 1800], groundSize: 4600,
+      menuCam: [800, 240], menuTarget: [0, 0],
+      venue: "CARIBBEAN — COAST", banner: "CARIBBEAN SPRINT",
+      lanes: true, laneLats: [-3, 3],
+      signs: ["CARIBBEAN", "BEACH", "MARINA", "COAST"],
+      bldStep: 52, bldSkip: 0.26, bldRows: 1, bldH: [7, 20], trees: 26,
+      cans: true, rails: "none", wallOff: 4.5,
+      ground: 0xd8c49a, palms: true,
+      landmark: { type: "ferris", at: 0.24, side: 1, dist: 140 },
+      water: { side: -1, color: 0x1d8aaa },
+      branch: { from: 0.68, to: 0.90, side: -1, off: 28, half: 7.5, h: 5,
+        label: "桟橋ルート", mainLabel: "海岸通り" },
+      points: function (n) { return caribbeanCurve.getSpacedPoints(n || 1600); }
+    },
+    paris: {
+      sub: "パリ・セーヌ",
+      eventName: "パリ・セーヌ・スプリント",
+      street: true, open: true, city: true, startDist: 150, finishBack: 90,
+      roadHalf: 10.5, barrier: 23, fog: [190, 1600], groundSize: 4200,
+      menuCam: [780, 240], menuTarget: [0, 0],
+      venue: "PARIS — SEINE", banner: "PARIS SPRINT",
+      lanes: true, laneLats: [-3, 3],
+      signs: ["PARIS", "SEINE", "EIFFEL", "RIVE GAUCHE"],
+      bldStep: 34, bldSkip: 0.10, bldRows: 2, bldH: [13, 32], trees: 60,
+      cans: true, sidewalk: true, rails: "none", wallOff: 2.6,
+      landmark: { type: "eiffel", at: 0.82, side: -1, dist: 210 },
+      water: { side: 1, color: 0x2a5a7a },
+      branch: { from: 0.36, to: 0.58, side: 1, off: 28, half: 7.5, h: 7,
+        label: "セーヌ高架ルート", mainLabel: "川沿いの下道" },
+      points: function (n) { return parisCurve.getSpacedPoints(n || 1600); }
     }
   };
-  var curTrack = "sunset";
+  var TRACK_LIST = [
+    ["neoncity", "ネオンシティ", "NEON CITY"], ["osaka", "オオサカ・キャッスル", "OSAKA CASTLE"],
+    ["highway", "ハイウェイ", "HIGHWAY"], ["himalayas", "ヒマラヤ・クリフ", "HIMALAYAS"],
+    ["sfbay", "サンフランシスコ・ベイ", "SAN FRANCISCO"], ["rome", "ローマ・エターナル", "ROME"],
+    ["cairo", "カイロ・ピラミッド", "CAIRO"], ["shanghai", "シャンハイ・ネオン", "SHANGHAI"],
+    ["scotland", "スコットランド・ハイランド", "SCOTLAND"],
+    ["caribbean", "カリビアン・コースト", "CARIBBEAN"], ["paris", "パリ・セーヌ", "PARIS"]
+  ];
+  // Alternate-route branch (Asphalt-style): between from..to of
+  // the route a second road diverges to one side (elevated,
+  // riverside, dune, pier...), runs parallel and rejoins.
+  // branchInfo(dist) gives the divergence profile p (0 at the
+  // split/merge, 1 alongside), the branch centre lateral and
+  // its height offset from the main road at that distance.
+  function branchInfo(dist) {
+    var def = TRACK_DEFS[curTrack];
+    if (!def || !def.branch || !(trackLen > 0)) return null;
+    var b = def.branch;
+    var d0 = trackLen * b.from, d1 = trackLen * b.to;
+    if (dist < d0 - 30 || dist > d1 + 30) return null;
+    var ramp = Math.min(260, (d1 - d0) * 0.30);
+    var p = 1;
+    if (dist < d0 + ramp) { var t = clamp((dist - d0) / ramp, 0, 1); p = t * t * (3 - 2 * t); }
+    else if (dist > d1 - ramp) { var t2 = clamp((d1 - dist) / ramp, 0, 1); p = t2 * t2 * (3 - 2 * t2); }
+    return { p: p, side: b.side, off: b.off, half: b.half, h: b.h,
+      center: b.side * b.off * p, label: b.label, mainLabel: b.mainLabel,
+      d0: d0, d1: d1 };
+  }
+  var curTrack = "neoncity";
   var raceStepName = "mode"; // "mode" until a course is actually being chosen
   function trackOpen() { return !!(TRACK_DEFS[curTrack] && TRACK_DEFS[curTrack].open); }
   function raceFinishDist() {
@@ -8426,7 +8787,8 @@
   function ribbonGeoRange(latA, latB, y, vRepeat, i0, i1) {
     var posArr = [], uvArr = [], idxArr = [];
     var n = i1 - i0;
-    for (var k = 0; k <= n; k++) {
+    var vi = 0;
+    for (var k = 0; k <= n; k += (k + 2 > n ? 1 : 2)) {
       var s = samples[trackOpen() ? Math.min(NS - 1, i0 + k) : (i0 + k) % NS];
       // the ribbon follows the centreline height (the bridge profile
       // on the two figure-eight circuits, 0 everywhere else) plus the
@@ -8436,10 +8798,11 @@
       posArr.push(s.p.x + s.n.x * latB, s.p.y + y, s.p.z + s.n.z * latB);
       var v = s.cum / vRepeat;
       uvArr.push(0, v, 1, v);
-      if (k < n) {
-        var a = k * 2;
+      if (vi >= 2) {
+        var a = vi - 2;
         idxArr.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
       }
+      vi += 2;
     }
     var g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(posArr, 3));
@@ -8543,7 +8906,14 @@
   // every ~7 m. `off` is how far beyond the road edge the rail face
   // sits beyond the road edge\. The rail is physical too —
   // updateTrackState clamps cars to the rail face (see RAIL_OFF).
+  function railOpeningAt(cum, sgn) {
+    var br = branchInfo(cum);
+    return !!(br && br.side === sgn && br.p > 0.03);
+  }
   function addGuardrails(off) {
+    var railMode = TRACK_DEFS[curTrack].rails || "both";
+    if (railMode === "none") return; // invisible wall instead (city/desert/coast)
+    var railSides = railMode === "left" ? [-1] : railMode === "right" ? [1] : [-1, 1];
     var gc = document.createElement("canvas"); gc.width = 256; gc.height = 64;
     var gx = gc.getContext("2d");
     var ggrd = gx.createLinearGradient(0, 0, 0, 64);
@@ -8563,15 +8933,18 @@
     function railGeoRange(sgn, i0, i1) {
       var posArr = [], uvArr = [], idxArr = [];
       var n = i1 - i0;
+      var vi = 0, openRun = false;
       for (var k = 0; k <= n; k++) {
         var s = samples[trackOpen() ? Math.min(NS - 1, i0 + k) : (i0 + k) % NS];
+        if (railOpeningAt(s.cum, sgn)) { openRun = false; continue; }
         var lat = railLat(s, sgn);
         var px = s.p.x + s.n.x * lat, pz = s.p.z + s.n.z * lat;
         posArr.push(px, s.p.y + 0.42, pz);
         posArr.push(px, s.p.y + 0.86, pz);
         var v = s.cum / 3.2;
         uvArr.push(v, 0, v, 1);
-        if (k < n) { var a = k * 2; idxArr.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+        if (openRun) { var a = vi - 2; idxArr.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+        vi += 2; openRun = true;
       }
       var g = new THREE.BufferGeometry();
       g.setAttribute("position", new THREE.Float32BufferAttribute(posArr, 3));
@@ -8582,7 +8955,7 @@
     }
     // the rail bands are proximity-streamed in the same arc chunks
     // as the road surface (see addChunkedSurface)
-    [-1, 1].forEach(function (sgn) {
+    railSides.forEach(function (sgn) {
       var per = Math.ceil(NS / COURSE_CHUNKS);
       for (var c = 0; c < COURSE_CHUNKS; c++) {
         var i0 = c * per, i1 = Math.min(NS, i0 + per);
@@ -8614,7 +8987,8 @@
       idxs.forEach(function (pi) {
         var ps2 = samples[pi];
         pq.setFromAxisAngle(pup, Math.atan2(ps2.t.x, ps2.t.z));
-        [-1, 1].forEach(function (sgn) {
+        railSides.forEach(function (sgn) {
+          if (railOpeningAt(ps2.cum, sgn)) return;
           var lat2 = railLat(ps2, sgn);
           ppv.set(ps2.p.x + ps2.n.x * lat2, ps2.p.y + 0.39, ps2.p.z + ps2.n.z * lat2);
           pm4.compose(ppv, pq, psc);
@@ -8627,6 +9001,268 @@
       var midS = samples[Math.min(NS - 1, (i0 + i1) >> 1)];
       registerCull(posts, midS.p.x, midS.p.z, trackLen / nChunks / 2 + 30, "posts");
     }
+  }
+
+
+  // ================= Alternate-route branch road =================
+  // The branch ribbon follows the main centreline at a lateral
+  // offset that grows/shrinks with branchInfo's profile, plus a
+  // height offset for elevated branches (or a drop for the
+  // highway's street-level route). Elevated branches get a deck
+  // underside, piers, an outer guardrail and an inner concrete
+  // barrier; ground branches get a gravel shoulder and no rail
+  // (the invisible wall in updateTrackState is the edge).
+  function branchPoint(dist, latOff, yOff) {
+    var sm = sampleAt(dist);
+    var br = branchInfo(dist);
+    var center = br ? br.center : 0;
+    var lat = center + latOff;
+    return { x: sm.p.x + sm.n.x * lat, y: sm.p.y + (br ? br.h * br.p : 0) + yOff,
+      z: sm.p.z + sm.n.z * lat, sm: sm, br: br };
+  }
+  function buildBranchRoad() {
+    var def = TRACK_DEFS[curTrack];
+    if (!def.branch) return;
+    var b = def.branch;
+    var d0 = trackLen * b.from, d1 = trackLen * b.to;
+    var grp = new THREE.Group();
+    var asphaltMat = new THREE.MeshStandardMaterial({ color: 0x34343a, roughness: 0.95 });
+    var shoulderMat = new THREE.MeshStandardMaterial({
+      color: def.snow ? 0xe8eef2 : def.sidewalk ? 0x7a7f87 : 0x8a7a5c, roughness: 1 });
+    var lineMat = new THREE.MeshBasicMaterial({ color: 0xe8e8e4 });
+    var concMat = new THREE.MeshStandardMaterial({ color: 0x8b8f94, roughness: 0.92, side: THREE.DoubleSide });
+    var elevated = Math.abs(b.h) > 2;
+    // ribbons in ~200 m chunks so the culler can skip far parts
+    function ribbon(latA, latB, y, mat, shadow) {
+      for (var cd = d0; cd < d1; cd += 200) {
+        var ce = Math.min(d1, cd + 200);
+        var posArr = [], idxArr = [], vi = 0;
+        for (var d = cd; d <= ce; d += 6) {
+          var pa = branchPoint(d, latA, y), pb = branchPoint(d, latB, y);
+          posArr.push(pa.x, pa.y, pa.z, pb.x, pb.y, pb.z);
+          if (vi >= 2) { var a = vi - 2; idxArr.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+          vi += 2;
+        }
+        var g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.Float32BufferAttribute(posArr, 3));
+        g.setIndex(idxArr); g.computeVertexNormals();
+        var mesh = new THREE.Mesh(g, mat);
+        if (shadow) mesh.receiveShadow = true;
+        grp.add(mesh);
+        var mid = branchPoint((cd + ce) / 2, 0, 0);
+        registerCull(mesh, mid.x, mid.z, 130, "branch");
+      }
+    }
+    ribbon(-(b.half + 3.4), b.half + 3.4, -0.03, elevated ? concMat : shoulderMat, true);
+    ribbon(-b.half, b.half, 0.01, asphaltMat, true);
+    ribbon(-b.half + 0.3, -b.half + 0.62, 0.03, lineMat, false);
+    ribbon(b.half - 0.62, b.half - 0.3, 0.03, lineMat, false);
+    ribbon(-0.14, 0.14, 0.03, lineMat, false);
+    if (elevated) {
+      // inner concrete barrier + outer rail band
+      function wall(latOff, hgt, mat) {
+        var posArr = [], idxArr = [], vi = 0;
+        for (var d = d0; d <= d1; d += 8) {
+          var br = branchInfo(d);
+          if (!br || br.p < 0.35) { vi = 0; continue; }
+          var pt = branchPoint(d, latOff, 0);
+          posArr.push(pt.x, pt.y, pt.z, pt.x, pt.y + hgt, pt.z);
+          if (vi >= 2) { var a = vi - 2; idxArr.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+          vi += 2;
+        }
+        if (!idxArr.length) return;
+        var g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.Float32BufferAttribute(posArr, 3));
+        g.setIndex(idxArr); g.computeVertexNormals();
+        grp.add(new THREE.Mesh(g, mat));
+      }
+      wall(-b.side * (b.half + 0.7), 0.85, concMat);
+      wall(b.side * (b.half + 2.4), 0.8, concMat);
+      // piers under the raised deck
+      var pierMats = [];
+      for (var pd = d0 + 30; pd < d1 - 10; pd += 34) {
+        var pbr = branchInfo(pd);
+        if (!pbr || pbr.p < 0.55) continue;
+        var pp = branchPoint(pd, 0, 0);
+        var top = pp.y - 0.25, bot = -0.4;
+        if (top - bot < 1.6) continue;
+        pierMats.push(composeMat(pp.x, (top + bot) / 2, pp.z,
+          Math.atan2(pp.sm.t.x, pp.sm.t.z), b.half * 1.05, top - bot, 2.2));
+      }
+      if (pierMats.length) grp.add(makeInstanced(new THREE.BoxGeometry(1, 1, 1), concMat,
+        pierMats, { castShadow: true, receiveShadow: true }));
+    }
+    // entry sign: which way is the branch, which way is the main
+    var signDist = Math.max(60, d0 - 70);
+    var ss = sampleAt(signDist);
+    var scv = document.createElement("canvas"); scv.width = 1024; scv.height = 128;
+    var scx = scv.getContext("2d");
+    scx.fillStyle = "#0a5c36"; scx.fillRect(0, 0, 1024, 128);
+    scx.strokeStyle = "#ffffff"; scx.lineWidth = 6; scx.strokeRect(8, 8, 1008, 112);
+    scx.fillStyle = "#ffffff"; scx.textAlign = "center"; scx.textBaseline = "middle";
+    scx.font = "54px 'Dela Gothic One', sans-serif";
+    var arrow = b.side > 0 ? "→" : "←";
+    scx.fillText("分岐 " + arrow + " " + b.label + " ／ " + b.mainLabel, 512, 68);
+    var stx = new THREE.CanvasTexture(scv); stx.colorSpace = THREE.SRGBColorSpace;
+    var board = new THREE.Mesh(new THREE.PlaneGeometry(15, 1.9),
+      new THREE.MeshBasicMaterial({ map: stx, side: THREE.DoubleSide }));
+    board.position.set(ss.p.x, ss.p.y + 6.4, ss.p.z);
+    board.rotation.y = Math.atan2(-ss.t.x, -ss.t.z);
+    grp.add(board);
+    var poleMat = new THREE.MeshStandardMaterial({ color: 0x565d68, roughness: 0.5, metalness: 0.6 });
+    [-ROAD_HALF - 1.6, ROAD_HALF + 1.6].forEach(function (latP) {
+      var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 7.4, 8), poleMat);
+      pole.position.set(ss.p.x + ss.n.x * latP, ss.p.y + 3.7, ss.p.z + ss.n.z * latP);
+      pole.castShadow = true;
+      grp.add(pole);
+    });
+    registerCull(grp, ss.p.x, ss.p.z, 60, "branchsign");
+    worldGroup.add(grp);
+  }
+
+  // ================= Course landmarks / water / palms =================
+  // One recognisable set-piece per new location, built from a
+  // handful of primitives (lightweight: no extra model downloads).
+  function buildCourseLandmark() {
+    var def = TRACK_DEFS[curTrack];
+    var grp = new THREE.Group();
+    if (def.water) {
+      var wsm = sampleAt(trackLen * 0.8);
+      var water = new THREE.Mesh(new THREE.PlaneGeometry(2600, 1500),
+        new THREE.MeshStandardMaterial({ color: def.water.color, roughness: 0.22, metalness: 0.3 }));
+      water.geometry.rotateX(-Math.PI / 2);
+      water.rotation.y = Math.atan2(wsm.n.x, wsm.n.z) + Math.PI / 2;
+      water.position.set(wsm.p.x + wsm.n.x * def.water.side * 780, -0.04,
+        wsm.p.z + wsm.n.z * def.water.side * 780);
+      water.receiveShadow = true;
+      grp.add(water);
+    }
+    if (def.palms) {
+      var trunkMats = [], frondMats = [];
+      var prnd = seededRnd(7100 + curTrack.length * 131);
+      for (var pd2 = 120; pd2 < trackLen - 60; pd2 += 95) {
+        var side = prnd() < 0.5 ? -1 : 1;
+        var psm = sampleAt(pd2 + prnd() * 40);
+        var plat = side * (ROAD_HALF + 13 + prnd() * 22);
+        var px = psm.p.x + psm.n.x * plat, pz = psm.p.z + psm.n.z * plat;
+        var brc = branchInfo(pd2);
+        if (brc && brc.side === side && brc.p > 0.2) continue;
+        var ph = 6.5 + prnd() * 3;
+        trunkMats.push(composeMat(px, ph / 2, pz, prnd() * 6.28, 0.32, ph, 0.32));
+        frondMats.push(composeMat(px, ph + 0.5, pz, prnd() * 6.28, 5.2, 1.5, 5.2));
+      }
+      if (trunkMats.length) {
+        grp.add(makeInstanced(new THREE.CylinderGeometry(0.5, 0.8, 1, 6),
+          new THREE.MeshStandardMaterial({ color: 0x7a6248, roughness: 1 }), trunkMats, { castShadow: true }));
+        grp.add(makeInstanced(new THREE.ConeGeometry(0.62, 1, 8),
+          new THREE.MeshStandardMaterial({ color: 0x2e7a3e, roughness: 0.95 }), frondMats, { castShadow: true }));
+      }
+    }
+    var lm = def.landmark;
+    if (lm) {
+      var lmGrp = grp;
+      grp = new THREE.Group();
+      lmGrp.add(grp);
+      var sm = sampleAt(trackLen * lm.at);
+      var cx = sm.p.x + sm.n.x * lm.side * lm.dist;
+      var cz = sm.p.z + sm.n.z * lm.side * lm.dist;
+      var rot = Math.atan2(sm.p.x - cx, sm.p.z - cz);
+      var stone = new THREE.MeshStandardMaterial({ color: 0xcbb894, roughness: 0.95 });
+      var dark = new THREE.MeshStandardMaterial({ color: 0x3a3f47, roughness: 0.7, metalness: 0.4 });
+      function box(w, h, d, x, y, z, mat, rz) {
+        var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat || stone);
+        m.position.set(x, y, z); if (rz) m.rotation.z = rz;
+        m.castShadow = true; grp.add(m); return m;
+      }
+      if (lm.type === "pyramid") {
+        [[0, 0, 150, 96], [190, -60, 105, 68], [-170, -90, 78, 50]].forEach(function (q) {
+          var cone = new THREE.Mesh(new THREE.ConeGeometry(q[2] * 0.72, q[3], 4), stone);
+          cone.position.set(q[0], q[3] / 2 - 1, q[1]); cone.rotation.y = Math.PI / 4;
+          cone.castShadow = true; grp.add(cone);
+        });
+      } else if (lm.type === "eiffel") {
+        var iron = new THREE.MeshStandardMaterial({ color: 0x6a4a34, roughness: 0.6, metalness: 0.55 });
+        [[-26, -26], [26, -26], [-26, 26], [26, 26]].forEach(function (q) {
+          var leg = box(5, 118, 5, q[0] * 0.52, 52, q[1] * 0.52, iron);
+          leg.rotation.z = q[0] > 0 ? 0.20 : -0.20;
+          leg.rotation.x = q[1] > 0 ? -0.20 : 0.20;
+        });
+        box(52, 5, 52, 0, 42, 0, iron); box(34, 5, 34, 0, 86, 0, iron);
+        box(13, 62, 13, 0, 128, 0, iron);
+        var spire = new THREE.Mesh(new THREE.ConeGeometry(6, 42, 4), iron);
+        spire.position.y = 178; spire.rotation.y = Math.PI / 4; grp.add(spire);
+      } else if (lm.type === "pearl") {
+        var colMat = new THREE.MeshStandardMaterial({ color: 0xb8c4d0, roughness: 0.45, metalness: 0.5 });
+        var pink = new THREE.MeshStandardMaterial({ color: 0xd86a8a, roughness: 0.4 });
+        var column = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 7, 190, 12), colMat);
+        column.position.y = 95; column.castShadow = true; grp.add(column);
+        [[34, 26], [104, 19], [168, 12]].forEach(function (q) {
+          var sph = new THREE.Mesh(new THREE.SphereGeometry(q[1], 18, 14), pink);
+          sph.position.y = q[0]; sph.castShadow = true; grp.add(sph);
+        });
+        var tip = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 2.4, 62, 8), colMat);
+        tip.position.y = 218; grp.add(tip);
+      } else if (lm.type === "arena") {
+        var arena = new THREE.Mesh(new THREE.CylinderGeometry(72, 76, 42, 28, 1, true),
+          new THREE.MeshStandardMaterial({ color: 0xc4a87e, roughness: 0.95, side: THREE.DoubleSide }));
+        arena.position.y = 21; arena.scale.z = 0.78; arena.castShadow = true; grp.add(arena);
+        var rim = new THREE.Mesh(new THREE.TorusGeometry(72, 3.2, 8, 36), stone);
+        rim.position.y = 42; rim.rotation.x = Math.PI / 2; rim.scale.y = 0.78; grp.add(rim);
+        for (var ai = 0; ai < 18; ai++) {
+          var aa = ai / 18 * Math.PI * 2;
+          box(4, 34, 4, Math.cos(aa) * 73, 17, Math.sin(aa) * 57, stone);
+        }
+      } else if (lm.type === "lighthouse") {
+        var white = new THREE.MeshStandardMaterial({ color: 0xf0ece2, roughness: 0.8 });
+        var red = new THREE.MeshStandardMaterial({ color: 0xb03030, roughness: 0.8 });
+        for (var li = 0; li < 5; li++) {
+          var seg = new THREE.Mesh(new THREE.CylinderGeometry(5.4 - li * 0.45, 5.9 - li * 0.45, 11, 14),
+            li % 2 ? red : white);
+          seg.position.y = 5.5 + li * 11; seg.castShadow = true; grp.add(seg);
+        }
+        box(9, 7, 9, 0, 59, 0, dark);
+        var lamp = new THREE.Mesh(new THREE.SphereGeometry(3.2, 12, 10),
+          new THREE.MeshBasicMaterial({ color: 0xfff2b0 }));
+        lamp.position.y = 59; grp.add(lamp);
+        box(26, 16, 20, 20, 8, 6, stone); box(12, 30, 12, -18, 15, -4, stone);
+      } else if (lm.type === "ferris") {
+        var wheelMat = new THREE.MeshStandardMaterial({ color: 0xe8ecf2, roughness: 0.5, metalness: 0.4 });
+        var wheel = new THREE.Mesh(new THREE.TorusGeometry(44, 1.6, 8, 40), wheelMat);
+        wheel.position.y = 52; wheel.castShadow = true; grp.add(wheel);
+        for (var fi = 0; fi < 8; fi++) {
+          var spoke = box(1.4, 86, 1.4, 0, 52, 0, wheelMat);
+          spoke.rotation.z = fi * Math.PI / 8;
+          var cabA = fi / 8 * Math.PI * 2;
+          box(6, 6, 6, Math.cos(cabA) * 44, 52 + Math.sin(cabA) * 44, 0,
+            new THREE.MeshStandardMaterial({ color: [0xff5fa8, 0x22d3ee, 0xffd60a, 0x4ade80][fi % 4], roughness: 0.6 }));
+        }
+        box(3, 54, 3, -16, 26, 0, dark, 0.3); box(3, 54, 3, 16, 26, 0, dark, -0.3);
+      } else if (lm.type === "redbridge") {
+        // towers stand on the main road itself (side 0): the
+        // course crosses the bay on this span
+        var redMat = new THREE.MeshStandardMaterial({ color: 0xb03a2a, roughness: 0.55, metalness: 0.35 });
+        grp.position.set(sm.p.x, 0, sm.p.z);
+        grp.rotation.y = Math.atan2(sm.t.x, sm.t.z);
+        [-95, 95].forEach(function (zo) {
+          [-ROAD_HALF - 3, ROAD_HALF + 3].forEach(function (xo) {
+            box(4.5, 78, 4.5, xo, 39, zo, redMat);
+          });
+          box((ROAD_HALF + 3) * 2 + 5, 5, 4, 0, 66, zo, redMat);
+          box((ROAD_HALF + 3) * 2 + 5, 5, 4, 0, 34, zo, redMat);
+        });
+        [-ROAD_HALF - 3, ROAD_HALF + 3].forEach(function (xo) {
+          for (var ci2 = 0; ci2 < 12; ci2++) {
+            var t0 = ci2 / 12, z0 = -190 + t0 * 380;
+            var y0 = 16 + Math.pow(Math.abs(z0) / 95, 2) * 50;
+            var cable = box(0.5, 0.5, 34, xo, Math.min(y0, 76), z0 + 16, redMat);
+            cable.rotation.x = clamp((Math.abs(z0) - 95) / 95, -1, 1) * (z0 > 0 ? -0.5 : 0.5);
+          }
+        });
+      }
+      if (lm.type !== "redbridge") { grp.position.set(cx, 0, cz); grp.rotation.y = rot; }
+      registerCull(grp, grp.position.x, grp.position.z, 240, "landmark");
+    }
+    worldGroup.add(grp);
   }
 
   // ================= Bridge structure （立体交差の高架） =================
@@ -8763,7 +9399,7 @@
     var sidewalk = !!TRACK_DEFS[curTrack].sidewalk; // Neon City: pavement, not gravel
     var snowBand = !!TRACK_DEFS[curTrack].snow; // Himalayas: snow shoulder, not gravel
     gx2.fillStyle = snowBand ? "#e8eef2" : sidewalk ? "#7a7f87" : "#8a7a5c"; gx2.fillRect(0, 0, 256, 256);
-    for (var gi2 = 0; gi2 < 5200; gi2++) {
+    for (var gi2 = 0; gi2 < 2200; gi2++) {
       var gv = 96 + Math.random() * 74 | 0;
       gx2.fillStyle = snowBand
         ? "rgba(" + (gv + 90) + "," + (gv + 105) + "," + (gv + 120) + ",0.55)"
@@ -8786,7 +9422,7 @@
     var ac = document.createElement("canvas"); ac.width = 256; ac.height = 256;
     var ax = ac.getContext("2d");
     ax.fillStyle = "#333338"; ax.fillRect(0, 0, 256, 256);
-    for (var j = 0; j < 11500; j++) {
+    for (var j = 0; j < 4200; j++) {
       var g = 40 + Math.random() * 30 | 0;
       ax.fillStyle = "rgba(" + g + "," + g + "," + (g + 5) + ",0.5)";
       ax.fillRect(Math.random() * 256, Math.random() * 256, 1.6, 1.6);
@@ -8937,6 +9573,8 @@
     // a hit scrubs speed along the rail. There is still no off-track
     // penalty or slowdown; the rail is simply the edge of the world.
     addGuardrails(3.4);
+    buildBranchRoad();
+    buildCourseLandmark();
 
     // the elevated crossing's structure (no-op on flat circuits)
     buildBridgeStructure();
@@ -9178,7 +9816,10 @@
     for (var sli = 0; sli < NS; sli += 26) {
       var sls = samples[sli];
       var slLat = slAlt * (ROAD_HALF + RAIL_OFF + 1.8);
+      var slSide = slAlt;
       slAlt = -slAlt;
+      var slBr = branchInfo(sls.cum);
+      if (slBr && slBr.side === slSide && slBr.p > 0.15) continue;
       lastSLPlacements.push({
         x: sls.p.x + sls.n.x * slLat, y: sls.p.y, z: sls.p.z + sls.n.z * slLat,
         rot: Math.atan2(-sls.n.x * Math.sign(slLat), -sls.n.z * Math.sign(slLat))
@@ -9196,10 +9837,23 @@
     // The meshes are built by buildTrees.
     var coarse = [];
     for (var ci = 0; ci < NS; ci += 8) coarse.push(samples[ci].p);
+    var branchCoarse = [];
+    if (TRACK_DEFS[curTrack].branch) {
+      var bb = TRACK_DEFS[curTrack].branch;
+      for (var bd3 = trackLen * bb.from; bd3 <= trackLen * bb.to; bd3 += 24) {
+        var bp = branchPoint(bd3, 0, 0);
+        branchCoarse.push({ x: bp.x, z: bp.z });
+      }
+    }
     function clearOfTrack(x, z, need) {
       for (var i = 0; i < coarse.length; i++) {
         var dx = x - coarse[i].x, dz = z - coarse[i].z;
         if (dx * dx + dz * dz < need * need) return false;
+      }
+      var bNeed = Math.max(need, 26);
+      for (var j = 0; j < branchCoarse.length; j++) {
+        var bdx = x - branchCoarse[j].x, bdz = z - branchCoarse[j].z;
+        if (bdx * bdx + bdz * bdz < bNeed * bNeed) return false;
       }
       return true;
     }
@@ -9614,8 +10268,7 @@
     // skipped rather than overlapped. The meshes are built by
     // buildTowers once the GLB has loaded.
     lastTowerPlacements = [];
-    if (curTrack === "highway" || curTrack === "sunset" ||
-        curTrack === "neoncity" || curTrack === "osaka") (function () {
+    if (curTrack === "highway" || TRACK_DEFS[curTrack].city) (function () {
       var specs = curTrack === "highway" ? [
         { fr: 0.04, side: -1, lat: 118, s: 0.92 },
         { fr: 0.10, side: 1, lat: 122, s: 1.0 },
@@ -9723,6 +10376,15 @@
       [0.65, 4, 0], [0.72, 0, 0], [0.79, -4.5, 1], [0.86, 4, 0],
       [0.92, 0, 1]
     ];
+    var branchDef = TRACK_DEFS[curTrack].branch;
+    if (branchDef) {
+      [0.3, 0.52, 0.74].forEach(function (bf) {
+        var bDist = trackLen * (branchDef.from + (branchDef.to - branchDef.from) * bf);
+        var bInfo = branchInfo(bDist);
+        if (bInfo) specs.push([bDist / trackLen, bInfo.center, bf === 0.52 ? 1 : 0,
+          bInfo.h * bInfo.p]);
+      });
+    }
     specs.forEach(function (sp, ix) {
       var dist = trackLen * sp[0];
       var smp = sampleAt(dist);
@@ -9744,12 +10406,12 @@
       glow.scale.set(big ? 4.4 : 3.2, big ? 4.4 : 3.2, 1);
       grp.add(glow);
       var px = smp.p.x + smp.n.x * sp[1], pz = smp.p.z + smp.n.z * sp[1];
-      grp.position.set(px, smp.p.y + 1.15, pz);
+      grp.position.set(px, smp.p.y + 1.15 + (sp[3] || 0), pz);
       worldGroup.add(grp);
       registerCull(grp, px, pz, 10, "can");
       nitroCans.push({
         dist: dist, lat: sp[1], amount: big ? 28 : 14, mesh: grp,
-        baseY: smp.p.y + 1.15, phase: ix * 1.37, taken: false, respawnT: 0
+        baseY: smp.p.y + 1.15 + (sp[3] || 0), phase: ix * 1.37, taken: false, respawnT: 0
       });
     });
   }
@@ -9818,6 +10480,8 @@
   function updateNitroCans(t, dt) {
     for (var i = 0; i < nitroCans.length; i++) {
       var c = nitroCans[i];
+      if (!c.taken && typeof player !== "undefined" && player &&
+          Math.abs(c.dist - player.dist) > 280) continue;
       if (c.taken) {
         c.respawnT -= dt;
         if (c.respawnT <= 0) { c.taken = false; c.mesh.visible = true; }
@@ -10758,7 +11422,7 @@
         "7-11_convenience_store", "psx_japanese_house",
         "low-poly_background_ussr_house"]);
     }
-    if (id === "sunset" || id === "highway" || id === "neoncity") {
+    if ((TRACK_DEFS[id] && TRACK_DEFS[id].city) || id === "highway") {
       // city courses: the Free Game 3D Assets buildings first
       prioritizeScenery(["town-midrise", "tokyo-tower-condominium",
         "7-11_convenience_store", "psx_japanese_house",
@@ -10770,10 +11434,10 @@
     var def = TRACK_DEFS[id];
     ROAD_HALF = def.roadHalf;
     BARRIER_LAT = def.barrier;
-    // every circuit runs with guardrails on both sides; the rail face
-    // sits RAIL_OFF beyond the road edge and a car centre may not pass
-    // it (see addGuardrails / updateTrackState)
-    RAIL_OFF = 4.6;
+    // The wall (guardrail where the course has one, invisible
+    // wall where it does not) sits RAIL_OFF beyond the road edge
+    // and a car centre may not pass it (see updateTrackState).
+    RAIL_OFF = def.wallOff != null ? def.wallOff : 4.6;
     computeSamples(def.points(), def.halves || null, !!def.open);
     if (def.bridge && def.bridgeFrac) def.bridge.at = trackLen * def.bridgeFrac;
     applyBridgeHeights(def.bridge || null);
@@ -13208,10 +13872,17 @@
         }
       }
       e.nitroMeter = clamp(e.nitroMeter + fill * fillMul * dt, 0, 100);
-      // nitro bottles (Neon City)
+      // nitro bottles: compare against progress within the
+      // route (e.dist accumulates, can.dist does not — that
+      // mismatch is why bottles stopped working from lap 2 on
+      // the old circuits)
+      var routeDist = trackLen > 0 ? ((e.dist % trackLen) + trackLen) % trackLen : e.dist;
       for (var ci4 = 0; ci4 < nitroCans.length; ci4++) {
         var can = nitroCans[ci4];
-        if (!can.taken && Math.abs(can.dist - e.dist) < 3.2 && Math.abs(can.lat - e.lat) < 2.6) {
+        var canDelta = can.dist - routeDist;
+        if (canDelta > trackLen / 2) canDelta -= trackLen;
+        if (canDelta < -trackLen / 2) canDelta += trackLen;
+        if (!can.taken && Math.abs(canDelta) < 3.2 && Math.abs(can.lat - e.lat) < 2.6) {
           can.taken = true;
           can.respawnT = 25;
           can.mesh.visible = false;
@@ -13501,7 +14172,9 @@
       var fhx = Math.sin(e.heading), fhz = Math.cos(e.heading);
       headErr = Math.acos(clamp(fhx * tanHere.x + fhz * tanHere.z, -1, 1));
     }
-    var recovering = Math.abs(e.lat) > 13 || headErr > 0.85;
+    var brAI = branchInfo(e.dist);
+    var recovering = (Math.abs(e.lat) > 13 && !e.onBranch &&
+      !(e.branchPref && brAI && brAI.p > 0.1)) || headErr > 0.85;
     if (recovering) vTarget = Math.min(vTarget, 13);
     if (!racing) { vTarget = 0; }
     // The AI drives the SAME stepVehicle as the player (see the physics
@@ -13569,6 +14242,16 @@
     // pursuit loop oscillated itself into a spin.
     if (Math.abs(curvSigned) > 0.004) lineLat = clamp(curvSigned * 60, -limLine, limLine);
     var wantLat = clamp(lineLat + e.latBias + avoidLat, -limWant, limWant);
+    // alternate route: branch-preferring rivals aim for the
+    // branch centre while it is split (and on the approach, so
+    // they commit to the split in time)
+    var brHere2 = brAI;
+    var brAhead = branchInfo(e.dist + 55);
+    if (e.branchPref && brAhead && brAhead.p > 0.04 && !recovering) {
+      wantLat = brAhead.center + lineLat * 0.3;
+    } else if (e.onBranch && brHere2) {
+      wantLat = brHere2.center + lineLat * 0.3;
+    }
     if (attackLat !== null && !recovering) {
       // HARD attack: the lateral target IS the victim's rear quarter,
       // not the racing line — latBias and the corner line are dropped
@@ -13660,20 +14343,46 @@
     e.dist += delta;
     if (e.dist > e.maxDist) e.maxDist = e.dist;
     e.lat = near.lat;
-    // The guardrail is physical on every track: hold the car at the
-    // rail face and take out the outward velocity component, so a hit
-    // slides and scrubs speed along the rail instead of passing
-    // through it or bouncing back out. The limit follows the road
-    // edge here (the road half width) plus RAIL_OFF, minus the
-    // car's half width.
+    // The wall is physical on every track — a guardrail where
+    // the course has one, an invisible wall where it does not
+    // (city frontage, desert runoff, lakeshore): hold the car
+    // at the wall face and take out the outward velocity, so a
+    // hit slides and scrubs speed instead of passing through.
+    // On the branch stretch the branch-side bound opens out to
+    // the branch road's outer edge, and once the roads have
+    // fully split a divider keeps each car on the route it
+    // chose (no cutting across the median / off the deck).
     var railLimitHere = (samples[near.idx].half || ROAD_HALF) + RAIL_OFF - 1.05;
-    if (Math.abs(e.lat) > railLimitHere) {
+    var latLo = -railLimitHere, latHi = railLimitHere;
+    var brHere = branchInfo(e.dist);
+    if (brHere && brHere.p > 0.02) {
+      var outer = brHere.side * (brHere.p * brHere.off + brHere.half + 2.6 - 1.05);
+      if (brHere.side > 0) latHi = Math.max(latHi, outer);
+      else latLo = Math.min(latLo, outer);
+      if (brHere.p > 0.15 && brHere.p <= 0.5)
+        e.branchOn = e.lat * brHere.side > railLimitHere * 0.55;
+      if (brHere.p > 0.5) {
+        var innerEdge = brHere.side * (brHere.p * brHere.off - brHere.half);
+        if (e.branchOn) {
+          var divB = innerEdge + brHere.side * 1.0;
+          if (brHere.side > 0) latLo = Math.max(latLo, divB);
+          else latHi = Math.min(latHi, divB);
+        } else {
+          var divM = brHere.side * railLimitHere;
+          if (brHere.side > 0) latHi = Math.min(latHi, divM);
+          else latLo = Math.max(latLo, divM);
+        }
+      }
+    } else if (!brHere) e.branchOn = false;
+    e.onBranch = !!(brHere && brHere.p > 0.3 && e.branchOn);
+    if (e.lat > latHi || e.lat < latLo) {
       var rn = samples[near.idx].n;
-      var rSgn = e.lat > 0 ? 1 : -1;
-      var rOver = Math.abs(e.lat) - railLimitHere;
+      var rSgn = e.lat > latHi ? 1 : -1;
+      var boundHere = e.lat > latHi ? latHi : latLo;
+      var rOver = (e.lat - boundHere) * rSgn;
       e.pos.x -= rn.x * rSgn * rOver;
       e.pos.z -= rn.z * rSgn * rOver;
-      e.lat = rSgn * railLimitHere;
+      e.lat = boundHere;
       var rfx = Math.sin(e.heading), rfz = Math.cos(e.heading);
       var rwx = rfx * e.vx - rfz * e.vy, rwz = rfz * e.vx + rfx * e.vy;
       var rvn = rwx * rn.x + rwz * rn.z;
@@ -13698,14 +14407,22 @@
       if (hDiff > Math.PI / 2) hDiff -= Math.PI; else if (hDiff < -Math.PI / 2) hDiff += Math.PI;
       e.heading += hDiff * 0.035;
     }
-    // follow the road surface height
-    e.pos.y = sampleAtInto(e.dist, _yScratch).p.y;
+    // follow the road surface height — on the branch, the
+    // branch deck's height (blended in by lateral position so
+    // crossing onto the ramp never pops)
+    function branchYOff(dist, lat) {
+      var br = branchInfo(dist);
+      if (!br || br.p <= 0.02 || !br.h) return 0;
+      var f = clamp((lat * br.side - (railLimitHere - 5)) / 9, 0, 1);
+      return br.h * br.p * f;
+    }
+    e.pos.y = sampleAtInto(e.dist, _yScratch).p.y + branchYOff(e.dist, e.lat);
     // and pitch the body with the slope, so the car sits ON the
     // bridge ramps instead of floating level above them (rotation.x
     // positive pitches the nose down, so the sign flips: uphill,
     // where the road ahead is higher, must read negative)
-    var yAhead = sampleAtInto(e.dist + 4, _yScratch).p.y;
-    var yBehind = sampleAtInto(e.dist - 4, _yScratch).p.y;
+    var yAhead = sampleAtInto(e.dist + 4, _yScratch).p.y + branchYOff(e.dist + 4, e.lat);
+    var yBehind = sampleAtInto(e.dist - 4, _yScratch).p.y + branchYOff(e.dist - 4, e.lat);
     e.roadPitch = Math.atan2(yBehind - yAhead, 8);
     e.roadGrade = (yAhead - yBehind) / 8; // for grade resistance in stepVehicle
     // lap bookkeeping (race time based)
@@ -13884,7 +14601,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var hudEl = $("hud"), posNumEl = $("posNum"), lapNowEl = $("lapNow"), lapAllEl = $("lapAll"),
       clockEl = $("clockLine"), towerEl = $("tower"), centerLapEl = $("centerLap"),
-      raceTimeEl = $("raceTimeV"), lapTimeEl = $("lapTimeV"), lastTimeEl = $("lastTimeV"), bestTimeEl = $("bestTimeV"),
+      raceTimeEl = $("raceTimeV"), bestTimeEl = $("bestTimeV"),
       bannerEl = $("banner"), toastEl = $("toast"), lightsEl = $("lights"),
       wrongWayEl = $("wrongWay");
 
@@ -14162,7 +14879,7 @@
       }
       rows += '<div class="trow' + (e.isPlayer ? " me" : "") + (i === 0 ? " leader" : "") + '">' +
         '<span class="tp num">' + (i + 1) + '</span>' +
-        '<span class="tn">' + (e.isPlayer ? e.name : e.name + (e.remote ? "（P2P）" : "") + (e.boss ? "（ラスボス）" : "") + (e.gentleman ? "（G）" : "") + (e.def.tunedRival ? "（チューン）" : "")) + '</span>' +
+        '<span class="tn">' + escHtml(e.isPlayer ? e.name : e.name + (e.remote ? "（P2P）" : "") + (e.boss ? "（Tatuto）" : "") + (e.gentleman ? "（G）" : "") + (e.def.tunedRival ? "（チューン）" : "")) + '</span>' +
         '<span class="tg num">' + gap + '</span></div>';
     });
     towerEl.innerHTML = rows;
@@ -14229,14 +14946,11 @@
     if (!player) return;
     posNumEl.textContent = race.playerPos;
     document.getElementById("posDen").textContent = "/ " + entries.length + " 位";
-    lapNowEl.textContent = trackOpen() ? 1 : clamp(player.lap, 1, race.totalLaps);
-    lapAllEl.textContent = trackOpen() ? 1 : race.totalLaps;
+    lapNowEl.textContent = clamp(Math.round(player.dist / Math.max(1, raceFinishDist()) * 100), 0, 100);
     var gt = todClockBase + race.time * 0.5;
     clockEl.textContent = String(Math.floor(gt / 60) % 24).padStart(2, "0") + ":" + String(Math.floor(gt % 60)).padStart(2, "0");
     raceTimeEl.textContent = fmtTime(race.time);
-    lapTimeEl.textContent = fmtTime(player.curLap);
     if (centerLapEl) centerLapEl.textContent = fmtTime(player.curLap);
-    lastTimeEl.textContent = fmtTime(player.lastLap);
     bestTimeEl.textContent = fmtTime(player.bestLap);
     var g = player.gear;
     var rpm01 = clamp((player.rpm - 900) / 7400, 0, 1);
@@ -14371,7 +15085,6 @@
       });
     });
   }
-  segWire("lapSeg", "data-laps", function (v) { settings.laps = v; });
   segWire("slipSeg", "data-slip", function (v) { settings.slipstream = v === 1; });
   segWire("diffSeg", "data-diff", function (v) { settings.diff = v; refreshDiff(); });
   (function wireRivalRange() {
@@ -14407,8 +15120,10 @@
           onlineDisconnect("モードを切り替えたため切断しました", false);
         }
         settings.mode = nextMode;
-        if (nextMode === "online" && typeof startOnlineMatchmaking === "function") {
-          startOnlineMatchmaking();
+        if (nextMode === "online" && typeof setOnlineView === "function" &&
+            !(typeof onlineState !== "undefined" && onlineState &&
+              (onlineState.searching || onlineState.oppProfile))) {
+          setOnlineView("home");
         }
         if (careerOn()) applyCareerRace(careerRaceById(careerState.selected));
         if (storyOn()) applyStoryChapter();
@@ -14423,12 +15138,11 @@
   function refreshDiff() {
     document.body.classList.toggle("dm", dmOn());
     // Which setting rows each mode uses:
-    //  free: no laps/diff/rivals; story: 1on1 vs taosuto, no
+    //  free: no laps/diff/rivals; story: 1on1 duels, no
     //  diff/rivals; deathmatch: rivals yes, diff is the mode
     //  itself; normal/gentleman: everything.
     var free = freeRunOn(), story = storyOn(), dm = deathmatchOn(), quest = questOn(), career = careerOn(), online = onlineOn();
-    var lapRowEl = $("lapRow"), diffRowEl = $("diffRow"), rivalRowEl = $("rivalRow");
-    if (lapRowEl) lapRowEl.style.display = free ? "none" : "";
+    var diffRowEl = $("diffRow"), rivalRowEl = $("rivalRow");
     if (diffRowEl) diffRowEl.style.display = (free || story || dm || quest || online) ? "none" : "";
     if (rivalRowEl) rivalRowEl.style.display = (free || story || quest || online) ? "none" : "";
     var qp = $("questPanel");
@@ -14439,6 +15153,8 @@
     if (sp) { sp.hidden = !story; if (story) renderStoryPanel(); }
     var op = $("onlinePanel");
     if (op) { op.hidden = !online; if (online && typeof refreshOnlineUI === "function") refreshOnlineUI(); }
+    var racePanel = $("homeRacePanel");
+    if (racePanel) racePanel.classList.toggle("onlineSolo", online);
     var tcBtn = $("toCourseBtn");
     if (tcBtn) tcBtn.textContent = story ? "会話へ進む" : career ? "最終確認へ" : online ? onlineNextLabel() : free ? "コース選択へ" : "ランダムコースへ";
     // Online lobby layout: information left, controls right — the
@@ -14598,7 +15314,7 @@
     document.querySelectorAll("#modeSeg button").forEach(function (b) {
       b.setAttribute("aria-pressed", b.getAttribute("data-mode") === settings.mode ? "true" : "false");
     });
-    [["lapSeg", "data-laps", settings.laps], ["diffSeg", "data-diff", settings.diff],
+    [["diffSeg", "data-diff", settings.diff],
      ["todSeg", "data-tod", settings.tod],
      ["slipSeg", "data-slip", settings.slipstream ? 1 : 0]].forEach(function (cfg) {
       var seg = $(cfg[0]);
@@ -14665,7 +15381,7 @@
       b.setAttribute("aria-pressed", careerState.selected === r.id ? "true" : "false");
       b.innerHTML = '<span class="crNo">SEASON ' + r.season + " / RACE " + r.raceNo + "</span>" +
         '<span class="crName" style="display:block">' + r.name + "</span>" +
-        '<span class="crMeta"><span>' + (r.track === "highway" ? "片道" : r.laps + "周") +
+        '<span class="crMeta"><span>' + "片道・分岐あり" +
         "・敵" + r.rivals + "台</span>" +
         '<span class="crFlags">FLAG ' + got + "/3</span></span>" +
         (careerRaceUnlocked(r) ? "" : '<span class="crMeta"><span>フラッグ' + r.req + "で解放</span></span>");
@@ -14732,9 +15448,9 @@
     var ch2 = storyChapter(), idx = clamp(storyState.chapter || 0, 0, STORY_CHAPTERS.length - 1);
     var rivalDef = carById(ch2.rival.car);
     var rewardTxt = ch2.rival.boss
-      ? "勝利報酬：Skyline GT-R R32 ＋ " + ch2.reward.credits.toLocaleString() + " Cr. ＋ Aトークン" + ch2.reward.a + "（ラスボスを倒すと入手）"
+      ? "勝利報酬：Skyline GT-R R32 ＋ " + ch2.reward.credits.toLocaleString() + " Cr. ＋ Aトークン" + ch2.reward.a + "（Tatutoに勝つと入手）"
       : "勝利報酬：" + ch2.reward.credits.toLocaleString() + " Cr." +
-        (ch2.reward.a ? " ＋ Aトークン" + ch2.reward.a : "") + "（初回クリア時）";
+        (ch2.reward.a ? " ＋ Aトークン" + ch2.reward.a : "") + "（初回勝利時）";
     $("storyDetail").innerHTML =
       "<b>" + ch2.title + "</b>　" + ch2.sub + "<br>" +
       "対戦相手：" + ch2.rival.name + "（" + ch2.rival.title + "）— " + (rivalDef ? rivalDef.name : "") + " と1on1<br>" +
@@ -14918,7 +15634,7 @@
   // length under it; the selected card flips to white.
   var courseCardCache = {};
   function drawCourseCard(canvas, trackId) {
-    var pts = TRACK_DEFS[trackId].points();
+    var pts = TRACK_DEFS[trackId].points(400);
     var minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9, len = 0;
     for (var i = 0; i < pts.length; i++) {
       minX = Math.min(minX, pts[i].x); maxX = Math.max(maxX, pts[i].x);
@@ -14945,6 +15661,25 @@
     });
     if (!TRACK_DEFS[trackId].open) c.closePath();
     c.stroke();
+    var cardBranch = TRACK_DEFS[trackId].branch;
+    if (cardBranch) {
+      c.strokeStyle = "rgba(255,214,10,0.95)"; c.lineWidth = 2.5;
+      c.beginPath();
+      var bi0 = Math.floor(cardBranch.from * (pts.length - 1));
+      var bi1 = Math.ceil(cardBranch.to * (pts.length - 1));
+      for (var bci = bi0; bci <= bi1; bci++) {
+        var bp0 = pts[bci], bp1 = pts[Math.min(pts.length - 1, bci + 1)];
+        var bdx = bp1.x - bp0.x, bdz = bp1.z - bp0.z;
+        var bl = Math.hypot(bdx, bdz) || 1;
+        var bf2 = (bci - bi0) / Math.max(1, bi1 - bi0);
+        var bprof = Math.sin(Math.min(1, Math.max(0, bf2)) * Math.PI);
+        var boff = cardBranch.side * cardBranch.off * Math.pow(bprof, 0.7);
+        var bx2 = bp0.x + (-bdz / bl) * boff, bz2 = bp0.z + (bdx / bl) * boff;
+        if (bci === bi0) c.moveTo(bx2 * sc + ox, bz2 * sc + oy);
+        else c.lineTo(bx2 * sc + ox, bz2 * sc + oy);
+      }
+      c.stroke();
+    }
     c.fillStyle = "#ffd60a";
     var startPt = TRACK_DEFS[trackId].open
       ? pts[Math.min(pts.length - 1, Math.round((TRACK_DEFS[trackId].startDist || 150) / len * (pts.length - 1)))]
@@ -14960,7 +15695,7 @@
   function buildCourseCards() {
     var wrap = $("courseCards");
     if (!wrap || wrap.children.length) return;
-    [["sunset", "サンセットバレー", "SUNSET VALLEY"], ["lakeside", "レイクサイド", "LAKESIDE"], ["highway", "ハイウェイ", "HIGHWAY"], ["neoncity", "ネオンシティ", "NEON CITY"], ["osaka", "オオサカ・キャッスル", "OSAKA CASTLE"], ["himalayas", "ヒマラヤ・クリフ", "HIMALAYAS"]].forEach(function (t) {
+    TRACK_LIST.forEach(function (t) {
       var b = document.createElement("button");
       b.type = "button"; b.className = "courseCard";
       b.setAttribute("data-track-card", t[0]);
@@ -14991,8 +15726,8 @@
     var meta = $("trkMeta");
     if (meta) {
       var def = TRACK_DEFS[curTrack];
-      meta.textContent = def.eventName + " ／ " + (trackLen / 1000).toFixed(2) + " km" +
-        (def.city ? " ／ 片道・市街地" : def.snow ? " ／ 片道・雪山" : def.open ? " ／ 片道・高架" : def.bridge ? " ／ 立体交差あり" : "");
+      meta.textContent = def.eventName + " ／ " + (trackLen / 1000).toFixed(2) + " km ／ 片道" +
+        (def.branch ? " ／ 分岐：" + def.branch.label : "");
     }
   }
   (function wireTrackSeg() {
@@ -15128,11 +15863,11 @@
       apply: function (obj) {
         boostTextures(obj);
         treeProto = normalizeTree(obj);
-        if (curTrack === "sunset" && treeGroup) buildTrees();
+        if (TRACK_DEFS[curTrack].city && treeGroup) buildTrees();
       },
       fail: function () {
         treeLoadFailed = true;
-        if (curTrack === "sunset") setTrkStatus("一部の装飾を読み込めなかったため、代替表示しています。");
+        if (TRACK_DEFS[curTrack].city) setTrkStatus("一部の装飾を読み込めなかったため、代替表示しています。");
       } },
     { file: "assets/models/street_light.glb", sizeMB: 1,
       apply: function (obj) {
@@ -16460,10 +17195,10 @@
     $("cdSpecLine").textContent = ts.ps + " PS ／ " + ts.kg.toLocaleString() + " kg";
     var track = TRACK_DEFS[curTrack];
     var todName = settings.tod === "day" ? "昼" : settings.tod === "sunset" ? "夕方" : "夜";
-    var lapTxt = trackOpen() ? "片道" : settings.laps + "周";
+    var lapTxt = "片道・分岐あり";
     var modeName = careerOn() ? "キャリア ／ " + careerRaceById(careerState.selected).name +
         " ／ 推奨PP " + careerRaceById(careerState.selected).recPP
-      : freeRunOn() ? "フリーラン ／ " + (trackOpen() ? "片道・ゴールで終了" : "周回制限なし")
+      : freeRunOn() ? "フリーラン ／ 片道・ゴールで終了"
       : storyOn() ? storyChapter().title + " ／ " + lapTxt + " ／ " + storyChapter().rival.name + " と1on1"
       : questOn() ? "クエスター ／ " + lapTxt + " ／ 敵3台"
       : onlineOn() ? "オンライン対戦 ／ " + lapTxt + " ／ " + onlineOpponentLabel()
@@ -16494,7 +17229,7 @@
     var ts = tunedSpec(def);
     var cls = rankClass(ts.pp);
     var price = def.bossCar
-      ? (isOwned(def) ? '<span class="scPrice owned">入手済み</span>' : '<span class="scPrice bossPrice">taosuto 撃破で入手</span>')
+      ? (isOwned(def) ? '<span class="scPrice owned">入手済み</span>' : '<span class="scPrice bossPrice">Tatutoに勝利で入手</span>')
       : def === selectedDef ? '<span class="scPrice owned">搭乗中</span>'
       : isOwned(def) ? '<span class="scPrice owned">所有済み</span>'
       : '<span class="scPrice num"><span class="curC">C</span> ' + carPrice(def).toLocaleString() + "</span>";
@@ -16612,7 +17347,7 @@
     list.innerHTML = "";
     if (shopDef && shopDef.bossCar) shopDef = CARS.filter(function (d) { return !d.bossCar; })[0] || CARS[0];
     CARS.forEach(function (def) {
-      if (def.bossCar) return; // 非売品（ラスボス報酬）はショップに出さない
+      if (def.bossCar) return; // 非売品（Tatutoの報酬車）はショップに出さない
       if (shopClass !== "ALL" && rankClass(tunedSpec(def).pp) !== shopClass) return;
       var b = document.createElement("button");
       b.type = "button";
@@ -16654,7 +17389,7 @@
     $("shopTop").innerHTML = Math.round(ts.top * 3.6) + " <small>km/h</small>";
     var priceEl = $("shopPrice"), buyBtn = $("buyCarBtn");
     if (def.bossCar && !isOwned(def)) {
-      priceEl.textContent = "非売品（ラスボス撃破報酬）";
+      priceEl.textContent = "非売品（Tatutoに勝利で入手）";
       priceEl.classList.remove("owned");
       buyBtn.style.display = "none";
     } else if (isOwned(def)) {
@@ -18670,8 +19405,7 @@
     ensureAudio();
     if (onlineOn()) {
       if (!onlineConnected()) {
-        if (!onlineState.searching) startOnlineMatchmaking();
-        showToast(onlineSearchLabel(), 2.4);
+        showToast(onlineState.searching ? onlineSearchLabel() : "オープンマッチかルームを選んでね", 2.4);
         refreshOnlineUI();
         return;
       }
@@ -18840,6 +19574,16 @@
     // chapter counts as cleared (and stays replayable), the new
     // chapters can be played from the start.
     if (storyCleared) storyState.cleared[STORY_CHAPTERS.length - 1] = true;
+    // A save that cleared the old final chapter (index 5, before
+    // the Shanghai chapter was inserted) keeps that clear on the
+    // new final chapter, not on Shanghai.
+    if (storyCleared && d.storyState && d.storyState.cleared && d.storyState.cleared[5] &&
+        !d.storyState.cleared[6]) storyState.cleared[5] = false;
+    if (d.openRankState && typeof d.openRankState === "object") {
+      openRankState.points = Math.max(0, Math.round(num(d.openRankState.points, 0)));
+      openRankState.wins = Math.max(0, Math.round(num(d.openRankState.wins, 0)));
+      openRankState.losses = Math.max(0, Math.round(num(d.openRankState.losses, 0)));
+    }
     if (!storyUnlocked(storyState.chapter)) {
       storyState.chapter = 0;
       while (storyState.chapter < STORY_CHAPTERS.length - 1 &&
@@ -18887,7 +19631,7 @@
       var sch2 = storyChapter();
       settings.laps = sch2.laps; settings.tod = sch2.tod; curTrack = sch2.track;
     }
-    settings.laps = clamp(settings.laps || 3, 1, 99);
+    settings.laps = 1; // sprint courses only — no lap count
     settings.rivals = clamp(settings.rivals || 11, 1, 15);
     settings.diff = clamp(settings.diff || 0, 0, DIFFS.length - 1);
     if (d.tune && typeof d.tune === "object") {
@@ -19075,9 +19819,9 @@
   // simulates only its own car and renders the opponent from
   // interpolated snapshots. Online races pay no credits /
   // rank / parts.
-  var ONLINE_VERSION = 5;
-  var ONLINE_QUEUE_PREFIX = "streetlegends-p2p-v5-queue-";
-  var ONLINE_ROOM_PREFIX = "streetlegends-p2p-v5-room-";
+  var ONLINE_VERSION = 6;
+  var ONLINE_QUEUE_PREFIX = "streetlegends-p2p-v6-queue-";
+  var ONLINE_ROOM_PREFIX = "streetlegends-p2p-v6-room-";
   var ONLINE_QUEUE_SLOTS = 24;
   // Room codes avoid look-alike characters (0/O, 1/I/L).
   var ONLINE_CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -19142,10 +19886,11 @@
       ["バージョン", "v" + ONLINE_VERSION + "（2人とも同じ版で）"],
       ["最終エラー", onlineDiag.error]
     ];
-    grid.innerHTML = rows.map(function (r) {
+    var html = rows.map(function (r) {
       return "<div>" + r[0] + "：<b>" +
         String(r[1]).replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</b></div>";
     }).join("");
+    if (grid._lastHtml !== html) { grid._lastHtml = html; grid.innerHTML = html; }
   }
   function genRoomCode() {
     var code = "";
@@ -19337,6 +20082,7 @@
     return {
       v: ONLINE_VERSION, nickname: prefs.onlineNickname || "",
       carId: def.id, pp: Math.round(tunedSpec(def).pp),
+      ps: tunedSpec(def).ps, openPts: openRankState.points,
       tune: tune,
       custom: {
         color: typeof cs.color === "number" ? cs.color : null,
@@ -19405,6 +20151,8 @@
       }
     };
     clean.pp = Math.round(specFromLevels(def, tune).pp);
+    clean.ps = specFromLevels(def, tune).ps;
+    clean.openPts = Math.max(0, Math.round(onlineNum(p.openPts, 0, 0, 99999)));
     return clean;
   }
   function onlineProfileSig(p) { return JSON.stringify(p || null); }
@@ -19429,7 +20177,7 @@
   }
   function onlineSetup() {
     return {
-      track: curTrack, laps: settings.laps, tod: settings.tod,
+      track: curTrack, laps: 1, tod: settings.tod,
       slipstream: !!settings.slipstream
     };
   }
@@ -19437,7 +20185,7 @@
     if (!s || typeof s !== "object" || !TRACK_DEFS[s.track]) return null;
     return {
       track: s.track,
-      laps: [3, 5, 10].indexOf(s.laps) >= 0 ? s.laps : 3,
+      laps: 1,
       tod: ["day", "sunset", "night"].indexOf(s.tod) >= 0 ? s.tod : "day",
       slipstream: s.slipstream !== false
     };
@@ -19446,7 +20194,7 @@
     var setup = sanitizeOnlineSetup(raw);
     if (!setup) return false;
     settings.mode = "online";
-    settings.laps = setup.laps;
+    settings.laps = 1;
     settings.tod = setup.tod;
     settings.slipstream = setup.slipstream;
     if (curTrack !== setup.track) setTrack(setup.track);
@@ -19477,12 +20225,90 @@
     }
     return "相手を探してるよ";
   }
+  var onlineView = "home"; // home | room | wait
+  function setOnlineView(v) { onlineView = v; refreshOnlineUI(); }
+  var vsShownKey = "", vsTimer = null;
+  function showVsScreen() {
+    var own = onlineProfile(), opp = onlineState.oppProfile;
+    if (!opp) return;
+    var oppDef = carById(opp.carId);
+    function setImg(id, carId) {
+      var img = $(id);
+      if (!img) return;
+      img.onerror = function () {
+        img.onerror = null;
+        img.src = "assets/thumb-" + carId + ".jpg";
+      };
+      img.src = thumbURL(carId);
+      img.alt = (carById(carId) || {}).name || "";
+    }
+    setImg("vsOwnImg", selectedDef.id);
+    setImg("vsOppImg", opp.carId);
+    $("vsOwnName").textContent = ownOnlineName();
+    $("vsOppName").textContent = opp.nickname || "相手";
+    $("vsOwnCar").textContent = selectedDef.name;
+    $("vsOppCar").textContent = oppDef ? oppDef.name : "—";
+    var ownRank = openRankInfo(openRankState.points);
+    var oppRank = openRankInfo(opp.openPts || 0);
+    $("vsOwnRank").textContent = onlineState.mode === "auto"
+      ? "RANK " + ownRank.label + " ／ PP " + own.pp : "PP " + own.pp;
+    $("vsOppRank").textContent = onlineState.mode === "auto"
+      ? "RANK " + oppRank.label + " ／ PP " + Math.round(opp.pp || 0)
+      : "PP " + Math.round(opp.pp || 0);
+    $("vsOwnPs").textContent = own.ps;
+    $("vsOppPs").textContent = opp.ps || (oppDef ? oppDef.ps : "—");
+    var scr = $("vsScr");
+    if (scr) scr.classList.add("show");
+    se("confirm");
+    if (vsTimer) clearTimeout(vsTimer);
+    vsTimer = setTimeout(hideVsScreen, 4200);
+  }
+  function hideVsScreen() {
+    var scr = $("vsScr");
+    if (scr) scr.classList.remove("show");
+    if (vsTimer) { clearTimeout(vsTimer); vsTimer = null; }
+  }
   function refreshOnlineUI() {
     if (typeof onlineState === "undefined" || !onlineState) return;
     var panel = $("onlinePanel");
     if (!panel) return;
     var connected = onlineConnected();
     var searching = onlineState.searching;
+    // screen flow: searching/connected always shows the waiting
+    // screen; otherwise home or room as chosen
+    var view = (searching || connected) ? "wait" : onlineView;
+    if (view !== "wait" && onlineView === "wait") view = "home";
+    [["onlineViewHome", "home"], ["onlineViewRoom", "room"], ["onlineViewWait", "wait"]]
+      .forEach(function (cfg) {
+        var el = $(cfg[0]);
+        if (el) el.hidden = view !== cfg[1];
+      });
+    refreshOpenRankUI();
+    var waitKicker = $("onlineWaitKicker"), waitTitle = $("onlineWaitTitle"),
+        waitSub = $("onlineWaitSub"), waitRoom = $("onlineWaitRoomState"),
+        matchBoxLabel = $("onlineMatchBoxLabel");
+    if (waitKicker) waitKicker.textContent = onlineState.mode === "room" ? "ROOM" : "OPEN MATCH";
+    if (matchBoxLabel) matchBoxLabel.textContent = onlineState.mode === "room" ? "ルーム対戦" : "オープンマッチ";
+    if (waitTitle) waitTitle.textContent = connected
+      ? "マッチングしたよ！"
+      : onlineState.mode === "room" && onlineState.roomRole === "host"
+        ? "相手の入室を待ってるよ"
+        : "相手を探してるよ";
+    if (waitSub) waitSub.textContent = connected
+      ? (onlineIsHost() ? "コース選択へ進んでね" : "最終確認で準備OKしてね")
+      : onlineState.statusText + (searching && onlineState.searchStartedAt
+          ? "（" + Math.floor((performance.now() - onlineState.searchStartedAt) / 1000) + "秒）" : "");
+    if (waitRoom) waitRoom.textContent = onlineState.mode === "room" && onlineState.roomCode
+      ? "コード " + onlineState.roomCode + " ／ " +
+        (onlineState.roomRole === "host" ? "ホスト" : "ゲスト")
+      : "オープンマッチ（ランク対象）";
+    // VS screen once per match
+    if (connected && onlineState.oppProfile && !onlineRaceActive()) {
+      var vsKey = onlineState.mode + "|" + (onlineState.oppProfile.nickname || "") +
+        "|" + onlineState.oppProfile.carId + "|" + onlineState.controlOpenAt;
+      if (vsKey !== vsShownKey) { vsShownKey = vsKey; showVsScreen(); }
+    }
+    if (!connected && !searching) vsShownKey = "";
     var st = $("onlineStatus"), stText = $("onlineStatusText");
     if (st) st.className = "onlineStatus" +
       (onlineState.status === "connected" ? " connected" :
@@ -19495,12 +20321,7 @@
     var elapsedText = elapsed >= 3 ? "（" + elapsed + "秒）" : "";
     var matchBtn = $("onlineMatchBtn"), matchState = $("onlineMatchState"),
         discBtn = $("onlineDisconnectBtn");
-    if (matchBtn) {
-      matchBtn.disabled = connected;
-      matchBtn.textContent = connected ? "接続中"
-        : searching && onlineState.mode === "auto" ? "マッチングをやめる"
-        : "相手を探す";
-    }
+    if (matchBtn) matchBtn.disabled = connected || searching;
     if (matchState) {
       matchState.textContent = connected && onlineState.mode === "auto"
         ? "相手が見つかったよ（" + (onlineIsHost() ? "ホスト" : "ゲスト") + "）"
@@ -19509,7 +20330,7 @@
             (elapsed >= 25 ? " 友達もオンライン対戦を選んでるか確認してね" : "")
         : onlineState.status === "error" && onlineState.mode === "auto"
           ? onlineState.statusText
-        : "オンライン対戦を選ぶと自動で相手を探すよ";
+        : "オープンマッチで相手を探すよ";
     }
     // Room-code box.
     var createBtn = $("onlineRoomCreateBtn"), joinBtn = $("onlineRoomJoinBtn"),
@@ -19519,7 +20340,7 @@
     if (codeWrap) codeWrap.hidden = !roomActive;
     if (codeText && roomActive) codeText.textContent = onlineState.roomCode;
     var copyBtn = $("onlineRoomCopyBtn");
-    if (copyBtn) copyBtn.disabled = !roomActive || !onlineState.roomCode;
+    if (copyBtn) { copyBtn.disabled = !roomActive || !onlineState.roomCode; copyBtn.hidden = !roomActive; }
     if (createBtn) {
       createBtn.disabled = connected;
       createBtn.textContent = searching && onlineState.mode === "room" &&
@@ -19538,7 +20359,7 @@
           ? onlineState.statusText + "…" + elapsedText
         : onlineState.status === "error" && onlineState.mode === "room"
           ? onlineState.statusText
-        : "コードを作って友達に教えてね。入る人はコードを入力してね";
+        : "コードを作って友達に教えてね";
     }
     if (discBtn) discBtn.disabled = !searching && !connected && !onlineState.peer && !onlineState.mqtt;
     var own = onlineProfile();
@@ -19555,14 +20376,16 @@
     if (ownWho) ownWho.textContent = ownOnlineName();
     if (oppWho) oppWho.textContent = onlineOppName();
     if (ownCar) ownCar.textContent = selectedDef.name;
-    if (ownMeta) ownMeta.textContent = "あなた ／ PP " + own.pp + " ／ " +
+    if (ownMeta) ownMeta.textContent = "あなた ／ PP " + own.pp +
+      (onlineState.mode === "auto" ? " ／ RANK " + openRankInfo(openRankState.points).label : "") + " ／ " +
       (onlineState.role === "host" ? "ホスト" : onlineState.role === "guest" ? "ゲスト" : "未接続") +
       (onlineState.ownReady ? " ／ 準備OK" : "");
     if (ownCard) ownCard.classList.toggle("ready", !!onlineState.ownReady);
     if (onlineState.oppProfile) {
       var oppDef = carById(onlineState.oppProfile.carId);
       if (oppCar) oppCar.textContent = oppDef ? oppDef.name : "相手";
-      if (oppMeta) oppMeta.textContent = "相手 ／ PP " + Math.round(onlineState.oppProfile.pp || 0) + " ／ " +
+      if (oppMeta) oppMeta.textContent = "相手 ／ PP " + Math.round(onlineState.oppProfile.pp || 0) +
+        (onlineState.mode === "auto" ? " ／ RANK " + openRankInfo(onlineState.oppProfile.openPts || 0).label : "") + " ／ " +
         (onlineState.oppReady ? "準備OK" : "準備待ち");
     } else if (searching && onlineState.control && onlineState.control.open) {
       // Transport is up (direct or relay) and only the greeting
@@ -19577,7 +20400,7 @@
           onlineState.roomRole === "host"
         ? "コードを友達に教えてね"
         : onlineState.status === "waiting" ? "誰かが来るのを待ってるよ"
-        : "自動で相手を探すよ";
+        : "相手を探してるよ";
     }
     if (oppCard) oppCard.classList.toggle("ready", !!onlineState.oppReady);
     if (note) {
@@ -19585,7 +20408,9 @@
         ? onlineIsHost()
           ? "接続できたよ。コース選択へ進んで、相手の準備OKを待って対戦開始してね。"
           : "接続できたよ。最終確認で準備OKしてね。コースはホストが決めるよ。"
-        : "自動マッチングか、ルームコードで友達と1対1。先に待ってた人（コードを作った人）がホストで、コース・周回数・時間帯を決めるよ。直接つながれない回線では自動で中継モードになるよ。報酬・ランクの対象外。";
+        : onlineState.mode === "auto"
+          ? "オープンマッチは勝敗で専用ランク（C-〜SP）が動くよ。先に待ってた人がホストで、コースと時間帯を決めるよ。直接つながれない回線では自動で中継モードになるよ。"
+          : "ルーム対戦はランク対象外だよ。コードを作った人がホストで、コースと時間帯を決めるよ。直接つながれない回線では自動で中継モードになるよ。";
     }
     var tcBtn = $("toCourseBtn");
     if (tcBtn && onlineOn()) tcBtn.textContent = onlineNextLabel();
@@ -22173,15 +22998,34 @@
   }
   $("onlineMatchBtn").addEventListener("click", function () {
     ensureAudio();
-    if (onlineConnected()) return;
-    if (onlineState.searching && onlineState.mode === "auto") {
-      se("back");
-      onlineDisconnect("オンライン対戦を切断しました", false);
-    } else {
-      se("confirm");
-      startOnlineMatchmaking();
-    }
+    if (onlineConnected() || onlineState.searching) return;
+    se("confirm");
+    setOnlineView("wait");
+    startOnlineMatchmaking();
   });
+  $("onlineRoomEnterBtn").addEventListener("click", function () {
+    ensureAudio(); se("confirm"); setOnlineView("room");
+  });
+  $("onlineRoomBackBtn").addEventListener("click", function () {
+    ensureAudio(); se("back"); setOnlineView("home");
+  });
+  $("onlineBackBtn").addEventListener("click", function () {
+    ensureAudio(); se("back");
+    var normal = document.querySelector('#modeSeg button[data-mode="normal"]');
+    if (normal) normal.click();
+  });
+  $("onlineCancelBtn").addEventListener("click", function () {
+    ensureAudio(); se("back");
+    onlineDisconnect("オンライン対戦をキャンセルしました", false);
+    setOnlineView("home");
+  });
+  $("onlineGarageBtn2").addEventListener("click", function () {
+    ensureAudio();
+    garageDef = selectedDef;
+    renderGarage("");
+    openFacility(garageScr);
+  });
+  $("vsScr").addEventListener("click", function () { hideVsScreen(); });
   $("onlineRoomCreateBtn").addEventListener("click", function () {
     ensureAudio();
     if (onlineConnected()) return;
@@ -22191,6 +23035,7 @@
       onlineDisconnect("ルームを閉じました", false);
     } else {
       se("confirm");
+      setOnlineView("wait");
       startOnlineRoomCreate();
     }
   });
@@ -22213,6 +23058,7 @@
       return;
     }
     se("confirm");
+    setOnlineView("wait");
     startOnlineRoomJoin(code);
   });
   (function wireRoomInput() {
@@ -22483,11 +23329,12 @@
     // timing (curLap / bestLap) keeps working off the same
     // crossing logic. A sprint course is point-to-point, so even
     // a free run there is one run to the goal and then it ends.
-    race.totalLaps = trackOpen() ? 1 : freeRunOn() ? Infinity : settings.laps;
+    race.totalLaps = 1; // every course is a point-to-point sprint
     race._storyRewarded = false;
     race._questRewarded = false;
     race._careerRewarded = false;
     race._resultsDone = false;
+    race._openRankAwarded = false;
     race.careerRaceId = careerOn() ? careerState.selected : null;
     race.storyChapterIdx = storyOn() ? clamp(storyState.chapter || 0, 0, STORY_CHAPTERS.length - 1) : null;
     race._storyDlgShown = false;
@@ -22503,7 +23350,7 @@
     function addRow(label, def) {
       var row = document.createElement("div");
       row.className = "loadRow";
-      row.innerHTML = "<span>" + label + "</span><span class=\"st num\">待機中</span>";
+      row.innerHTML = "<span>" + escHtml(label) + "</span><span class=\"st num\">待機中</span>";
       rowsEl.appendChild(row);
       if (def) rowByDef[def.id] = row;
       return row;
@@ -22522,7 +23369,7 @@
       onlineRow.className = "loadRow done";
     } else if (plan.story) {
       plan.slots.forEach(function (sl) {
-        var r = addRow((sl.boss ? "ラスボス " : "") + sl.name + "（" + sl.title + "） — " + sl.def.name, sl.def);
+        var r = addRow((sl.boss ? "" : "") + sl.name + "（" + sl.title + "） — " + sl.def.name, sl.def);
         r.querySelector(".st").textContent = sl.boss ? "BOSS" : "STORY";
       });
     } else {
@@ -22697,7 +23544,8 @@
       e.title = slot.title || null;
       e.skill = (0.90 + Math.random() * 0.045) * (1 - i * 0.006);
       e.cornerCaution = 0.94 + Math.random() * 0.04;
-      e.latBias = (Math.random() - 0.5) * 2.6;
+        e.latBias = (Math.random() - 0.5) * 2.6;
+      e.branchPref = Math.random() < 0.42;
       if (!storyOn() && !deathmatchOn() && settings.diff === 2) {
         // ハード: simply very skilled — near-max skill, late
         // braking, true racing line, but always clean.
@@ -22869,6 +23717,7 @@
         if (e.maxDist < target) e.maxDist = target;
         e.finished = true;
         e.finishTime = race.time;
+        e.bestLap = race.time;
         e.finishOrder = ++race.finishCount;
         if (e.isPlayer) {
           // Race over: hide every piece of race UI, banner included.
@@ -22927,6 +23776,18 @@
     if (online && onlineState.disconnected && !(onlineState.remoteEntry && onlineState.remoteEntry.finished)) {
       conds.push({ label: "相手が切断（DNF）", done: true });
     }
+    if (online && onlineState.mode === "auto" && !race._openRankAwarded) {
+      race._openRankAwarded = true;
+      var oppPts = onlineState.oppProfile ? onlineState.oppProfile.openPts : null;
+      var orr = awardOpenRank(race.playerPos === 1, oppPts);
+      conds.push({ label: "オープンマッチランク " + orr.before.label + " → " + orr.after.label +
+        "（" + (orr.delta >= 0 ? "+" : "") + orr.delta + "pt）" +
+        (orr.promoted ? " ランクアップ！" : orr.demoted ? " ランクダウン" : ""),
+        done: race.playerPos === 1 });
+      refreshOpenRankUI();
+    } else if (online && onlineState.mode === "room") {
+      conds.push({ label: "ルーム対戦（ランク対象外）", done: true });
+    }
     if ((qs2.perfect || 0) > 0) conds.push({ label: "パーフェクトニトロ：" + qs2.perfect + "回", done: true });
     if ((qs2.shock || 0) > 0) conds.push({ label: "ショックウェーブ：" + qs2.shock + "回", done: true });
     if (questOn()) {
@@ -22945,7 +23806,7 @@
       var rivalIdx = -1;
       sorted.forEach(function (e2, i2) { if (e2.storyRival) rivalIdx = i2; });
       var chC = STORY_CHAPTERS[race.storyChapterIdx || 0];
-      conds.push({ label: (chC.rival.boss ? "ラスボス " : "") + chC.rival.name + " に勝利",
+      conds.push({ label: chC.rival.name + " に勝利",
         done: rivalIdx >= 0 && race.playerPos < rivalIdx + 1 });
     }
     $("resCondList").innerHTML = conds.map(function (c) {
@@ -22972,14 +23833,13 @@
       } else if (e.onlineDisconnected) {
         timeTxt = "DNF";
       } else {
-        var lapDown = race.totalLaps - e.lap;
-        timeTxt = lapDown > 0 ? "+" + lapDown + " LAP" : "+" + ((sorted[0].dist - e.dist) / clamp(e.speed, 9, 50)).toFixed(1);
+        timeTxt = "+" + ((sorted[0].dist - e.dist) / clamp(e.speed, 9, 50)).toFixed(1);
       }
       var tr = document.createElement("tr");
       if (e.isPlayer) tr.className = "me";
       var tuneCell = "";
       if (e.boss) {
-        tuneCell += "<div style=\"font-size:11px; color:#e0aaff; margin-top:2px;\">ラスボス — " + (e.title || "") + "</div>";
+        tuneCell += "<div style=\"font-size:11px; color:#e0aaff; margin-top:2px;\">" + (e.title || "") + "</div>";
       }
       if (e.gentleman) {
         tuneCell += "<div style=\"font-size:11px; color:#7fd8a4; margin-top:2px;\">ジェントルマンライセンス — スポーツマンシップでクリーンに走行</div>";
@@ -22992,7 +23852,7 @@
         tuneCell += "<div style=\"font-size:11px; color:var(--accent); margin-top:2px;\">チューン済：" +
           rivalTuneLabel(e.def.tuneLevels) + " ／ PP " + Math.round(e.def.pp) + "</div>";
       }
-      tr.innerHTML = "<td class=\"num\">" + (i + 1) + "</td><td>" + e.name +
+      tr.innerHTML = "<td class=\"num\">" + (i + 1) + "</td><td>" + escHtml(e.name) +
         "</td><td>" + e.def.name + tuneCell + "</td><td class=\"r num\">" + fmtTime(e.bestLap) +
         "</td><td class=\"r num\">" + timeTxt + "</td>";
       tb.appendChild(tr);
@@ -23000,12 +23860,12 @@
     var earned = free || online ? 0 : (CREDITS_BY_POS[race.playerPos - 1] || 0);
     // reward celebration level: any payout gets a small cracker;
     // quest clears / new career flags / a win go bigger; all
-    // quests, a promotion or beating the boss gets the full show
+    // quests, a promotion or beating Tatuto gets the full show
     var celebLevel = earned > 0 ? 1 : 0;
     if (!free && race.playerPos === 1) celebLevel = Math.max(celebLevel, 2);
     // Story: finishing ahead of the chapter rival clears the
     // chapter and unlocks the next. First clears pay the full
-    // chapter reward; beating the last boss taosuto awards his
+    // chapter reward; beating Tatuto awards his
     // exclusive Skyline GT-R R32 (the reward car) plus A tokens.
     // Repeat wins pay a quarter of the credits (boss: +1 A).
     var storyNote = "", storyWon = false;
@@ -23028,7 +23888,7 @@
           storyCleared = true;
           earned += chR.reward.credits;
           grantATokens(chR.reward.a);
-          storyNote = "ラスボス撃破：Skyline GT-R R32 入手 ＋" +
+          storyNote = "Tatutoに勝利：Skyline GT-R R32 入手 ＋" +
             chR.reward.credits.toLocaleString() + " Cr. ＋Aトークン" + chR.reward.a;
         } else if (firstClear) {
           if (chR.rival.boss) storyCleared = true;
@@ -24508,3 +25368,5 @@
   })();
 })();
     </script>
+  </body>
+</html>
