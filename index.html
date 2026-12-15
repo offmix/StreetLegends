@@ -2322,6 +2322,16 @@
       }
       #prefWipe:hover { background:rgba(232,52,28,.18); color:#ffb3a8; }
       #prefWipe:focus-visible { outline:none; box-shadow:0 0 0 2px #fff; }
+      .prefDataBtns { display:flex; gap:8px; }
+      .prefDataBtn {
+        flex:1; min-height:46px; padding:9px 10px; border-radius:6px; cursor:pointer;
+        border:1px solid rgba(155,234,255,.6); background:rgba(0,180,216,.14);
+        color:#dff8ff; font:inherit; font-size:13.5px;
+      }
+      .prefDataBtn:hover { background:rgba(0,180,216,.28); }
+      .prefDataBtn:focus-visible { outline:none; box-shadow:0 0 0 2px #fff; }
+      #prefDataStatus { font-size:11.5px; line-height:1.55; color:#9fd0ff; min-height:1.55em; }
+      .prefRowStack .prefLabel span { white-space:normal; overflow-wrap:anywhere; }
 
       /* pause (Esc): sidebar sliding in from the right */
       #pauseScr {
@@ -3734,6 +3744,84 @@
         .onlineVsMark { font-size:17px; }
         .onlineNote { font-size:11.5px; }
       }
+      /* Online lobby split: matching information on the LEFT,
+         every control (nickname / match / room / car / disconnect /
+         proceed) on the RIGHT, so the eye never has to hunt across
+         the panel. The proceed button itself is moved into the
+         right column by refreshDiff while online is selected. */
+      .homeRacePanel:has(.onlinePanel:not([hidden])) .raceStepNav { display:none; }
+      .onlinePanel { flex:1 1 auto; min-height:0; overflow:hidden; display:flex; flex-direction:column; }
+      .onlinePanel[hidden] { display:none; }
+      .onlineHead { flex:none; }
+      .onlineLayout {
+        flex:1; min-height:0; display:grid; gap:14px; margin-top:10px;
+        grid-template-columns:minmax(0,1.35fr) minmax(300px,380px);
+      }
+      .onlineInfo, .onlineActions {
+        min-height:0; overflow-y:auto; touch-action:pan-y;
+        overscroll-behavior:contain; scrollbar-width:thin; padding-right:2px;
+      }
+      .onlineActions { display:flex; flex-direction:column; gap:10px; }
+      .onlineInfoGrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+      .onlineActionBox {
+        background:rgba(0,0,0,.48); border:1px solid rgba(255,255,255,.2);
+        padding:10px 12px; min-width:0;
+      }
+      .onlineActionBox .onlineBtn { width:100%; }
+      .onlineActionBox .onlineGhost { width:100%; }
+      .onlineRoomBtnRow { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+      .onlineRoomBtnRow .onlineGhost { width:auto; }
+      .onlineRoomJoinStack { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+      .onlineRoomJoinStack .onlineRoomInput { flex:none; width:100%; }
+      .onlineNickInput {
+        width:100%; min-height:50px; padding:9px 12px; font:inherit; font-size:18px;
+        color:#fff; background:rgba(0,0,0,.55);
+        border:1px solid rgba(255,214,10,.65); border-radius:0;
+        clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);
+      }
+      .onlineNickInput::placeholder { font-size:14px; color:rgba(216,244,255,.55); }
+      .onlineNickInput:focus-visible { outline:none; box-shadow:inset 0 0 0 2px #ffd60a; }
+      .onlineNickHint { font-size:11.5px; line-height:1.55; color:#c9ecff; margin-top:7px; }
+      .onlineSubActions { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
+      .onlineSubActions .onlineGhost { width:100%; }
+      .onlineNextSlot {
+        margin-top:auto; position:sticky; bottom:0; z-index:2; padding-top:16px;
+        background:linear-gradient(180deg,rgba(3,20,42,0),rgba(3,20,42,.97) 30%);
+      }
+      .onlineNextSlot .raceNextBtn {
+        width:100%; min-height:62px; padding:12px 18px; font-size:19px;
+        line-height:1.35; white-space:normal;
+      }
+      .onlineDriver .odWho {
+        font-size:16px; letter-spacing:.02em; color:#fff; font-weight:600;
+        white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      }
+      .onlineMatchState { font-size:14.5px; }
+      @media (max-width:980px){
+        .onlineLayout { grid-template-columns:minmax(0,1fr) 300px; gap:10px; }
+        .onlineInfoGrid { grid-template-columns:minmax(0,1fr); }
+      }
+      @media (max-width:700px){
+        .onlinePanel { padding:10px 18px; }
+        .onlineLayout {
+          display:flex; flex-direction:column; gap:10px;
+          overflow-y:auto; touch-action:pan-y; overscroll-behavior:contain;
+        }
+        .onlineInfo, .onlineActions { overflow:visible; flex:none; padding-right:0; }
+        .onlineActions { order:-1; }
+        .onlineNextSlot { margin-top:0; }
+        .onlineNextSlot .raceNextBtn { min-height:56px; font-size:17px; }
+        .onlineNickInput { min-height:48px; font-size:17px; }
+      }
+      @media (max-height:840px) and (min-width:701px){
+        .onlineActions { gap:8px; }
+        .onlineActionBox { padding:8px 11px; }
+        .onlineNickInput { min-height:44px; font-size:16px; }
+        .onlineNickHint { font-size:11px; margin-top:5px; }
+        .onlineActions .onlineBtn, .onlineActions .onlineGhost,
+        .onlineActions .onlineRoomInput { min-height:42px; }
+        .onlineNextSlot .raceNextBtn { min-height:54px; font-size:17px; }
+      }
     </style>
   </head>
   <body>
@@ -3801,6 +3889,15 @@
                 </div>
               </div>
               <div class="prefSpacer"></div>
+              <div class="prefRow prefRowStack">
+                <div class="prefLabel"><b>セーブデータ（JSON）</b><span>書き出しでバックアップ／読み込みで復元（今のデータに上書き）</span></div>
+                <div class="prefDataBtns">
+                  <button class="prefDataBtn" id="prefExport" type="button">JSONを書き出す</button>
+                  <button class="prefDataBtn" id="prefImport" type="button">JSONを読み込む</button>
+                </div>
+                <input type="file" id="prefImportFile" accept=".json,application/json" hidden aria-label="読み込むJSONファイル">
+                <div id="prefDataStatus" role="status" aria-live="polite"></div>
+              </div>
               <div class="prefRow">
                 <div class="prefLabel"><b>セーブデータ</b><span>消すと最初からやり直し</span></div>
                 <button id="prefWipe" type="button">セーブを消す</button>
@@ -3956,55 +4053,75 @@
               <div class="onlineTitle">オンライン対戦</div>
               <div class="onlineStatus" id="onlineStatus" role="status"><span class="onlineDot" aria-hidden="true"></span><span id="onlineStatusText">未接続</span></div>
             </div>
-            <div class="onlineGrid">
-              <div class="onlineBox onlineMatchBox">
-                <div class="onlineBoxLabel">自動マッチング</div>
-                <div class="onlineRow">
-                  <span class="onlineMatchState" id="onlineMatchState">オンライン対戦を選ぶと自動で相手を探すよ</span>
+            <div class="onlineLayout">
+              <div class="onlineInfo">
+                <div class="onlineInfoGrid">
+                  <div class="onlineBox">
+                    <div class="onlineBoxLabel">自動マッチング</div>
+                    <div class="onlineMatchState" id="onlineMatchState">オンライン対戦を選ぶと自動で相手を探すよ</div>
+                  </div>
+                  <div class="onlineBox">
+                    <div class="onlineBoxLabel">ルームコード（友達と対戦）</div>
+                    <span class="onlineRoomCodeWrap" id="onlineRoomCodeWrap" hidden>
+                      <span class="onlineRoomCodeLabel">コード</span>
+                      <span class="onlineRoomCode" id="onlineRoomCodeText">------</span>
+                    </span>
+                    <div class="onlineRoomState" id="onlineRoomState">コードを作って友達に教えてね。入る人はコードを入力してね</div>
+                  </div>
+                </div>
+                <div class="onlineVs">
+                  <div class="onlineDriver" id="onlineOwnCard">
+                    <div class="odWho" id="onlineOwnWho">あなた</div>
+                    <div class="odCar" id="onlineOwnCar">—</div>
+                    <div class="odMeta" id="onlineOwnMeta">—</div>
+                  </div>
+                  <div class="onlineVsMark" aria-hidden="true">VS</div>
+                  <div class="onlineDriver" id="onlineOppCard">
+                    <div class="odWho" id="onlineOppWho">相手</div>
+                    <div class="odCar" id="onlineOppCar">接続待ち</div>
+                    <div class="odMeta" id="onlineOppMeta">自動で相手を探すよ</div>
+                  </div>
+                </div>
+                <div class="onlineDiag" id="onlineDiag" aria-live="polite">
+                  <div class="onlineDiagTitle">接続診断（どこで止まってるか分かるよ）</div>
+                  <div class="onlineDiagGrid" id="onlineDiagGrid"></div>
+                </div>
+                <div class="onlineFoot">
+                  <div class="onlineNote" id="onlineNote">自動マッチングか、ルームコードで友達と1対1。先に待ってた人（コードを作った人）がホストで、コース・周回数・時間帯を決めるよ。直接つながれない回線では自動で中継モードになるよ。報酬・ランクの対象外。</div>
+                </div>
+              </div>
+              <div class="onlineActions">
+                <div class="onlineActionBox">
+                  <div class="onlineBoxLabel"><label for="onlineNickname">ニックネーム（オンライン対戦だけ）</label></div>
+                  <input class="onlineNickInput" id="onlineNickname" type="text"
+                    autocomplete="off" autocapitalize="off" spellcheck="false"
+                    maxlength="16" placeholder="ニックネームを入力">
+                  <div class="onlineNickHint">相手の画面・順位表・結果に表示されるよ。毎回変更できて、前回の名前を覚えてるよ。空欄なら「あなた」と表示されるよ。</div>
+                </div>
+                <div class="onlineActionBox">
+                  <div class="onlineBoxLabel">自動マッチング</div>
                   <button class="onlineBtn" id="onlineMatchBtn" type="button">相手を探す</button>
                 </div>
-              </div>
-              <div class="onlineBox onlineRoomBox">
-                <div class="onlineBoxLabel">ルームコード（友達と対戦）</div>
-                <div class="onlineRow">
-                  <button class="onlineBtn" id="onlineRoomCreateBtn" type="button">ルームを作る</button>
-                  <span class="onlineRoomCodeWrap" id="onlineRoomCodeWrap" hidden>
-                    <span class="onlineRoomCodeLabel">コード</span>
-                    <span class="onlineRoomCode" id="onlineRoomCodeText">------</span>
-                    <button class="onlineGhost onlineCopyBtn" id="onlineRoomCopyBtn" type="button">コピー</button>
-                  </span>
+                <div class="onlineActionBox">
+                  <div class="onlineBoxLabel">ルームコード（友達と対戦）</div>
+                  <div class="onlineRoomBtnRow">
+                    <button class="onlineBtn" id="onlineRoomCreateBtn" type="button">ルームを作る</button>
+                    <button class="onlineGhost onlineCopyBtn" id="onlineRoomCopyBtn" type="button" disabled>コピー</button>
+                  </div>
+                  <div class="onlineRoomJoinStack">
+                    <input class="onlineRoomInput" id="onlineRoomInput" type="text"
+                      inputmode="text" autocomplete="off" autocapitalize="characters"
+                      spellcheck="false" maxlength="6" placeholder="コードを入力"
+                      aria-label="ルームコード">
+                    <button class="onlineBtn" id="onlineRoomJoinBtn" type="button">コードで入る</button>
+                  </div>
                 </div>
-                <div class="onlineRow onlineRoomJoinRow">
-                  <input class="onlineRoomInput" id="onlineRoomInput" type="text"
-                    inputmode="text" autocomplete="off" autocapitalize="characters"
-                    spellcheck="false" maxlength="6" placeholder="コードを入力"
-                    aria-label="ルームコード">
-                  <button class="onlineBtn" id="onlineRoomJoinBtn" type="button">コードで入る</button>
+                <div class="onlineSubActions">
+                  <button class="onlineGhost" id="onlineGarageBtn" type="button">車を変更</button>
+                  <button class="onlineGhost" id="onlineDisconnectBtn" type="button" disabled>切断</button>
                 </div>
-                <div class="onlineRoomState" id="onlineRoomState">コードを作って友達に教えてね。入る人はコードを入力してね</div>
+                <div class="onlineNextSlot" id="onlineNextSlot"></div>
               </div>
-            </div>
-            <div class="onlineVs">
-              <div class="onlineDriver" id="onlineOwnCard">
-                <div class="odWho">あなた</div>
-                <div class="odCar" id="onlineOwnCar">—</div>
-                <div class="odMeta" id="onlineOwnMeta">—</div>
-              </div>
-              <div class="onlineVsMark" aria-hidden="true">VS</div>
-              <div class="onlineDriver" id="onlineOppCard">
-                <div class="odWho">相手</div>
-                <div class="odCar" id="onlineOppCar">接続待ち</div>
-                <div class="odMeta" id="onlineOppMeta">自動で相手を探すよ</div>
-              </div>
-            </div>
-            <div class="onlineDiag" id="onlineDiag" aria-live="polite">
-              <div class="onlineDiagTitle">接続診断（どこで止まってるか分かるよ）</div>
-              <div class="onlineDiagGrid" id="onlineDiagGrid"></div>
-            </div>
-            <div class="onlineFoot">
-              <div class="onlineNote" id="onlineNote">自動マッチングか、ルームコードで友達と1対1。先に待ってた人（コードを作った人）がホストで、コース・周回数・時間帯を決めるよ。直接つながれない回線では自動で中継モードになるよ。報酬・ランクの対象外。</div>
-              <button class="onlineGhost" id="onlineGarageBtn" type="button">車を変更</button>
-              <button class="onlineGhost" id="onlineDisconnectBtn" type="button" disabled>切断</button>
             </div>
           </div>
           <div class="raceStepNav"><button class="raceNextBtn" id="toCourseBtn" type="button">コース選択へ</button></div>
@@ -4494,7 +4611,7 @@
       <div id="onlineHud" class="hudPlate" hidden>
         <div class="ohTitle">ONLINE 1 VS 1</div>
         <div class="ohRow"><span id="onlineHudState">接続中</span><span class="num" id="onlineHudPing">-- ms</span></div>
-        <div class="ohRow"><span>相手との差</span><span class="num" id="onlineHudGap">—</span></div>
+        <div class="ohRow"><span id="onlineHudGapLabel">相手との差</span><span class="num" id="onlineHudGap">—</span></div>
       </div>
       <div id="nitroBox" class="hudPlate" aria-hidden="true">
         <div id="nitroLabel">NITRO</div>
@@ -5136,7 +5253,20 @@
   // pixel ratio capped at 1.0, 768px shadows refreshed on
   // alternate frames, half-rate mirror, 185 m scenery cull radius (offset ahead of the car while racing — see the frame loop).
   var prefs = { autoCam: true, brightness: 1, se: true,
-    qualityHome: "mid", qualityRace: "mid", mirror: true, camMode: 0 };
+    qualityHome: "mid", qualityRace: "mid", mirror: true, camMode: 0,
+    onlineNickname: "" };
+  // Online-only nickname: editable on the online lobby every time,
+  // remembered in the save between sessions. Sanitised hard (no
+  // markup characters, max 16 characters) because it is shown on
+  // the OPPONENT's screen too — lobby cards, tower, results.
+  function cleanOnlineNickname(v) {
+    var t = String(v == null ? "" : v)
+      .replace(/[<>&"'`\\]/g, "")
+      .replace(/[\u0000-\u001f\u007f]/g, " ")
+      .replace(/\s+/g, " ").trim();
+    return Array.from(t).slice(0, 16).join("");
+  }
+  function ownOnlineName() { return prefs.onlineNickname || "あなた"; }
   var QUALITY_DEFS = {
     low:   { pixel: 0.75, floor: 0.5, shadow: 384,  shadowEvery: 4, mirrorEvery: 4, mirrorCap: 320, cull: 145 },
     mid:   { pixel: 1.0,  floor: 0.6, shadow: 768,  shadowEvery: 2, mirrorEvery: 2, mirrorCap: 512, cull: 185 },
@@ -5604,15 +5734,13 @@
   var SAVE_KEY = "streetlegends-save-v1";
   var _saveTimer = null;
   var saveWiped = false; // set by セーブを消す so the reload cannot re-save
-  function saveGame() {
-    if (saveWiped) return;
-    try {
+  function buildSaveData() {
       var tune = {}, custom = {};
       CARS.forEach(function (def) {
         if (def._tune) tune[def.id] = def._tune;
         if (def._custom) custom[def.id] = def._custom;
       });
-      var data = {
+      return {
         v: 1, wallet: wallet, aTokens: aTokens, ownedCars: ownedCars, guideDone: guideDone,
         freeGuidePending: freeGuidePending, questPending: questPending, questClearedDay: questClearedDay, partStock: partStock,
         blueprintStock: blueprintStock, storyCleared: storyCleared, storyState: storyState,
@@ -5624,7 +5752,11 @@
         wheelColorOwned: (typeof wheelColorOwnedGlobal !== "undefined" ? wheelColorOwnedGlobal : {}),
         wheelFull: wheelFullMeasured
       };
-      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+  }
+  function saveGame() {
+    if (saveWiped) return;
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(buildSaveData()));
     } catch (e) { /* storage unavailable: session-only */ }
   }
   function scheduleSave() {
@@ -14030,7 +14162,7 @@
       }
       rows += '<div class="trow' + (e.isPlayer ? " me" : "") + (i === 0 ? " leader" : "") + '">' +
         '<span class="tp num">' + (i + 1) + '</span>' +
-        '<span class="tn">' + (e.isPlayer ? "あなた" : e.name + (e.remote ? "（P2P）" : "") + (e.boss ? "（ラスボス）" : "") + (e.gentleman ? "（G）" : "") + (e.def.tunedRival ? "（チューン）" : "")) + '</span>' +
+        '<span class="tn">' + (e.isPlayer ? e.name : e.name + (e.remote ? "（P2P）" : "") + (e.boss ? "（ラスボス）" : "") + (e.gentleman ? "（G）" : "") + (e.def.tunedRival ? "（チューン）" : "")) + '</span>' +
         '<span class="tg num">' + gap + '</span></div>';
     });
     towerEl.innerHTML = rows;
@@ -14309,6 +14441,15 @@
     if (op) { op.hidden = !online; if (online && typeof refreshOnlineUI === "function") refreshOnlineUI(); }
     var tcBtn = $("toCourseBtn");
     if (tcBtn) tcBtn.textContent = story ? "会話へ進む" : career ? "最終確認へ" : online ? onlineNextLabel() : free ? "コース選択へ" : "ランダムコースへ";
+    // Online lobby layout: information left, controls right — the
+    // proceed button lives at the bottom of the right column while
+    // online is selected, and returns to the bottom nav otherwise.
+    var nextSlot = $("onlineNextSlot");
+    var navSlot = document.querySelector("#raceStepMode .raceStepNav");
+    if (tcBtn && nextSlot && navSlot) {
+      var dest = online ? nextSlot : navSlot;
+      if (tcBtn.parentElement !== dest) dest.appendChild(tcBtn);
+    }
     // Quester cleared today: mark the card and dim the proceed
     // button (the click handlers below enforce the lock).
     var questLocked = questClearedToday();
@@ -18735,6 +18876,9 @@
       if (QUALITY_DEFS[d.prefs.qualityHome]) prefs.qualityHome = d.prefs.qualityHome;
       if (QUALITY_DEFS[d.prefs.qualityRace]) prefs.qualityRace = d.prefs.qualityRace;
       prefs.mirror = d.prefs.mirror !== false;
+      if (typeof d.prefs.onlineNickname === "string") {
+        prefs.onlineNickname = cleanOnlineNickname(d.prefs.onlineNickname);
+      }
       if (typeof d.prefs.camMode === "number") {
         prefs.camMode = clamp(Math.round(d.prefs.camMode), 0, 2);
       }
@@ -18854,6 +18998,9 @@
       rankState.points = Math.max(1000, num(d.rankState.points, 1000));
       rankState.rewardedTier = clamp(num(d.rankState.rewardedTier, 0), 0, 23);
     }
+    if (typeof d.onlineNickname === "string" && !prefs.onlineNickname) {
+      prefs.onlineNickname = cleanOnlineNickname(d.onlineNickname);
+    }
     if (typeof d.curTrack === "string" && TRACK_DEFS[d.curTrack]) curTrack = d.curTrack;
     if (careerOn()) {
       var cr = careerRaceById(careerState.selected);
@@ -18943,7 +19090,7 @@
     generation: 0, attemptTimer: null, peerTimer: null,
     retryTimer: null, openTimer: null, lockTimer: null,
     oppProfile: null, ownReady: false, oppReady: false,
-    readyPerfSig: "", lastProfileSig: "", lastSetupSig: "",
+    readyPerfSig: "", lastProfileSig: "", lastPerfSig: "", lastSetupSig: "",
     raceId: "", localGridReady: false, oppGridReady: false,
     countdownSent: false, countdownTimer: null, pendingCountdownAt: 0,
     pingMs: null, lastPingAt: 0, lastPongAt: 0, lastHelloAt: 0,
@@ -19188,7 +19335,8 @@
     var tune = {};
     TUNE_PARTS.forEach(function (p) { tune[p.id] = clamp(Math.round(ts.on[p.id] || 0), 0, p.max); });
     return {
-      v: ONLINE_VERSION, carId: def.id, pp: Math.round(tunedSpec(def).pp),
+      v: ONLINE_VERSION, nickname: prefs.onlineNickname || "",
+      carId: def.id, pp: Math.round(tunedSpec(def).pp),
       tune: tune,
       custom: {
         color: typeof cs.color === "number" ? cs.color : null,
@@ -19240,7 +19388,8 @@
       });
     }
     var clean = {
-      v: ONLINE_VERSION, carId: def.id, tune: tune,
+      v: ONLINE_VERSION, nickname: cleanOnlineNickname(p.nickname),
+      carId: def.id, tune: tune,
       custom: {
         color: hexOrNull(c.color),
         wing: wingById(c.wing) ? c.wing : null,
@@ -19265,11 +19414,18 @@
   function onlineProfileLabel(p) {
     if (!p) return "接続待ち";
     var def = carById(p.carId);
-    return def ? def.name + " ／ PP " + Math.round(p.pp || specFromLevels(def, p.tune).pp) : "接続待ち";
+    if (!def) return "接続待ち";
+    return (p.nickname ? p.nickname + " ／ " : "") + def.name +
+      " ／ PP " + Math.round(p.pp || specFromLevels(def, p.tune).pp);
   }
   function onlineOpponentLabel() {
     if (typeof onlineState === "undefined" || !onlineState || !onlineState.oppProfile) return "相手の接続待ち";
-    return "相手：" + onlineProfileLabel(onlineState.oppProfile);
+    var p = onlineState.oppProfile;
+    return p.nickname ? onlineProfileLabel(p) : "相手：" + onlineProfileLabel(p);
+  }
+  function onlineOppName() {
+    return (typeof onlineState !== "undefined" && onlineState &&
+      onlineState.oppProfile && onlineState.oppProfile.nickname) || "相手";
   }
   function onlineSetup() {
     return {
@@ -19360,8 +19516,10 @@
         codeWrap = $("onlineRoomCodeWrap"), codeText = $("onlineRoomCodeText"),
         roomState = $("onlineRoomState"), roomInput = $("onlineRoomInput");
     var roomActive = onlineState.mode === "room" && (searching || connected);
-    if (codeWrap) codeWrap.hidden = !(roomActive && onlineState.roomRole === "host");
+    if (codeWrap) codeWrap.hidden = !roomActive;
     if (codeText && roomActive) codeText.textContent = onlineState.roomCode;
+    var copyBtn = $("onlineRoomCopyBtn");
+    if (copyBtn) copyBtn.disabled = !roomActive || !onlineState.roomCode;
     if (createBtn) {
       createBtn.disabled = connected;
       createBtn.textContent = searching && onlineState.mode === "room" &&
@@ -19388,15 +19546,23 @@
         oppCar = $("onlineOppCar"), oppMeta = $("onlineOppMeta"),
         ownCard = $("onlineOwnCard"), oppCard = $("onlineOppCard"),
         note = $("onlineNote");
+    var nickInput = $("onlineNickname");
+    if (nickInput && document.activeElement !== nickInput &&
+        nickInput.value !== (prefs.onlineNickname || "")) {
+      nickInput.value = prefs.onlineNickname || "";
+    }
+    var ownWho = $("onlineOwnWho"), oppWho = $("onlineOppWho");
+    if (ownWho) ownWho.textContent = ownOnlineName();
+    if (oppWho) oppWho.textContent = onlineOppName();
     if (ownCar) ownCar.textContent = selectedDef.name;
-    if (ownMeta) ownMeta.textContent = "PP " + own.pp + " ／ " +
+    if (ownMeta) ownMeta.textContent = "あなた ／ PP " + own.pp + " ／ " +
       (onlineState.role === "host" ? "ホスト" : onlineState.role === "guest" ? "ゲスト" : "未接続") +
       (onlineState.ownReady ? " ／ 準備OK" : "");
     if (ownCard) ownCard.classList.toggle("ready", !!onlineState.ownReady);
     if (onlineState.oppProfile) {
       var oppDef = carById(onlineState.oppProfile.carId);
       if (oppCar) oppCar.textContent = oppDef ? oppDef.name : "相手";
-      if (oppMeta) oppMeta.textContent = "PP " + Math.round(onlineState.oppProfile.pp || 0) + " ／ " +
+      if (oppMeta) oppMeta.textContent = "相手 ／ PP " + Math.round(onlineState.oppProfile.pp || 0) + " ／ " +
         (onlineState.oppReady ? "準備OK" : "準備待ち");
     } else if (searching && onlineState.control && onlineState.control.open) {
       // Transport is up (direct or relay) and only the greeting
@@ -19452,6 +19618,7 @@
   function onlineSendProfile() {
     var profile = onlineProfile();
     onlineState.lastProfileSig = onlineProfileSig(profile);
+    onlineState.lastPerfSig = onlinePerfSig(profile);
     return onlineSendControl({ t: "profile", profile: profile });
   }
   function onlineSendReady() {
@@ -21506,7 +21673,7 @@
       distinct: def ? [def] : [],
       slots: def ? [{
         def: def, paint: profile.custom.color, tune: profile.tune,
-        gentleman: false, name: "相手", remote: true, profile: profile
+        gentleman: false, name: profile.nickname || "相手", remote: true, profile: profile
       }] : [],
       gentCount: 0, gentlemanMode: false, online: true
     };
@@ -21515,7 +21682,7 @@
     var def = slot.def, profile = slot.profile;
     var eff = effectiveDefFromLevels(def, profile.tune);
     eff.rideHeight = profile.custom.rideHeight || 0;
-    var e = makeEntry(eff, "相手", false);
+    var e = makeEntry(eff, slot.name || profile.nickname || "相手", false);
     e.remote = true;
     e.onlineProfile = profile;
     e.group = instantiateCar(def, null, profile.custom.color);
@@ -21860,14 +22027,16 @@
     hud.hidden = !show;
     if (!show) return;
     var stateEl = $("onlineHudState"), pingEl = $("onlineHudPing"), gapEl = $("onlineHudGap");
+    var gapLabel = $("onlineHudGapLabel");
+    if (gapLabel) gapLabel.textContent = onlineOppName() + "との差";
     if (stateEl) stateEl.textContent = onlineState.disconnected ? "相手が切断（DNF）" :
       race.state === "grid" ? (onlineState.oppGridReady ? "スタート待ち" : "相手の読み込み待ち") : "接続中";
     if (pingEl) pingEl.textContent = onlineState.pingMs === null ? "-- ms" : Math.round(onlineState.pingMs) + " ms";
     if (gapEl) {
       var e = onlineState.remoteEntry;
       if (!player || !e) gapEl.textContent = "—";
-      else if (e.finished && !player.finished) gapEl.textContent = "相手ゴール";
-      else if (player.finished && !e.finished) gapEl.textContent = "あなたゴール";
+      else if (e.finished && !player.finished) gapEl.textContent = onlineOppName() + "ゴール";
+      else if (player.finished && !e.finished) gapEl.textContent = ownOnlineName() + "ゴール";
       else {
         var diff = e.dist - player.dist;
         if (Math.abs(diff) < 2) gapEl.textContent = "並走";
@@ -21948,11 +22117,16 @@
           var profile = onlineProfile();
           var sig = onlineProfileSig(profile);
           if (sig !== onlineState.lastProfileSig) {
+            // A nickname-only edit is cosmetic: it must not cancel
+            // a ready state the way a car / tune change does.
+            var perfChanged = onlinePerfSig(profile) !== onlineState.lastPerfSig;
             var wasReady = onlineState.ownReady;
-            onlineState.ownReady = false;
-            onlineState.readyPerfSig = "";
+            if (perfChanged) {
+              onlineState.ownReady = false;
+              onlineState.readyPerfSig = "";
+            }
             onlineSendProfile();
-            if (wasReady) onlineSendReady();
+            if (wasReady && perfChanged) onlineSendReady();
             refreshOnlineUI();
           }
           if (onlineIsHost() && onlineOn()) {
@@ -22053,6 +22227,37 @@
         ev.preventDefault();
         $("onlineRoomJoinBtn").click();
       }
+      ev.stopPropagation();
+    });
+  })();
+  (function wireOnlineNickname() {
+    var input = $("onlineNickname");
+    if (!input) return;
+    input.value = prefs.onlineNickname || "";
+    var sendTimer = null;
+    function commit(sendNow) {
+      prefs.onlineNickname = cleanOnlineNickname(input.value);
+      scheduleSave();
+      if (onlineConnected()) {
+        if (sendNow) onlineSendProfile();
+        else {
+          if (sendTimer) clearTimeout(sendTimer);
+          sendTimer = setTimeout(function () {
+            sendTimer = null;
+            if (onlineConnected()) onlineSendProfile();
+          }, 500);
+        }
+      }
+      refreshOnlineUI();
+    }
+    input.addEventListener("input", function () { commit(false); });
+    input.addEventListener("change", function () {
+      commit(true);
+      input.value = prefs.onlineNickname || "";
+      saveGame();
+    });
+    input.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") { ev.preventDefault(); input.blur(); }
       ev.stopPropagation();
     });
   })();
@@ -22303,13 +22508,13 @@
       if (def) rowByDef[def.id] = row;
       return row;
     }
-    var playerRow = addRow("あなた — " + selectedDef.name, selectedDef);
+    var playerRow = addRow((onlineOn() ? ownOnlineName() : "あなた") + " — " + selectedDef.name, selectedDef);
     // The player's own model can be drawn as a rival too; it shares
     // the player's row (and its single model load) instead of a
     // duplicate row keyed by the same def id.
     if (plan.online) {
       plan.slots.forEach(function (sl) {
-        var r = addRow("相手 — " + sl.def.name + " ／ PP " + Math.round(sl.profile.pp || 0), sl.def);
+        var r = addRow((sl.profile.nickname || "相手") + " — " + sl.def.name + " ／ PP " + Math.round(sl.profile.pp || 0), sl.def);
         r.querySelector(".st").textContent = "P2P";
       });
       var onlineRow = addRow("オンライン対戦 — ホストがポールポジション", null);
@@ -22427,7 +22632,7 @@
   // light-only brake light + soft-red 常夜灯 at the tail (same
   // construction as the rivals').
   function createPlayerEntry() {
-    var p = makeEntry(effectiveDef(selectedDef), "あなた", true);
+    var p = makeEntry(effectiveDef(selectedDef), onlineOn() ? ownOnlineName() : "あなた", true);
     p.group = playerUsesFallback ? makeFallbackCar(selectedDef) : instantiateCar(selectedDef, null, customState(selectedDef).color);
     if (playerUsesFallback && customState(selectedDef).color !== null) applyPaintColor(p.group, customState(selectedDef).color);
     prepareCarBodyWheel(p.group, selectedDef);
@@ -22787,7 +22992,7 @@
         tuneCell += "<div style=\"font-size:11px; color:var(--accent); margin-top:2px;\">チューン済：" +
           rivalTuneLabel(e.def.tuneLevels) + " ／ PP " + Math.round(e.def.pp) + "</div>";
       }
-      tr.innerHTML = "<td class=\"num\">" + (i + 1) + "</td><td>" + (e.isPlayer ? "あなた" : e.name) +
+      tr.innerHTML = "<td class=\"num\">" + (i + 1) + "</td><td>" + e.name +
         "</td><td>" + e.def.name + tuneCell + "</td><td class=\"r num\">" + fmtTime(e.bestLap) +
         "</td><td class=\"r num\">" + timeTxt + "</td>";
       tb.appendChild(tr);
@@ -23370,6 +23575,108 @@
       applyBrightness();
     });
     br.addEventListener("change", function () { scheduleSave(); se("select"); });
+    // ---- save data JSON export / import ----
+    var dataStatus = $("prefDataStatus");
+    function setDataStatus(text) { if (dataStatus) dataStatus.textContent = text; }
+    var exportBtn = $("prefExport"), importBtn = $("prefImport"),
+        importFile = $("prefImportFile");
+    if (exportBtn) exportBtn.addEventListener("click", function () {
+      try {
+        var payload = {
+          app: "StreetLegends", type: "save", version: 1,
+          exportedAt: new Date().toISOString(), data: buildSaveData()
+        };
+        var blob = new Blob([JSON.stringify(payload, null, 2)],
+          { type: "application/json" });
+        var now = new Date();
+        function pad(n) { return (n < 10 ? "0" : "") + n; }
+        var name = "streetlegends-save-" + now.getFullYear() +
+          pad(now.getMonth() + 1) + pad(now.getDate()) + "-" +
+          pad(now.getHours()) + pad(now.getMinutes()) + ".json";
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = name;
+        a.addEventListener("click", function (ev) { ev.stopPropagation(); });
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        setDataStatus(name + " を書き出したよ。");
+        se("confirm");
+      } catch (e) {
+        setDataStatus("書き出しに失敗したよ。もう一度試してね。");
+        se("error");
+      }
+    });
+    function parseImportedSave(text) {
+      var parsed = JSON.parse(text);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+      var data = parsed;
+      if (parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)) {
+        data = parsed.data;
+      } else if (parsed.save && typeof parsed.save === "object" && !Array.isArray(parsed.save)) {
+        data = parsed.save;
+      }
+      var known = ["wallet", "aTokens", "ownedCars", "settings", "prefs",
+        "tune", "custom", "careerState", "rankState", "selectedCarId"];
+      var hits = known.filter(function (k) { return k in data; }).length;
+      if (hits < 3) return null;
+      if (typeof data.wallet !== "number" &&
+          !(data.ownedCars && typeof data.ownedCars === "object")) return null;
+      return data;
+    }
+    if (importBtn && importFile) importBtn.addEventListener("click", function () {
+      importFile.click();
+    });
+    if (importFile) importFile.addEventListener("change", function () {
+      var file = importFile.files && importFile.files[0];
+      importFile.value = "";
+      if (!file) return;
+      if (file.size > 8 * 1024 * 1024) {
+        setDataStatus("ファイルが大きすぎるよ（8MBまで）。");
+        se("error");
+        return;
+      }
+      function onText(text) {
+        var data = null;
+        try { data = parseImportedSave(text); } catch (e) { data = null; }
+        if (!data) {
+          setDataStatus("StreetLegendsのセーブJSONとして読み取れなかったよ。");
+          se("error");
+          return;
+        }
+        setOpen(false);
+        showConfirm("JSONを読み込みますか？",
+          "今のセーブデータ（車・クレジット・チューン・ドレスアップ・キャリア・ランク・設定・ニックネーム）が、選んだJSONの内容に上書きされて再読み込みします。念のため、先に「JSONを書き出す」でバックアップをおすすめします。",
+          "読み込む", function () {
+            try {
+              localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+            } catch (e) {
+              showToast("読み込みに失敗したよ", 3.0);
+              return;
+            }
+            // Freeze the in-memory save so the beforeunload /
+            // interval saver cannot overwrite the imported data
+            // during the reload.
+            saveWiped = true;
+            location.reload();
+          });
+      }
+      if (file.text) {
+        file.text().then(onText).catch(function () {
+          setDataStatus("ファイルを読めなかったよ。");
+          se("error");
+        });
+      } else {
+        var reader = new FileReader();
+        reader.onload = function () { onText(String(reader.result || "")); };
+        reader.onerror = function () {
+          setDataStatus("ファイルを読めなかったよ。");
+          se("error");
+        };
+        reader.readAsText(file);
+      }
+    });
     $("prefWipe").addEventListener("click", function () {
       se("error");
       setOpen(false);
