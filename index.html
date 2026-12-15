@@ -3823,34 +3823,22 @@
         .onlineNextSlot .raceNextBtn { min-height:54px; font-size:17px; }
       }
 
-      /* Online: its own screens (home / room / waiting) sit BELOW the
-         mode cards — every mode stays visible and selectable at all
-         times, including while online is chosen (and when a saved
-         online selection is restored on load). The cards compress to
-         a strip so the online screens keep their room, and the panel
-         scrolls internally instead of clipping its controls. */
-      .homeRacePanel:has(.onlinePanel:not([hidden])) .modeCard { min-height:72px; }
+      /* Online: a completely separate screen from race-genre
+         selection. Picking オンライン対戦 hides the mode cards and
+         the online panel fills the whole step; the top-left <
+         back button returns to genre selection (see raceBackBtn).
+         The panel scrolls internally instead of clipping its
+         controls, and the home / room views centre in the space
+         the cards used to take. */
+      .homeRacePanel:has(.onlinePanel:not([hidden])) .modeCards { display:none; }
       .onlinePanel { overflow-y:auto; touch-action:pan-y; overscroll-behavior:contain; }
+      #onlineViewHome, #onlineViewRoom { margin:auto 0; width:100%; }
       .onlineView { flex:none; }
       #onlineViewWait:not([hidden]) {
         display:flex; flex-direction:column; flex:1 1 auto; min-height:0;
       }
       #onlineViewWait .onlineWaitHero { flex:none; }
       .onlineView[hidden] { display:none !important; }
-      @media (max-width:900px){
-        /* 8 modes in 4 columns x 2 rows: all of them on screen at
-           once above the online panel, titles still readable. */
-        .homeRacePanel:has(.onlinePanel:not([hidden])) .modeCards {
-          grid-template-columns:repeat(4,1fr); gap:6px;
-        }
-        .homeRacePanel:has(.onlinePanel:not([hidden])) .modeCard {
-          min-height:56px; padding:7px 8px; gap:3px;
-        }
-        .homeRacePanel:has(.onlinePanel:not([hidden])) .mcBadge { display:none; }
-        .homeRacePanel:has(.onlinePanel:not([hidden])) .mcTitle {
-          font-size:12.5px; line-height:1.35; white-space:normal;
-        }
-      }
 
       .onlineBigBtns { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
       .onlineBigBtn {
@@ -3932,8 +3920,8 @@
       @media (max-width:760px){
         .onlineHomeGrid,.onlineRoomGrid{grid-template-columns:1fr;}
         /* open-match / room stay side by side so both are in view
-           under the always-visible mode strip; the nickname and
-           rank below them scroll inside the panel */
+           on the online screen; the nickname and rank below them
+           scroll inside the panel */
         .onlineBigBtns{grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
         .onlineBigBtn{min-height:88px;padding:12px;}
         .onlineBigBtn .obTitle{font-size:19px;}
@@ -5624,6 +5612,14 @@
   function storyOn() { return settings.mode === "story"; }
   function questOn() { return settings.mode === "quest"; }
   function onlineOn() { return settings.mode === "online"; }
+  // Online battle is its own screen, separate from race-genre
+  // selection: picking オンライン対戦 opens it (mode cards hidden,
+  // online panel fills the step), and the top-left < back button
+  // returns to genre selection. The mode stays "online" while back
+  // on the genre screen — selection and any live connection are
+  // kept, and picking the online card (or the proceed button)
+  // re-enters the screen.
+  var onlineScreenOpen = false;
   // ---- クエスター: daily quests, 3 rivals, blueprint rewards ----
   // The day's three quests and the featured blueprint car are
   // seeded from the local date, so they change every day and are
@@ -15536,6 +15532,9 @@
           onlineDisconnect("モードを切り替えたため切断しました", false);
         }
         settings.mode = nextMode;
+        // Picking オンライン対戦 leaves genre selection for the
+        // separate online screen; picking any other genre closes it.
+        onlineScreenOpen = nextMode === "online";
         if (nextMode === "online" && typeof setOnlineView === "function" &&
             !(typeof onlineState !== "undefined" && onlineState &&
               (onlineState.searching || onlineState.oppProfile))) {
@@ -15545,7 +15544,9 @@
         if (storyOn()) applyStoryChapter();
         refreshDiff();
         // Entering online battle: animated オープンマッチランク splash
-        if (nextMode === "online" && prevMode !== "online") showOpenRankSplash();
+        // (also when re-entering from genre selection, where the mode
+        // was already online)
+        if (nextMode === "online") showOpenRankSplash();
         scheduleSave();
       });
     });
@@ -15569,19 +15570,24 @@
     if (cp) { cp.hidden = !career; if (career) renderCareerPanel(); }
     var sp = $("storyPanel");
     if (sp) { sp.hidden = !story; if (story) renderStoryPanel(); }
+    // Online is a separate screen from genre selection: the panel
+    // (and the mode cards hiding, via CSS) shows only while that
+    // screen is open. Back on the genre screen with online still
+    // selected, the panel stays hidden and the proceed button
+    // offers the way back in.
+    var onlineScreen = online && onlineScreenOpen;
     var op = $("onlinePanel");
-    if (op) { op.hidden = !online; if (online && typeof refreshOnlineUI === "function") refreshOnlineUI(); }
-    // The mode cards stay visible above every sub-panel (online
-    // included) so all modes are always on screen and selectable.
+    if (op) { op.hidden = !onlineScreen; if (onlineScreen && typeof refreshOnlineUI === "function") refreshOnlineUI(); }
     var tcBtn = $("toCourseBtn");
-    if (tcBtn) tcBtn.textContent = story ? "会話へ進む" : career ? "最終確認へ" : online ? onlineNextLabel() : free ? "コース選択へ" : "ランダムコースへ";
+    if (tcBtn) tcBtn.textContent = story ? "会話へ進む" : career ? "最終確認へ" : online ? (onlineScreen ? onlineNextLabel() : "オンライン対戦へ") : free ? "コース選択へ" : "ランダムコースへ";
     // Online lobby layout: information left, controls right — the
     // proceed button lives at the bottom of the right column while
-    // online is selected, and returns to the bottom nav otherwise.
+    // the online screen is open, and returns to the bottom nav
+    // otherwise (genre selection included).
     var nextSlot = $("onlineNextSlot");
     var navSlot = document.querySelector("#raceStepMode .raceStepNav");
     if (tcBtn && nextSlot && navSlot) {
-      var dest = online ? nextSlot : navSlot;
+      var dest = onlineScreen ? nextSlot : navSlot;
       if (tcBtn.parentElement !== dest) dest.appendChild(tcBtn);
     }
     // Quester cleared today: mark the card and dim the proceed
@@ -19823,9 +19829,11 @@
     if (rb) rb.setAttribute("aria-pressed", race ? "true" : "false");
     // First race-open after the first-run guide: guide to Free Run.
     if (race && freeGuidePending) setTimeout(showFreeRunGuide, 80);
-    // Opening the race screen with online already selected (e.g. a
-    // saved selection) is entering online battle too: same splash.
-    if (race && onlineOn()) showOpenRankSplash();
+    // Opening the race screen back onto the online screen (e.g.
+    // returning from the garage mid-lobby) is entering online
+    // battle too: same splash. A saved online selection alone
+    // lands on genre selection, no splash until it is picked.
+    if (race && onlineOn() && onlineScreenOpen) showOpenRankSplash();
   }
   document.querySelectorAll("[data-home-tab]").forEach(function (b) {
     b.addEventListener("click", function () { ensureAudio(); setHomeTab(b.getAttribute("data-home-tab")); });
@@ -19835,6 +19843,19 @@
   });
   $("toCourseBtn").addEventListener("click", function () {
     ensureAudio();
+    if (onlineOn() && !onlineScreenOpen) {
+      // Genre selection with online still selected: the proceed
+      // button re-enters the separate online screen.
+      onlineScreenOpen = true;
+      if (typeof setOnlineView === "function" &&
+          !(typeof onlineState !== "undefined" && onlineState &&
+            (onlineState.searching || onlineState.oppProfile))) {
+        setOnlineView("home");
+      }
+      refreshDiff();
+      showOpenRankSplash();
+      return;
+    }
     if (onlineOn()) {
       if (!onlineConnected()) {
         showToast(onlineState.searching ? onlineSearchLabel() : "オープンマッチかルームを選んでね", 2.4);
@@ -19899,6 +19920,13 @@
   $("raceBackBtn").addEventListener("click", function () {
     ensureAudio();
     if (raceStepName === "course") setRaceStep("mode");
+    else if (onlineOn() && onlineScreenOpen) {
+      // The online screen's < returns to race-genre selection
+      // (mode and any live connection are kept; picking another
+      // genre is what disconnects).
+      onlineScreenOpen = false;
+      refreshDiff();
+    }
     else setHomeTab("garage");
   });
   // ---- home / final navigation ----
@@ -20845,7 +20873,7 @@
           : "ルーム対戦はランク対象外だよ。コードを作った人がホストで、コースと時間帯を決めるよ。直接つながれない回線では自動で中継モードになるよ。";
     }
     var tcBtn = $("toCourseBtn");
-    if (tcBtn && onlineOn()) tcBtn.textContent = onlineNextLabel();
+    if (tcBtn && onlineOn() && onlineScreenOpen) tcBtn.textContent = onlineNextLabel();
     renderOnlineDiag();
     refreshOnlineFinalButton();
   }
