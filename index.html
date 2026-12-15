@@ -3823,10 +3823,35 @@
         .onlineNextSlot .raceNextBtn { min-height:54px; font-size:17px; }
       }
 
-      /* Online: its own screens (home / room / waiting) take over the
-         race panel — mode cards step aside while online is chosen. */
-      .homeRacePanel.onlineSolo .modeCards { display:none; }
+      /* Online: its own screens (home / room / waiting) sit BELOW the
+         mode cards — every mode stays visible and selectable at all
+         times, including while online is chosen (and when a saved
+         online selection is restored on load). The cards compress to
+         a strip so the online screens keep their room, and the panel
+         scrolls internally instead of clipping its controls. */
+      .homeRacePanel:has(.onlinePanel:not([hidden])) .modeCard { min-height:72px; }
+      .onlinePanel { overflow-y:auto; touch-action:pan-y; overscroll-behavior:contain; }
+      .onlineView { flex:none; }
+      #onlineViewWait:not([hidden]) {
+        display:flex; flex-direction:column; flex:1 1 auto; min-height:0;
+      }
+      #onlineViewWait .onlineWaitHero { flex:none; }
       .onlineView[hidden] { display:none !important; }
+      @media (max-width:900px){
+        /* 8 modes in 4 columns x 2 rows: all of them on screen at
+           once above the online panel, titles still readable. */
+        .homeRacePanel:has(.onlinePanel:not([hidden])) .modeCards {
+          grid-template-columns:repeat(4,1fr); gap:6px;
+        }
+        .homeRacePanel:has(.onlinePanel:not([hidden])) .modeCard {
+          min-height:56px; padding:7px 8px; gap:3px;
+        }
+        .homeRacePanel:has(.onlinePanel:not([hidden])) .mcBadge { display:none; }
+        .homeRacePanel:has(.onlinePanel:not([hidden])) .mcTitle {
+          font-size:12.5px; line-height:1.35; white-space:normal;
+        }
+      }
+
       .onlineBigBtns { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
       .onlineBigBtn {
         min-height:118px; padding:18px; cursor:pointer; font:inherit; text-align:left;
@@ -3837,7 +3862,7 @@
       }
       .onlineBigBtn:hover { filter:brightness(1.18); }
       .onlineBigBtn:focus-visible { outline:none; box-shadow:inset 0 0 0 2px #fff; }
-      .onlineBigBtn .obBadge { font-size:11px; letter-spacing:.22em; color:#7bf1ff; }
+      .onlineBigBtn .obBadge { font-size:12px; letter-spacing:.08em; color:#7bf1ff; }
       .onlineBigBtn .obTitle { font-size:clamp(22px,3.4vw,32px); line-height:1.15; }
       .onlineBigBtn .obDesc { font-size:12.5px; line-height:1.6; color:#d8f4ff; }
       .onlineBigBtn.roomBtn { background:linear-gradient(150deg,rgba(90,40,140,.85),rgba(24,6,52,.95)); border-color:rgba(199,125,255,.65); }
@@ -3846,13 +3871,56 @@
       .openRankCard {
         background:rgba(0,0,0,.5); border:1px solid rgba(255,214,10,.55); padding:12px 14px;
       }
-      .openRankCard .orLabel { font-size:11px; letter-spacing:.2em; color:#ffd60a; }
+      .openRankCard .orLabel { font-size:13px; letter-spacing:.08em; color:#ffd60a; }
       .openRankCard .orRank { font-size:44px; line-height:1.1; color:#fff; }
       .openRankCard .orMeta { font-size:12.5px; color:#d8f4ff; line-height:1.7; }
       .orBar { height:8px; background:rgba(255,255,255,.16); margin-top:8px; }
-      .orBarFill { height:100%; background:linear-gradient(90deg,#ffd60a,#ff7b1c); width:0%; }
+      .orBarFill { height:100%; background:linear-gradient(90deg,#ffd60a,#ff7b1c); width:0%; transition:width .8s var(--ease); }
+      /* Entering online: the open-match rank gets its moment — a
+         short, non-blocking splash over the online panel (label
+         rises, rank stamps in, shine sweeps, then it fades and the
+         controls underneath are already usable). */
+      .onlinePanel { position:relative; }
+      .openRankSplash {
+        position:absolute; inset:0; z-index:6; display:grid; place-content:center;
+        text-align:center; pointer-events:none; opacity:0; visibility:hidden;
+        background:radial-gradient(ellipse 80% 70% at 50% 45%, rgba(0,60,100,.88), rgba(2,16,36,.94) 78%);
+        overflow:hidden;
+      }
+      .openRankSplash::after {
+        content:""; position:absolute; top:-20%; bottom:-20%; left:-30%; width:34%;
+        background:linear-gradient(100deg, transparent, rgba(255,255,255,.22), transparent);
+        transform:translateX(-140%) skewX(-18deg);
+      }
+      .openRankSplash .orsLabel {
+        font-size:clamp(20px,3.6vw,34px); letter-spacing:.14em; color:#ffd60a;
+        text-shadow:0 2px 14px rgba(0,0,0,.7);
+      }
+      .openRankSplash .orsRank {
+        font-size:clamp(72px,14vw,132px); line-height:1.05; color:#fff;
+        text-shadow:0 4px 0 rgba(0,0,0,.35), 0 14px 38px rgba(0,0,0,.65);
+      }
+      .openRankSplash .orsMeta { font-size:14px; color:#d8f4ff; letter-spacing:.06em; }
+      .openRankSplash.show { visibility:visible; animation:orsFade 1.9s var(--ease) both; }
+      .openRankSplash.show::after { animation:orsShine 1.1s var(--ease) .35s both; }
+      .openRankSplash.show .orsLabel { animation:orsRise .55s var(--ease) both; }
+      .openRankSplash.show .orsRank { animation:orsStamp .6s var(--ease) .12s both; }
+      .openRankSplash.show .orsMeta { animation:orsRise .55s var(--ease) .3s both; }
+      @keyframes orsFade { 0%{opacity:0} 12%{opacity:1} 78%{opacity:1} 100%{opacity:0} }
+      @keyframes orsRise { from{opacity:0; transform:translateY(16px)} to{opacity:1; transform:none} }
+      @keyframes orsStamp {
+        0%{opacity:0; transform:scale(2.1)} 55%{opacity:1; transform:scale(.94)}
+        75%{transform:scale(1.04)} 100%{opacity:1; transform:scale(1)}
+      }
+      @keyframes orsShine { from{transform:translateX(-140%) skewX(-18deg)} to{transform:translateX(460%) skewX(-18deg)} }
+      @media (prefers-reduced-motion: reduce){
+        .openRankSplash.show, .openRankSplash.show::after,
+        .openRankSplash.show .orsLabel, .openRankSplash.show .orsRank,
+        .openRankSplash.show .orsMeta { animation:none; }
+        .openRankSplash.show { opacity:1; }
+      }
       .onlineWaitHero { text-align:center; padding:18px 10px 6px; }
-      .onlineWaitHero .owKicker { font-size:11px; letter-spacing:.3em; color:#7bf1ff; }
+      .onlineWaitHero .owKicker { font-size:12px; letter-spacing:.14em; color:#7bf1ff; }
       .onlineWaitHero .owTitle { font-size:clamp(24px,4vw,38px); line-height:1.25; margin-top:4px; }
       .onlineWaitHero .owSub { font-size:13px; color:#d8f4ff; margin-top:6px; line-height:1.7; }
       .onlinePulse { display:inline-block; width:12px; height:12px; border-radius:50%;
@@ -3862,8 +3930,15 @@
       @media (prefers-reduced-motion: reduce){ .onlinePulse{animation:none} }
       .onlineRoomGrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
       @media (max-width:760px){
-        .onlineBigBtns,.onlineHomeGrid,.onlineRoomGrid{grid-template-columns:1fr;}
-        .onlineBigBtn{min-height:92px;}
+        .onlineHomeGrid,.onlineRoomGrid{grid-template-columns:1fr;}
+        /* open-match / room stay side by side so both are in view
+           under the always-visible mode strip; the nickname and
+           rank below them scroll inside the panel */
+        .onlineBigBtns{grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+        .onlineBigBtn{min-height:88px;padding:12px;}
+        .onlineBigBtn .obTitle{font-size:19px;}
+        .onlineBigBtn .obDesc{font-size:11px;line-height:1.5;}
+        .onlineHomeGrid{margin-top:10px;gap:10px;}
       }
       /* VS screen (matched): two cars nose to nose, DATA plates, VS centre */
       #vsScr {
@@ -4126,16 +4201,21 @@
               <div class="onlineTitle">オンライン対戦</div>
               <div class="onlineStatus" id="onlineStatus" role="status"><span class="onlineDot" aria-hidden="true"></span><span id="onlineStatusText">未接続</span></div>
             </div>
+            <div class="openRankSplash" id="openRankSplash" aria-hidden="true">
+              <div class="orsLabel">オープンマッチランク</div>
+              <div class="orsRank num" id="openRankSplashRank">C-</div>
+              <div class="orsMeta" id="openRankSplashMeta"></div>
+            </div>
             <!-- HOME: choose open match or a room -->
             <div class="onlineView" id="onlineViewHome">
               <div class="onlineBigBtns">
                 <button class="onlineBigBtn" id="onlineMatchBtn" type="button">
-                  <span class="obBadge">OPEN MATCH</span>
+                  <span class="obBadge">オープンマッチ</span>
                   <span class="obTitle">オープンマッチ</span>
                   <span class="obDesc">自動で相手を探して対戦。勝敗でオープンマッチ専用ランク（C-〜SP）が動くよ。</span>
                 </button>
                 <button class="onlineBigBtn roomBtn" id="onlineRoomEnterBtn" type="button">
-                  <span class="obBadge">ROOM</span>
+                  <span class="obBadge">ルーム</span>
                   <span class="obTitle">ルームに入る</span>
                   <span class="obDesc">コードを作って友達を招待、またはコードを入力して友達のルームへ。ランクは動かないよ。</span>
                 </button>
@@ -4149,11 +4229,11 @@
                   <div class="onlineNickHint">相手の画面・VS画面・結果に表示されるよ。毎回変更できて、前回の名前を覚えてるよ。空欄なら「あなた」と表示されるよ。</div>
                   <div class="onlineSubActions" style="margin-top:10px">
                     <button class="onlineGhost" id="onlineGarageBtn" type="button">車を変更</button>
-                    <button class="onlineGhost" id="onlineBackBtn" type="button">モード選択へ戻る</button>
+                    <button class="onlineGhost" id="onlineBackBtn" type="button">通常レースへ戻る</button>
                   </div>
                 </div>
                 <div class="openRankCard" aria-label="オープンマッチランク">
-                  <div class="orLabel">OPEN MATCH RANK</div>
+                  <div class="orLabel">オープンマッチランク</div>
                   <div class="orRank num" id="openRankBig">C-</div>
                   <div class="orBar"><div class="orBarFill" id="openRankFill"></div></div>
                   <div class="orMeta" id="openRankMeta">0 pt ／ 0勝 0敗</div>
@@ -4163,7 +4243,7 @@
             <!-- ROOM: create or join by code -->
             <div class="onlineView" id="onlineViewRoom" hidden>
               <div class="onlineWaitHero">
-                <div class="owKicker">ROOM</div>
+                <div class="owKicker">ルーム</div>
                 <div class="owTitle">ルームに入る</div>
                 <div class="owSub">コードを作った人がホストで、コースと時間帯を決めるよ。</div>
               </div>
@@ -4199,7 +4279,7 @@
             <!-- WAITING: searching / matched, until the race -->
             <div class="onlineView" id="onlineViewWait" hidden>
               <div class="onlineWaitHero">
-                <div class="owKicker" id="onlineWaitKicker">OPEN MATCH</div>
+                <div class="owKicker" id="onlineWaitKicker">オープンマッチ</div>
                 <div class="owTitle"><span class="onlinePulse" aria-hidden="true"></span><span id="onlineWaitTitle">相手を探してるよ</span></div>
                 <div class="owSub" id="onlineWaitSub">マッチングしたらVS画面が出るよ</div>
               </div>
@@ -5906,6 +5986,36 @@
     if (meta) meta.textContent = openRankState.points.toLocaleString() + " pt ／ " +
       openRankState.wins + "勝 " + openRankState.losses + "敗" +
       (info.nextAt ? " ／ 次の" + info.nextLabel + "まであと" + (info.nextAt - openRankState.points) + "pt" : " ／ 最高ランク");
+  }
+  // Entering online battle: show the オープンマッチランク splash
+  // (label + current rank + record) over the online panel for a
+  // moment. Non-blocking, and skipped while searching / matched so
+  // it never covers the waiting screen's matching information.
+  var openRankSplashTimer = null;
+  function showOpenRankSplash() {
+    if (typeof onlineState !== "undefined" && onlineState &&
+        (onlineState.searching || onlineState.oppProfile)) return;
+    if (typeof onlineView !== "undefined" && onlineView !== "home") return;
+    var splash = document.getElementById("openRankSplash");
+    if (!splash) return;
+    var panel = document.getElementById("onlinePanel");
+    if (panel) panel.scrollTop = 0;
+    var info = openRankInfo(openRankState.points);
+    var rankEl = document.getElementById("openRankSplashRank");
+    if (rankEl) { rankEl.textContent = info.label; rankEl.style.color = info.color; }
+    var metaEl = document.getElementById("openRankSplashMeta");
+    if (metaEl) metaEl.textContent = openRankState.points.toLocaleString() + " pt ／ " +
+      openRankState.wins + "勝 " + openRankState.losses + "敗" +
+      (info.nextAt ? " ／ 次の" + info.nextLabel + "まであと" + (info.nextAt - openRankState.points) + "pt" : " ／ 最高ランク");
+    refreshOpenRankUI();
+    splash.classList.remove("show");
+    void splash.offsetWidth; // restart the animation on re-entry
+    splash.classList.add("show");
+    if (openRankSplashTimer) clearTimeout(openRankSplashTimer);
+    openRankSplashTimer = setTimeout(function () {
+      splash.classList.remove("show");
+      openRankSplashTimer = null;
+    }, 1950);
   }
   function rankInfo(points) {
     var idx = clamp(Math.floor((points - 1000) / 100), 0, 23);
@@ -15114,6 +15224,7 @@
         ensureAudio();
         seg.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
         var nextMode = b.getAttribute("data-mode");
+        var prevMode = settings.mode;
         if (nextMode !== "online" && typeof onlineState !== "undefined" && onlineState &&
             (onlineState.searching || onlineState.peer || onlineState.mqtt ||
              onlineState.oppProfile)) {
@@ -15128,6 +15239,8 @@
         if (careerOn()) applyCareerRace(careerRaceById(careerState.selected));
         if (storyOn()) applyStoryChapter();
         refreshDiff();
+        // Entering online battle: animated オープンマッチランク splash
+        if (nextMode === "online" && prevMode !== "online") showOpenRankSplash();
         scheduleSave();
       });
     });
@@ -15153,8 +15266,8 @@
     if (sp) { sp.hidden = !story; if (story) renderStoryPanel(); }
     var op = $("onlinePanel");
     if (op) { op.hidden = !online; if (online && typeof refreshOnlineUI === "function") refreshOnlineUI(); }
-    var racePanel = $("homeRacePanel");
-    if (racePanel) racePanel.classList.toggle("onlineSolo", online);
+    // The mode cards stay visible above every sub-panel (online
+    // included) so all modes are always on screen and selectable.
     var tcBtn = $("toCourseBtn");
     if (tcBtn) tcBtn.textContent = story ? "会話へ進む" : career ? "最終確認へ" : online ? onlineNextLabel() : free ? "コース選択へ" : "ランダムコースへ";
     // Online lobby layout: information left, controls right — the
@@ -19394,6 +19507,9 @@
     if (rb) rb.setAttribute("aria-pressed", race ? "true" : "false");
     // First race-open after the first-run guide: guide to Free Run.
     if (race && freeGuidePending) setTimeout(showFreeRunGuide, 80);
+    // Opening the race screen with online already selected (e.g. a
+    // saved selection) is entering online battle too: same splash.
+    if (race && onlineOn()) showOpenRankSplash();
   }
   document.querySelectorAll("[data-home-tab]").forEach(function (b) {
     b.addEventListener("click", function () { ensureAudio(); setHomeTab(b.getAttribute("data-home-tab")); });
@@ -20251,9 +20367,9 @@
     var ownRank = openRankInfo(openRankState.points);
     var oppRank = openRankInfo(opp.openPts || 0);
     $("vsOwnRank").textContent = onlineState.mode === "auto"
-      ? "RANK " + ownRank.label + " ／ PP " + own.pp : "PP " + own.pp;
+      ? "ランク " + ownRank.label + " ／ PP " + own.pp : "PP " + own.pp;
     $("vsOppRank").textContent = onlineState.mode === "auto"
-      ? "RANK " + oppRank.label + " ／ PP " + Math.round(opp.pp || 0)
+      ? "ランク " + oppRank.label + " ／ PP " + Math.round(opp.pp || 0)
       : "PP " + Math.round(opp.pp || 0);
     $("vsOwnPs").textContent = own.ps;
     $("vsOppPs").textContent = opp.ps || (oppDef ? oppDef.ps : "—");
@@ -20287,7 +20403,7 @@
     var waitKicker = $("onlineWaitKicker"), waitTitle = $("onlineWaitTitle"),
         waitSub = $("onlineWaitSub"), waitRoom = $("onlineWaitRoomState"),
         matchBoxLabel = $("onlineMatchBoxLabel");
-    if (waitKicker) waitKicker.textContent = onlineState.mode === "room" ? "ROOM" : "OPEN MATCH";
+    if (waitKicker) waitKicker.textContent = onlineState.mode === "room" ? "ルーム" : "オープンマッチ";
     if (matchBoxLabel) matchBoxLabel.textContent = onlineState.mode === "room" ? "ルーム対戦" : "オープンマッチ";
     if (waitTitle) waitTitle.textContent = connected
       ? "マッチングしたよ！"
@@ -20377,7 +20493,7 @@
     if (oppWho) oppWho.textContent = onlineOppName();
     if (ownCar) ownCar.textContent = selectedDef.name;
     if (ownMeta) ownMeta.textContent = "あなた ／ PP " + own.pp +
-      (onlineState.mode === "auto" ? " ／ RANK " + openRankInfo(openRankState.points).label : "") + " ／ " +
+      (onlineState.mode === "auto" ? " ／ ランク " + openRankInfo(openRankState.points).label : "") + " ／ " +
       (onlineState.role === "host" ? "ホスト" : onlineState.role === "guest" ? "ゲスト" : "未接続") +
       (onlineState.ownReady ? " ／ 準備OK" : "");
     if (ownCard) ownCard.classList.toggle("ready", !!onlineState.ownReady);
@@ -20385,7 +20501,7 @@
       var oppDef = carById(onlineState.oppProfile.carId);
       if (oppCar) oppCar.textContent = oppDef ? oppDef.name : "相手";
       if (oppMeta) oppMeta.textContent = "相手 ／ PP " + Math.round(onlineState.oppProfile.pp || 0) +
-        (onlineState.mode === "auto" ? " ／ RANK " + openRankInfo(onlineState.oppProfile.openPts || 0).label : "") + " ／ " +
+        (onlineState.mode === "auto" ? " ／ ランク " + openRankInfo(onlineState.oppProfile.openPts || 0).label : "") + " ／ " +
         (onlineState.oppReady ? "準備OK" : "準備待ち");
     } else if (searching && onlineState.control && onlineState.control.open) {
       // Transport is up (direct or relay) and only the greeting
